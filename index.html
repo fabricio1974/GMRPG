@@ -452,11 +452,11 @@ function rFam(list){
  const db=await window.claude?.use?.("db");
  if(!db){clearTimeout(t);$("where").textContent="Entre no Claude para ver o estado da campanha.";return}
  __S(db).doc("state/now").onSnapshot(s=>{clearTimeout(t);if(s.exists)rState(s.data())},()=>clearTimeout(t));
- __S(db).doc("scene/now").onSnapshot(s=>{const d=s.exists?s.data():null,im=(d&&Array.isArray(d.images)?d.images:[]).filter(x=>x&&/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/.test(x.img||""));$("cena").hidden=!im.length;if(window.RV)RV.scene(d,im);else{$("cenaT").textContent=(d&&d.title)||"Na cena";$("cenaG").innerHTML=im.map(x=>`<figure><a href="${esc(x.img)}" target="_blank" rel="noopener"><img alt="${esc(x.cap||"")}" class="${x.wide?"lg":""}" decoding="async" src="${esc(x.img)}"></a>${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:""}</figure>`).join("");}if(im.length&&window.__sceneNew)__sceneNew(d,im);else if(im.length&&!document.getElementById("v-agora").classList.contains("on"))show("agora")});
+ __S(db).doc("scene/now").onSnapshot(s=>{const d=s.exists?s.data():null,im=(d&&Array.isArray(d.images)?d.images:[]).filter(x=>x&&/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/.test(x.img||""));$("cena").hidden=!im.length;if(window.RV)RV.scene(d,im);else{$("cenaT").textContent=(d&&d.title)||"Na cena";$("cenaG").innerHTML=im.map(x=>`<figure><a href="${esc(x.img)}" target="_blank" rel="noopener"><img alt="${esc(x.cap||"")}" class="${x.wide?"lg":""}" decoding="async" src="${esc(x.img)}"></a>${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:""}</figure>`).join("");}if(im.length&&window.__sceneNew)__sceneNew(d,im);else if(im.length&&!document.getElementById("v-agora").classList.contains("on"))show("agora")});
  let knownCache=[],kFilt="";const KK={pessoa:"Pessoa",lugar:"Lugar",criatura:"Criatura ou coisa"};
- function rKnown(){const L=knownCache.filter(x=>!kFilt||x.kind===kFilt);$("known").innerHTML=L.length?L.map((x,i)=>`<button class="kc" data-i="${knownCache.indexOf(x)}">${/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/.test(x.img||"")?`<img alt="" loading="lazy" decoding="async" src="${esc(x.img)}">`:`<div class="ini">${esc((x.name||"?")[0])}</div>`}<b>${esc(x.name||"")}</b><small>${esc(x.sub||KK[x.kind]||"")}</small></button>`).join(""):'<p class="empty">Nada aqui ainda.</p>'}
+ function rKnown(){const L=knownCache.filter(x=>!kFilt||x.kind===kFilt);$("known").innerHTML=L.length?L.map((x,i)=>`<button class="kc" data-i="${knownCache.indexOf(x)}">${/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/.test(x.img||"")?`<img alt="" loading="lazy" decoding="async" src="${esc(x.img)}">`:`<div class="ini">${esc((x.name||"?")[0])}</div>`}<b>${esc(x.name||"")}</b><small>${esc(x.sub||KK[x.kind]||"")}</small></button>`).join(""):'<p class="empty">Nada aqui ainda.</p>'}
  document.getElementById("kf").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kFilt=b.dataset.k;document.querySelectorAll("#kf button").forEach(x=>x.setAttribute("aria-pressed",x===b));rKnown()});
- const kShow=x=>{const im=$("kdi"),ok=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/.test(x.img||"");im.hidden=!ok;if(ok)im.src=x.img;$("kdn").textContent=x.name||"";$("kds").textContent=[x.sub||KK[x.kind]||"",x.met?"Conheceu: "+x.met:""].filter(Boolean).join(" · ");$("kdl").innerHTML=typeof x.laco==="number"?`<span class="kl" title="Laço">${"●".repeat(Math.max(0,Math.min(5,x.laco)))}${"○".repeat(5-Math.max(0,Math.min(5,x.laco)))}</span> <span class="mut">laço</span>`:"";$("kdt").textContent=x.text||"";const d=$("kd");if(d.open)return;if(d.showModal)d.showModal();else d.setAttribute("open","")};window.__kShow=kShow;window.__kOpen=id=>{const x=knownCache.find(k=>k.__id===id);if(!x)return false;kShow(x);return true};
+ const kShow=x=>{const im=$("kdi"),ok=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/.test(x.img||"");im.hidden=!ok;if(ok)im.src=x.img;$("kdn").textContent=x.name||"";$("kds").textContent=[x.sub||KK[x.kind]||"",x.met?"Conheceu: "+x.met:""].filter(Boolean).join(" · ");$("kdl").innerHTML=typeof x.laco==="number"?`<span class="kl" title="Laço">${"●".repeat(Math.max(0,Math.min(5,x.laco)))}${"○".repeat(5-Math.max(0,Math.min(5,x.laco)))}</span> <span class="mut">laço</span>`:"";$("kdt").textContent=x.text||"";const d=$("kd");if(d.open)return;if(d.showModal)d.showModal();else d.setAttribute("open","")};window.__kShow=kShow;window.__kOpen=id=>{const x=knownCache.find(k=>k.__id===id);if(!x)return false;kShow(x);return true};
  document.getElementById("known").addEventListener("click",e=>{const b=e.target.closest(".kc");if(!b)return;const x=knownCache[+b.dataset.i];if(x)kShow(x)});
  __S(db).collection("known").onSnapshot(q=>{const L=q.docs.map(d=>({...d.data(),__id:d.id})).sort((a,b)=>(a.order||99)-(b.order||99));if(same("known",L))return;knownCache=L;rKnown()});
  __S(db).doc("combat/now").onSnapshot(s=>rCombat(s.exists?s.data():null));
@@ -623,7 +623,7 @@ const KD={pessoa:["Pessoa",'<svg viewBox="0 0 20 20" fill="currentColor"><circle
  lugar:["Lugar",'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 19V6l2-2V1h2v2h2V1h2v3l2 2v13h-4v-4a2 2 0 0 0-4 0v4z"/></svg>'],
  pista:["Pista",'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="8" cy="8" r="5.5"/><path d="M12 12l6 6" stroke-linecap="round"/></svg>'],
  pergunta:["Pergunta",'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 7a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3"/><circle cx="10" cy="17" r=".6" fill="currentColor"/></svg>']};
-const W=176,BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
+const W=176,BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/;
 let db=null,C=new Map(),Lk=new Map(),Kn=new Map(),tx=0,ty=0,s=1,fitted=false,linkMode=false,linkA=null,linkB=null,cur=null,drag=null,delArm=false;
 const pb=$("pb"),pw=$("pw"),msg=t=>{$("pb-msg").textContent=t};
 const apply=()=>{pw.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
@@ -718,7 +718,7 @@ render();
    "Pregar nas pistas" (jogador) cria clues/p… {kind:"pista", title, text, doc, img? , x, y, by:"player"}. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
+const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/;
 const KN={imagem:"Imagem",carta:"Carta",bilhete:"Bilhete",cartaz:"Cartaz",pagina:"Página de livro"};
 const SEALS={vermelho:"#8e1b17",verde:"#2f5d3a",azul:"#24446e",preto:"#2a2320",dourado:"#a8781c",roxo:"#5b2f6e",bronze:"#8a5a26"};
 const sealC=v=>/^#[0-9a-f]{3,8}$/i.test(v||"")?v:(SEALS[String(v||"").toLowerCase()]||SEALS.vermelho);
@@ -849,7 +849,7 @@ nav button{flex:none}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
+const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/;
 let C=null,S=null,K={},P={},KN={},lastKey="";
 const isPC=e=>e.side==="pc"||e.id==="icaro"||slug(e.name).startsWith("icaro");
 function norm(c){
@@ -996,7 +996,7 @@ html.rv-hid #kd .rv-in > img{animation-play-state:paused!important}
  Tudo pausa com a aba escondida ou o retrato fora da tela; prefers-reduced-motion = imagens paradas. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
+const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/;
 const MQ=matchMedia("(prefers-reduced-motion:reduce)");
 const MOOD={calmo:5.4,tenso:3.3,luto:6.6,fogo:4.4,noite:6.2};
 let off=false;try{off=localStorage.getItem("rv-off")==="1"}catch(_){}
@@ -1811,9 +1811,9 @@ const daysOf=c=>(Array.isArray(c.days)?c.days:[]).filter(d=>d&&(d.date||d.label)
 const maxOf=c=>Math.max(1,parseInt(c.max)||0)||0;
 const ansOf=c=>pend[c.id]||(c.answer&&typeof c.answer==="object"?c.answer:null);
 const isOpen=c=>c.status!=="fechada";
-function imgOf(v){if(!v)return"";const s=String(v);if(/^\/_blob\/[0-9a-f]+$/i.test(s))return s;
+function imgOf(v){if(!v)return"";const s=String(v);if(/^(\/_blob\/[0-9a-f]+|\.\/assets\/[a-z0-9._\/-]+)$/i.test(s))return s;
  const m=/^(known|people)\/([\w-]+)$/.exec(s);if(!m)return"";if(s in imgs)return imgs[s];imgs[s]="";
- if(db)db.doc(s).get().then(d=>{const x=d.exists?d.data():null;imgs[s]=x&&/^\/_blob\/[0-9a-f]+$/i.test(x.img||"")?x.img:"";if(imgs[s])render(true)}).catch(()=>{});return""}
+ if(db)db.doc(s).get().then(d=>{const x=d.exists?d.data():null;imgs[s]=x&&/^(\/_blob\/[0-9a-f]+|\.\/assets\/[a-z0-9._\/-]+)$/i.test(x.img||"")?x.img:"";if(imgs[s])render(true)}).catch(()=>{});return""}
 function draft(c){let d=dr[c.id];if(!d){const a=ansOf(c)||{};d={ids:Array.isArray(a.ids)?a.ids.map(String):[],note:String(a.note||""),plan:{}};
   (Array.isArray(a.plan)?a.plan:[]).forEach(p=>{if(p&&p.option)d.plan[p.date+"|"+p.slot]=String(p.option)})}
  if(!Array.isArray(d.ids))d.ids=[];d.plan=obj(d.plan);if(typeof d.note!=="string")d.note="";return d}
@@ -2618,7 +2618,7 @@ setInterval(()=>{if(dlg.open)list()},60000);
 
 /* ---------- fontes ---------- */
 const reqOpen=new Set();let docIdx=[];
-function onScene(d){const im=(d&&Array.isArray(d.images)?d.images:[]).filter(x=>x&&/^\/_blob\/[0-9a-f]+$/i.test(x.img||""));
+function onScene(d){const im=(d&&Array.isArray(d.images)?d.images:[]).filter(x=>x&&/^(\/_blob\/[0-9a-f]+|\.\/assets\/[a-z0-9._\/-]+)$/i.test(x.img||""));
  if(!d||(!im.length&&!d.title))return take("scene",[]);
  const sig=JSON.stringify([d.title||"",im.map(x=>x.img)]);if(st.scene===sig&&primed.has("scene"))return;
  const prev=st.scene;st.scene=sig;
@@ -2746,7 +2746,7 @@ paint();
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const IMG=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
+const IMG=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/;
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const KD={"mistério":["#7a5ba8","Mistério",'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>'],
  "promessa":["#a8662a","Promessa",'<path d="M4 12l4 4 4-4 4 4 4-4"/><path d="M8 8h8"/>'],
@@ -2890,7 +2890,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* o diálogo de Conhecidos (#kd) morava dentro da aba Conhecidos: aberto de outra aba (chips do S2R6, links, busca) ficava invisível. Vai para o <body>. */
 {const kd=$("kd");if(kd&&kd.parentNode!==document.body)document.body.appendChild(kd)}
-const IMG=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/i;
+const IMG=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._\/-]+)$/i;
 const LETTER=/[\p{L}\p{N}]/u;
 /* minúsculo e sem acento, MESMO comprimento do original (posições batem para o realce) */
 const NZ=new Map();
