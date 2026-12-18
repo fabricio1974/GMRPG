@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-art="obelisco">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os Trabalhos de Ícaro — Laboratório de 4 Temas & Sprites</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=Marcellus&display=swap">
+<style>
+/* ===== BASE & RESET ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;overflow-x:hidden}
+body{font-family:var(--f-body);background:var(--bg);color:var(--ink);transition:background .45s ease,color .35s ease;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+img{display:block;max-width:100%}
+
+/* ===== SPRITE ANIMATIONS ===== */
+@keyframes spFlicker{0%,100%{transform:scale(1) rotate(-1.5deg);opacity:.96}25%{transform:scale(1.06,.94) rotate(2deg);opacity:1}55%{transform:scale(.95,1.08) rotate(-2deg);opacity:.88}80%{transform:scale(1.03,.97) rotate(1deg);opacity:1}}
+@keyframes spGlow{0%,100%{opacity:.78;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes spNeedle{0%,100%{transform:rotate(-8deg)}35%{transform:rotate(14deg)}70%{transform:rotate(-4deg)}}
+@keyframes spFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes spDieSpin{0%{transform:rotate(0) scale(1)}40%{transform:rotate(180deg) scale(1.18)}100%{transform:rotate(360deg) scale(1)}}
+.sp-flame{animation:spFlicker 2.4s ease-in-out infinite}
+.sp-glow{animation:spGlow 2.4s ease-in-out infinite;transform-origin:74px 24px}
+.sp-needle{animation:spNeedle 9s ease-in-out infinite}
+.die-rolling{animation:spDieSpin .55s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){.sp-flame,.sp-glow,.sp-needle,.die-rolling{animation:none!important}}
+
+/* ===== CANVAS ATMOSFÉRICO ===== */
+#lab-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+/* ===== BARRA FLUTUANTE DO SELETOR DE TEMAS (SEMPRE NO TOPO) ===== */
+#switcher{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:10px 24px;
+  background:rgba(7,11,14,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(230,190,134,.22);color:#f0e5d0;
+  font-family:"Inter",system-ui,sans-serif;
+}
+.sw-brand{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#e6be86;font-weight:700}
+.sw-brand svg{width:20px;height:20px;fill:currentColor}
+.sw-pills{display:flex;flex-wrap:wrap;gap:6px}
+.sw-btn{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  font-size:13px;font-weight:600;color:#b7c2c8;
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);
+  transition:all .2s ease;
+}
+.sw-btn svg{width:15px;height:15px;fill:currentColor;opacity:.8}
+.sw-btn:hover{color:#fff;border-color:rgba(230,190,134,.45);background:rgba(230,190,134,.1)}
+.sw-btn.on{color:#0b1217;background:#f0e5d0;border-color:#f0e5d0;box-shadow:0 4px 16px rgba(240,229,208,.25)}
+.sw-btn.on svg{opacity:1}
+.sw-meta{font-size:12px;color:#8ea0a9}
+
+/* =====================================================================
+   TEMA 1: OBELISCO DO EGEU (Breu, Vidro Fumê, Papel-Osso, Minimalismo Místico)
+   ===================================================================== */
+[data-art="obelisco"]{
+  --bg:#06090b;
+  --surf:rgba(13,18,22,.82);
+  --surf2:rgba(20,27,32,.9);
+  --ink:#ece6dc;
+  --mut:#8c999f;
+  --acc:#e8dcc6;
+  --acc2:#c89a5c;
+  --line:rgba(232,220,198,.12);
+  --line2:rgba(232,220,198,.3);
+  --cta-bg:#f0e7d8;
+  --cta-ink:#090d10;
+  --f-disp:"Cinzel",Georgia,serif;
+  --f-body:"Inter",system-ui,sans-serif;
+  --rad:6px;
+}
+
+/* =====================================================================
+   TEMA 2: VASO ÁTICO (Preto Ático, Terracota Queimada, Ouro Clássico — Hades)
+   ===================================================================== */
+[data-art="atico"]{
+  --bg:#120d0a;
+  --surf:rgba(26,18,14,.92);
+  --surf2:rgba(38,25,18,.95);
+  --ink:#f5e7d0;
+  --mut:#bda58a;
+  --acc:#d96236;
+  --acc2:#ebb963;
+  --line:rgba(235,185,99,.22);
+  --line2:rgba(217,98,54,.65);
+  --cta-bg:#d96236;
+  --cta-ink:#fff7ec;
+  --f-disp:"Cinzel Decorative","Cinzel",Georgia,serif;
+  --f-body:"Marcellus",Georgia,serif;
+  --rad:2px;
+}
+
+/* =====================================================================
+   TEMA 3: CÓDICE DE PAPIRO (Grimório Editorial Claro, Tinta Ferrogálica & Cera)
+   ===================================================================== */
+[data-art="papiro"]{
+  --bg:#e9dcc3;
+  --surf:rgba(250,243,228,.96);
+  --surf2:#fffaf0;
+  --ink:#231810;
+  --mut:#6d5844;
+  --acc:#8f2419;
+  --acc2:#8c5b24;
+  --line:rgba(110,74,36,.24);
+  --line2:rgba(143,36,25,.55);
+  --cta-bg:#8f2419;
+  --cta-ink:#fcf5e8;
+  --f-disp:"Cinzel",Georgia,serif;
+  --f-body:"Cormorant Garamond",Georgia,serif;
+  --rad:3px;
+}
+[data-art="papiro"] body{font-size:18px}
+
+/* =====================================================================
+   TEMA 4: FAROL DE TÊNARO (Azul Abissal, Bronze Verdete & Âmbar de Farol)
+   ===================================================================== */
+[data-art="tenaro"]{
+  --bg:#041017;
+  --surf:rgba(9,24,34,.86);
+  --surf2:rgba(13,34,47,.92);
+  --ink:#e2eff2;
+  --mut:#83a8b5;
+  --acc:#52b29e;
+  --acc2:#f0aa4a;
+  --line:rgba(82,178,158,.2);
+  --line2:rgba(240,170,74,.5);
+  --cta-bg:#f0aa4a;
+  --cta-ink:#061219;
+  --f-disp:"Marcellus",Georgia,serif;
+  --f-body:"Inter",system-ui,sans-serif;
+  --rad:10px;
+}
+
+/* ===== PALCO PRINCIPAL ===== */
+.stage{position:relative;z-index:1;max-width:1340px;margin:0 auto;padding:28px 28px 80px}
+
+/* --- Navegação Interna Diegética (muda de estilo por tema!) --- */
+.app-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:14px 20px;margin-bottom:24px;
+  background:var(--surf);backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:var(--rad);
+}
+[data-art="atico"] .app-nav{
+  border-top:3px solid var(--acc2);border-bottom:3px solid var(--acc);
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+}
+[data-art="papiro"] .app-nav{
+  border:0;border-top:2px double var(--line2);border-bottom:2px double var(--line2);background:transparent;backdrop-filter:none;padding:12px 4px;
+}
+.nav-id{display:flex;align-items:center;gap:12px}
+.nav-crest{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid var(--acc2);box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.nav-id b{display:block;font-family:var(--f-disp);font-size:18px;letter-spacing:.04em;color:var(--ink)}
+.nav-id small{display:block;font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.nav-links{display:flex;flex-wrap:wrap;gap:4px}
+.nav-links a{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:var(--rad);
+  font-size:13.5px;color:var(--mut);text-decoration:none;border:1px solid transparent;
+  transition:all .18s ease;
+}
+.nav-links a svg{width:16px;height:16px;fill:currentColor;opacity:.75}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+.nav-links a.act{color:var(--ink);font-weight:600;border-color:var(--line2);background:rgba(230,190,134,.1)}
+[data-art="papiro"] .nav-links a.act{color:var(--acc);background:rgba(143,36,25,.08)}
+.nav-links a.act svg{color:var(--acc2);opacity:1}
+
+/* --- HERO CINEMATOGRÁFICO (com sprites animados!) --- */
+.hero{
+  position:relative;overflow:hidden;border-radius:var(--rad);
+  min-height:340px;padding:38px 42px;margin-bottom:26px;
+  display:grid;grid-template-columns:minmax(0,1.25fr) auto;align-items:end;gap:24px;
+  border:1px solid var(--line2);background:#081016;
+  box-shadow:0 24px 60px rgba(0,0,0,.48);
+}
+[data-art="atico"] .hero{
+  clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px),0 18px);
+}
+[data-art="papiro"] .hero{
+  background:#f7efe0;border:2px double var(--line2);box-shadow:0 12px 32px rgba(60,36,12,.14);
+}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;z-index:0}
+[data-art="papiro"] .hero-bg{opacity:.24;filter:sepia(.75) contrast(1.05)}
+[data-art="atico"] .hero-bg{filter:sepia(.35) contrast(1.12) saturate(1.15)}
+[data-art="tenaro"] .hero-bg{filter:hue-rotate(12deg) saturate(1.08) brightness(.86)}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(95deg,rgba(6,9,11,.94) 0%,rgba(6,9,11,.72) 48%,rgba(6,9,11,.22) 100%),linear-gradient(180deg,transparent 40%,rgba(6,9,11,.9) 100%);
+}
+[data-art="atico"] .hero::before{
+  background:linear-gradient(95deg,rgba(18,13,10,.95) 0%,rgba(34,18,11,.74) 50%,rgba(18,13,10,.2) 100%);
+}
+[data-art="papiro"] .hero::before{
+  background:linear-gradient(95deg,rgba(247,239,224,.96) 0%,rgba(247,239,224,.78) 56%,rgba(247,239,224,.3) 100%);
+}
+[data-art="tenaro"] .hero::before{
+  background:linear-gradient(95deg,rgba(4,16,23,.95) 0%,rgba(7,26,38,.74) 50%,rgba(4,16,23,.22) 100%);
+}
+.hero-c{position:relative;z-index:2;max-width:620px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;
+  font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--acc2);
+}
+.eyebrow svg{width:16px;height:16px;fill:currentColor}
+.hero h1{
+  font-family:var(--f-disp);font-size:clamp(32px,4.2vw,52px);line-height:1.05;
+  color:var(--ink);margin-bottom:12px;letter-spacing:.02em;
+}
+.hero p{font-size:16px;color:var(--mut);margin-bottom:22px;max-width:52ch}
+.hero-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* CTA Primário com personalidade distinta em cada tema */
+.btn-prim{
+  display:inline-flex;align-items:center;gap:9px;padding:12px 24px;
+  background:var(--cta-bg);color:var(--cta-ink);font-weight:700;font-size:14px;letter-spacing:.04em;
+  border-radius:var(--rad);transition:transform .16s ease,box-shadow .2s ease;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+[data-art="obelisco"] .btn-prim{
+  /* Pincelada orgânica estilo O Obelisco */
+  clip-path:polygon(2% 6%,98% 0,100% 92%,96% 100%,0 96%,1% 14%);
+  padding:13px 28px;
+}
+[data-art="atico"] .btn-prim{
+  clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+  padding:12px 30px;
+}
+.btn-prim:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.48)}
+.btn-prim svg,.btn-sec svg{width:18px;height:18px;fill:currentColor}
+.btn-sec{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:var(--rad);
+  border:1px solid var(--line2);background:rgba(0,0,0,.22);color:var(--ink);font-weight:600;font-size:14px;
+}
+[data-art="papiro"] .btn-sec{background:rgba(143,36,25,.06)}
+.btn-sec:hover{border-color:var(--acc2);background:rgba(230,190,134,.12)}
+
+/* Sprite vivo à direita do Hero (muda por tema!) */
+.hero-sprite{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hero-sprite svg{width:118px;height:118px;color:var(--acc2);filter:drop-shadow(0 8px 22px rgba(0,0,0,.55))}
+.hero-sprite span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+
+/* Cantos Ornamentados (Corner Brackets) */
+.corner{position:absolute;width:24px;height:24px;color:var(--acc2);opacity:.65;pointer-events:none;z-index:3}
+.corner.tl{top:8px;left:8px}
+.corner.tr{top:8px;right:8px;transform:scaleX(-1)}
+.corner.bl{bottom:8px;left:8px;transform:scaleY(-1)}
+.corner.br{bottom:8px;right:8px;transform:scale(-1)}
+
+/* --- GRID PRINCIPAL DA MESA (2 COLUNAS EQUILIBRADAS) --- */
+.deck{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:24px;align-items:start}
+[data-art="papiro"] .deck{
+  background:var(--surf);border:1px solid var(--line);padding:28px;gap:32px;
+  box-shadow:0 14px 40px rgba(60,36,12,.14),inset 0 0 60px rgba(140,95,40,.12);
+}
+@media(max-width:960px){.deck{grid-template-columns:1fr}.hero{grid-template-columns:1fr;padding:26px 22px}.hero-sprite{display:none}}
+
+.col{display:flex;flex-direction:column;gap:22px}
+
+/* --- CARDS COM IDENTIDADE POR TEMA --- */
+.panel{
+  position:relative;padding:24px 26px;border-radius:var(--rad);
+  background:var(--surf);backdrop-filter:blur(12px);
+  border:1px solid var(--line);
+  box-shadow:0 14px 36px rgba(0,0,0,.32);
+}
+[data-art="atico"] .panel{
+  border-top:2px solid var(--acc2);
+  clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%,0 12px);
+}
+[data-art="papiro"] .panel{
+  background:transparent;backdrop-filter:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:0 0 22px;
+}
+.panel-hd{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
+  padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line);
+}
+.panel-hd h2{display:flex;align-items:center;gap:10px;font-family:var(--f-disp);font-size:20px;color:var(--ink)}
+.panel-hd h2 svg{width:22px;height:22px;fill:var(--acc2);flex:none}
+.tag{
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+  padding:3px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--acc2);
+}
+
+/* --- ESCOLHAS DO MESTRE --- */
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:680px){.choices{grid-template-columns:1fr}}
+.choice{
+  text-align:left;padding:14px 15px;border-radius:var(--rad);
+  background:var(--surf2);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:6px;transition:all .18s ease;
+}
+.choice:hover{border-color:var(--acc2);transform:translateY(-2px)}
+.choice.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 10px 24px rgba(0,0,0,.28)}
+.choice b{font-family:var(--f-disp);font-size:15.5px;color:var(--ink)}
+.choice p{font-size:13.5px;color:var(--mut);line-height:1.4}
+.choice .cost{margin-top:auto;padding-top:6px;font-size:11.5px;font-weight:700;color:var(--acc2);letter-spacing:.05em;text-transform:uppercase}
+
+/* --- CARTÃO DE ÍCARO + 6 ATRIBUTOS CLICÁVEIS --- */
+.hero-card-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.icaro-portrait{width:76px;height:96px;border-radius:var(--rad);object-fit:cover;object-position:center 16%;border:1.5px solid var(--acc2);box-shadow:0 8px 20px rgba(0,0,0,.45);flex:none}
+.hp-num{font-family:var(--f-disp);font-size:36px;line-height:1;color:var(--ink)}
+.hp-num small{font-size:16px;color:var(--mut)}
+.hp-bar{height:10px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:hidden;margin:8px 0}
+[data-art="papiro"] .hp-bar{background:rgba(110,74,36,.15)}
+.hp-bar i{display:block;height:100%;width:85%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.stats6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(max-width:520px){.stats6{grid-template-columns:repeat(3,1fr)}}
+.st{
+  padding:9px 4px;border-radius:var(--rad);text-align:center;
+  background:var(--surf2);border:1px solid var(--line);transition:all .16s ease;
+}
+.st:hover{border-color:var(--acc2);transform:translateY(-2px)}
+.st span{display:block;font-size:10px;letter-spacing:.14em;color:var(--acc2);font-weight:700}
+.st b{display:block;font-family:var(--f-disp);font-size:21px;color:var(--ink);line-height:1.15}
+.st small{display:block;font-size:11px;color:var(--mut)}
+
+/* --- ROLADOR INTERATIVO COM D20 REAL --- */
+.roller{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 18px;border-radius:var(--rad);background:var(--surf2);border:1px solid var(--line2);margin-top:14px;
+}
+.roller-res{display:flex;align-items:center;gap:12px}
+.roller-res svg{width:34px;height:34px;fill:var(--acc2);flex:none}
+.roller-res b{font-family:var(--f-disp);font-size:26px;color:var(--ink)}
+.roller-res span{font-size:13px;color:var(--mut)}
+
+/* --- RETRATOS REAIS DE CONHECIDOS --- */
+.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:720px){.cast{grid-template-columns:repeat(2,1fr)}}
+.npc{
+  position:relative;border-radius:var(--rad);overflow:hidden;border:1px solid var(--line);
+  background:var(--surf2);transition:transform .2s ease,border-color .2s ease;
+}
+.npc:hover{transform:translateY(-4px);border-color:var(--acc2)}
+.npc img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 16%}
+.npc-info{padding:10px 12px}
+.npc-info b{display:block;font-family:var(--f-disp);font-size:15.5px;color:var(--ink)}
+.npc-info small{display:block;font-size:12.5px;color:var(--mut)}
+
+/* --- DIVISOR DE SPRITE --- */
+.div-wrap{display:flex;justify-content:center;margin:28px 0 22px}
+.div-wrap svg{width:340px;max-width:90%;height:22px;color:var(--acc2)}
+
+/* --- GALERIA DE ÍCONES RPG (GAME-ICONS.NET) & SPRITES --- */
+.icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.ic-cell{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;
+  border-radius:var(--rad);background:var(--surf2);border:1px solid var(--line);
+  font-size:11px;color:var(--mut);text-align:center;
+}
+.ic-cell svg{width:26px;height:26px;fill:var(--acc2)}
+
+.sprite-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:16px}
+.sp-card{
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 12px;
+  border-radius:var(--rad);background:var(--surf2);border:1px solid var(--line);text-align:center;
+}
+.sp-card svg{width:84px;height:68px;color:var(--acc2)}
+.sp-card b{font-family:var(--f-disp);font-size:14px;color:var(--ink)}
+.sp-card small{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<!-- Icons: game-icons.net (CC BY 3.0) by Lorc, Delapouite, Skoll, Sbed -->
+<symbol id="gi-d20" viewBox="0 0 512 512"><path d="M248 20.3L72.33 132.6 248 128.8zm16 0v108.5l175.7 3.8zm51.4 58.9c6.1 3.5 8.2 7.2 15.1 4.2 10.7.8 22.3 5.8 27.6 15.7 4.7 4.5 1.5 12.6-5.2 12.6-9.7.1-19.7-6.1-14.6-8.3 4.7-2 14.7.9 10-5.5-3.6-4.5-11-7.8-16.3-5.9-1.6 6.8-9.4 4-12-.7-2.3-5.8-9.1-8.2-15-7.9-6.1 2.7 1.6 8.8 5.3 9.9 7.9 2.2.2 7.5-4.1 5.1-4.2-2.4-15-9.6-13.5-18.3 5.8-7.39 15.8-4.62 22.7-.9zm-108.5-3.5c5.5.5 12.3 3 10.2 9.9-4.3 7-9.8 13.1-18.1 14.8-6.5 3.4-14.9 4.4-21.6 1.9-3.7-2.3-13.5-9.3-14.9-3.4-2.1 14.8.7 13.1-11.1 17.8V92.3c9.9-3.9 21.1-4.5 30.3 1.3 8 4.2 19.4 1.5 24.2-5.7 1.4-6.5-8.1-4.6-12.2-3.4-2.7-8.2 7.9-7.5 13.2-8.8zm35 69.2L55.39 149l71.21 192.9zm28.2 0l115.3 197L456.6 149zm-14.1 7.5L138.9 352.6h234.2zm133.3 21.1c13.9 8.3 21.5 26.2 22.1 43-1.3 13.6-.7 19.8-15.2 21.4-14.5 1.6-23.9-19.2-29.7-32.6-3.4-9.9-5.8-24 1.7-31.3 6.1-4.8 15-4.1 21.1-.5zm-223.7 16.1c2.1 4-.5 11.4-4.8 12.1-4.9.7-3.8-9.3-9.4-11.6-6.9-2.3-13.6 5.6-15 11.6 10.4-4 20.3 7.1 20.3 17-.4 11.7-7.9 24.8-19.7 28.1h-5.6c-12.7-.7-18.3-15.8-14.2-26.6 4.4-15.8 10.8-33.9 27.2-40.6 8.5-3.9 19 3.2 21.2 10zm213.9-8.4c-7.1-.1-4.4 10-3.3 14.5 3.5 11.5 7.3 26.6 18.9 30 6.8-1.2 4.4-12.8 3.7-16.5-4.7-10.9-7.1-23.3-19.3-28zM52 186v173.2l61.9-5.7zm408 0l-61.9 167.5 61.9 5.7zm-117.9.7l28.5 63.5-10 4.4-20-43.3c-6.1 3-13 8.9-14.6-1.4-1.3-3.9 8.5-5.1 8.1-11.9-.3-6.9 2.2-12.2 8-11.3zm-212 27.4c-2.4 5.1-4.1 10.3-2.7 15.9 1.7 8.8 13.5 6.4 15.6-.8 2.7-5 3.9-11.7-.5-15.7-4.1-3.4-8.9-2.8-12.4.6zm328.4 41.6c-.1 18.6 1.1 39.2-9.7 55.3-.9 1.2-2.2 1.9-3.7 2.5-5.8-4.1-3-11.3 1.2-15.5 1 7.3 5.5-2.9 6.6-5.6 1.3-3.2 3.6-17.7-1-10.2.7 4-6.8 13.1-9.3 8.1-5-14.4 0-30.5 7-43.5 5.7-6.2 9.9 4.4 8.9 8.9zM59.93 245.5c.59.1 1.34 1 2.48 3.6v61.1c-7.3-7-4.47-18-4.45-26.4 0-8.4 1.65-16.3-1.28-23.2-4.62-1.7-5.79-17-3.17-12.7 4.41 4.8 4.66-2.7 6.42-2.4zm178.77 7.6c8.1 4.5 13.8 14.4 10.8 23.6-2.1 15.2-27 21.1-30.4 29.7-1.2 3 25.4 1.6 30.2 1.6.5 4 1.5 10.7-3.8 11.7-14.5-1.2-29.9-.6-45.1-.6.4-11.2 7.4-21.3 17-26.8 6.9-4.9 15.4-9.3 18.1-17.9 1.8-4.5-.6-9.3-4.6-11.5-4.2-2.9-11-2.3-13.2 2.7-2 3.8-4.4 9.1-8.7 9.6-2.9.4-9 .5-7.2-4.9 1.4-5.6 3.4-11.5 8.2-15.2 8.8-6.3 19.9-6.7 28.7-2zm53.3-1.4c6.8 2.2 12 7.9 14.3 14.6 6.1 14.7 5.5 33.1-4.4 45.9-4.5 4.8-10.2 9.1-17 9.1-12.5-.1-22.4-11.1-24.8-22.8-3.1-13.4-1.8-28.7 6.9-39.8 6.8-7.6 16-10.3 25-7zm156.1 8.1c-1.6 5.9-3.3 13.4-.7 19.3 5.1-2 5.4-9.6 6.6-14.5.9-6.1-3.5-12.6-5.9-4.8zm-176.2 21.1c.6 10.5 1.7 22.8 9.7 28.2 4.9 1.8 9.7-2.2 11.1-6.7 1.9-6.3 2.3-12.9 2.4-19.4-.2-7.1-1.5-15-6.7-20.1-12.2-4.4-15.3 10.9-16.5 18zM434 266.8V328l-4.4 6.7v-42.3c-4.6 7.5-9.1 9.1-6.1-.9 6.1-7.1 4.8-17.4 10.5-24.7zM83.85 279c.8 3.6 5.12 17.8 2.04 14.8-1.97-1.3-3.62-4.9-3.41-6.1-1.55-3-2.96-6.1-4.21-9.2-2.95 4-3.96 8.3-3.14 13.4.2-1.6 1.18-2.3 3.39-.7 7.84 12.6 12.17 29.1 7.29 43.5l-2.22 1.1c-10.36-5.8-11.4-19.4-13.43-30-1.55-12.3-.79-24.7 2.3-36.7 5.2-3.8 9.16 5.4 11.39 9.9zm-7.05 20.2c-4.06 4.7-2.26 12.8-.38 18.4 1.11 5.5 6.92 10.2 6.06 1.6.69-11.1-2.33-12.7-5.68-20zm66.4 69.4L256 491.7l112.8-123.1zm-21.4.3l-53.84 4.9 64.24 41.1c-2.6-2.7-4.9-5.7-7.1-8.8-5.2-6.9-10.5-13.6-18.9-16.6-8.75-6.5-4.2-5.3 2.9-2.6-1-1.8-.7-2.6.1-2.6 2.2-.2 8.4 4.2 9.8 6.3l24.7 31.6 65.1 41.7zm268.4 0l-42.4 46.3c6.4-3.1 11.3-8.5 17-12.4 2.4-1.4 3.7-1.9 4.3-1.9 2.1 0-5.4 7.1-7.7 10.3-9.4 9.8-16 23-28.6 29.1l18.9-24.5c-2.3 1.3-6 3.2-8.2 4.1l-40.3 44 74.5-47.6c5.4-6.7 1.9-5.6-5.7-.9l-11.4 6c11.4-13.7 30.8-28.3 40-35.6 9.2-7.3 15.9-9.8 8.2-1.5l-12.6 16c10-7.6.9 3.9-4.5 5.5-.7 1-1.4 2-2.2 2.9l54.5-34.9zM236 385.8v43.4h-13.4v-30c-5-1.4-10.4 1.7-15.3-.3-3.8-2.9 1-6.8 4.5-5.9 3.3-.1 7.6.2 9.3-3.2 4.4-4.5 9.6-4.4 14.9-4zm29 .5c12.1 1.2 24.2.6 36.6.6 1.5 3 .8 7.8-3.3 7.9-7.7.3-21-1.6-25.9.6-8.2 10.5 5.7 3.8 11.4 5.2 7 1.1 15 2.9 19.1 9.2 2.1 3.1 2.7 7.3.7 10.7-5.8 6.8-17 11.5-25.3 10.9-7.3-.6-15.6-1.1-20.6-7.1-6.4-10.6 10.5-6.7 12.2-3.2 6 5.3 20.3 1.9 20.7-4.7.6-4.2-2.1-6.3-6.9-7.8-4.8-1.5-12.6 1-17.3 1.8-4.7.8-9.6.5-9-4.4.8-4.2 2.7-8.1 2.7-12.5.1-3 1.7-7 4.9-7.2zm133.5 5c-.2-.2-7 5.8-9.9 8.1l-15.8 13.1c10.6-6.5 19.3-12 25.7-21.2zm-247 14.2c2.4 0 7.5 4.6 9.4 7l26.1 31.1c-7.7-2.1-13.3-7.1-17.6-13.7-6.5-7.3-11.3-16.6-21.2-19.6-9-5-5.2-6.4 2.1-2.2-.3-1.9.2-2.6 1.2-2.6z"/></symbol>
+<symbol id="gi-scroll" viewBox="0 0 512 512"><path d="M103.432 17.844c-1.118.005-2.234.032-3.348.08-2.547.11-5.083.334-7.604.678-20.167 2.747-39.158 13.667-52.324 33.67-24.613 37.4 2.194 98.025 56.625 98.025.536 0 1.058-.012 1.583-.022v.704h60.565c-10.758 31.994-30.298 66.596-52.448 101.43-2.162 3.4-4.254 6.878-6.29 10.406l34.878 35.733-56.263 9.423c-32.728 85.966-27.42 182.074 48.277 182.074v-.002l9.31.066c23.83-.57 46.732-4.298 61.325-12.887 4.174-2.458 7.63-5.237 10.467-8.42h-32.446c-20.33 5.95-40.8-6.94-47.396-25.922-8.956-25.77 7.52-52.36 31.867-60.452 5.803-1.93 11.723-2.834 17.565-2.834v-.406h178.33c-.57-44.403 16.35-90.125 49.184-126 23.955-26.176 42.03-60.624 51.3-94.846l-41.225-24.932 38.272-6.906-43.37-25.807h-.005l.002-.002.002.002 52.127-8.85c-5.232-39.134-28.84-68.113-77.37-68.113C341.14 32.26 222.11 35.29 149.34 28.496c-14.888-6.763-30.547-10.723-45.908-10.652zm.464 18.703c13.137.043 27.407 3.804 41.247 10.63l.033-.07c4.667 4.735 8.542 9.737 11.68 14.985H82.92l10.574 14.78c10.608 14.83 19.803 31.99 21.09 42.024.643 5.017-.11 7.167-1.814 8.836-1.705 1.67-6.228 3.875-15.99 3.875-40.587 0-56.878-44.952-41.012-69.06C66.238 46.64 79.582 39.22 95.002 37.12c2.89-.395 5.863-.583 8.894-.573zM118.5 80.78h46.28c4.275 15.734 3.656 33.07-.544 51.51H131.52c1.9-5.027 2.268-10.574 1.6-15.77-1.527-11.913-7.405-24.065-14.62-35.74zm101.553 317.095c6.44 6.84 11.192 15.31 13.37 24.914 3.797 16.736 3.092 31.208-1.767 43.204-4.526 11.175-12.576 19.79-22.29 26h237.19c14.448 0 24.887-5.678 32.2-14.318 7.312-8.64 11.2-20.514 10.705-32.352-.186-4.473-.978-8.913-2.407-13.18l-69.91-8.205 42.017-20.528c-8.32-3.442-18.64-5.537-31.375-5.537H220.053zm-42.668.506c-1.152-.003-2.306.048-3.457.153-2.633.242-5.256.775-7.824 1.63-15.11 5.02-25.338 21.54-20.11 36.583 3.673 10.57 15.347 17.71 25.654 13.938l1.555-.57h43.354c.946-6.36.754-13.882-1.358-23.192-3.71-16.358-20.543-28.483-37.815-28.54z"/></symbol>
+<symbol id="gi-quill" viewBox="0 0 512 512"><path d="M496.938 14.063c-95.14 3.496-172.297 24.08-231.282 55.812l-29.47 49.28-4.967-28.093c-10.535 7.402-20.314 15.222-29.314 23.407l-14.687 45.06-5.032-25.155c-40.65 45.507-60.41 99.864-58.938 155.906 47.273-93.667 132.404-172.727 211.97-221.155l9.717 15.97c-75.312 45.838-156.387 121.202-202.187 208.25h12.156c19.78-12.02 39.16-26.858 58.406-43.44l-30.28 1.595 54.218-23.094c46.875-43.637 93.465-94.974 143.313-138.28l-24.47-5.19 56.5-21.03c26.853-20.485 54.8-37.844 84.344-49.843zM59.53 312.03v30.408H194V312.03H59.53zm20.376 49.095L47.25 389.813 24.97 474.78l14.53 15.876h177.22l14.56-15.875L209 389.814l-30.906-28.688H79.906z"/></symbol>
+<symbol id="gi-map" viewBox="0 0 512 512"><path d="M227.4 34.7c-10.1 0-20.2.2-30.2.5l6.1 65.6-61.1-62.5c-31.3 2.5-62.5 6.6-93.8 12.5l34.2 28.4-48-.6c35.1 100.2 6.9 182.6-.3 292.1L130 476.5c10-1.3 19.9-2.4 29.6-3.3l21.5-42.2 18.6 28.8 41.5-33.5.8 43c82.9-.2 157.7 9.1 235.7 7.9-28.2-73-31.2-143.6-31.9-209.2l-33.3-19.1 32.7-33.9c-.4-21.3-1.3-42-3.6-61.9l-57.4.7 50.2-41.7c-3.8-15.5-9-30.4-16.1-44.7l-29.5-23.9C335 38 281.2 34.6 227.4 34.7zm58.7 37c10.6 24.75 21.1 49.5 31.7 74.3 7.5-10.5 14.9-21 22.4-31.5 16 27.2 32 54.3 48 81.5l-16.2 9.5-33.3-56.7-42.5 59.4-15.2-10.9 24-33.5-21.9-51.5-24.6 40.1 12 22.6-16.5 8.8-18.3-34.5-24.8 58.2-17.2-7.4 32.5-76.2 7.7-18c4.8 9.2 9.6 18.3 14.5 27.4 12.5-20.6 25.1-41.11 37.7-61.6zM91.2 128c6.72 1.6 13.4 3.4 19.2 5.3-2.1 5.9-4.1 11.8-6.2 17.6-5.79-1.6-11.72-3.4-16.9-4.7 1.39-6 2.62-12.1 3.9-18.2zm37.9 13.4c6.3 3.8 12 7.2 17 12.8L132.6 167c-4-3.7-8.6-7-12.8-9.4zm28.7 32.3c2.1 7.4 2.1 15.7 1.6 22.5l-18.5-2.4c.1-5.1.3-10-1-14.5zm-21.2 35.7l17.2 7.1c-3.3 6.6-5.1 12.7-8.6 17.8l-16.3-9c2.6-5.4 5.6-10.8 7.7-15.9zm-16.5 34.1l17.7 6.1c-1.5 5.4-3 11.2-3.6 16.2l-18.6-2c1.3-7.5 2.1-14 4.5-20.3zm207.8 17.4c8.5 1 14.6 3 21.7 7.1l-9.8 16c-4.1-2.8-9.4-3.8-13.5-4.5zm-21.2 1.5c1.1 6.1 2.5 12.2 3.9 18.3-5.9 1.3-11.7 3.3-16.5 5.1l-6.8-17.4c6.7-2.4 13.5-4.7 19.4-6zm-37.9 15.9l11 15.1c-5.6 4-11.8 7.8-16.8 10.6l-8.9-16.4c5.1-2.9 10.6-6.3 14.7-9.3zM135.3 281c1.5 4.7 4.2 9.2 6.9 12.1l-13.8 12.6c-5.5-5.7-9.5-13.5-11.2-20.1zm230.3 3.3c3.5 6.4 6.8 12.7 8.7 19.1l-17.8 5.6c-2-5.4-4.3-10.8-6.8-14.8zm-127.4 10.9l6.9 17.3c-6.4 2.7-12.9 4.8-18.6 6.5l-5-18c5.9-1.6 11.3-3.8 16.7-5.8zm-83.8 6.2c5.3 1.7 10.8 3.4 15.7 4.2-1.2 6.1-2 12.3-2.8 18.5-7-1-14.5-3.3-20.5-5.7zm50 3.5l2.8 18.5c-7.2 1.3-13.4 1.6-19.8 1.9l-.4-18.7c5.9-.2 11.6-.8 17.4-1.7zm174.5 18c1 6.4 1.6 12.9 2.2 19.3l-18.7 1.5c-.4-6-.9-11.9-2-17.8zm-67.6 30.8c18.9 3.5 44.9 16.2 68.9 33.9 7.4-9.9 14.4-20.4 21.3-31.1l30.1 12.9c-4.7 12.3-15 25.6-28.6 37.2 17 16.2 30.9 34.5 37 53-13.8-18.1-31.1-31.8-50.3-42.8-23.4 15.8-52.7 25.9-79.6 20.4 22.9-4.4 40.6-16.6 55.8-32.6-16.5-7.5-33.8-13.9-51.3-20.1z"/></symbol>
+<symbol id="gi-compass" viewBox="0 0 512 512"><path d="M203.97 23l-18.032 4.844 11.656 43.468c-25.837 8.076-50.32 21.653-71.594 40.75L94.53 80.594l-13.218 13.22 31.376 31.374c-19.467 21.125-33.414 45.53-41.813 71.343l-42.313-11.343-4.843 18.063 42.25 11.313c-6.057 27.3-6.157 55.656-.345 83L23.72 308.78l4.843 18.064 41.812-11.22c6.693 21.225 17.114 41.525 31.25 59.876l-29.97 52.688-16.81 29.593 29.56-16.842 52.657-29.97c18.41 14.216 38.784 24.69 60.094 31.407l-11.22 41.844 18.033 4.81 11.218-41.905c27.345 5.808 55.698 5.686 83-.375l11.312 42.28 18.063-4.81-11.344-42.376c25.812-8.4 50.217-22.315 71.342-41.78l31.375 31.373 13.22-13.218-31.47-31.47c19.09-21.266 32.643-45.738 40.72-71.563l43.53 11.657 4.813-18.063-43.625-11.686c5.68-27.044 5.576-55.06-.344-82.063l43.97-11.78-4.813-18.063L440.908 197c-6.73-20.866-17.08-40.79-31.032-58.844l29.97-52.656 16.842-29.563-29.593 16.844-52.656 29.97c-17.998-13.875-37.874-24.198-58.657-30.906l11.783-44L309.5 23l-11.78 43.97c-27-5.925-55.02-6.05-82.064-.376L203.97 23zm201.56 85L297.25 298.313l-.75.437-40.844-40.875-148.72 148.72-2.186 1.25 109.125-191.75 41.78 41.78L405.532 108zm-149.686 10.594c21.858 0 43.717 5.166 63.594 15.47l-116.625 66.342-2.22 1.28-1.28 2.22-66.25 116.406c-26.942-52.04-18.616-117.603 25.03-161.25 26.99-26.988 62.38-40.468 97.75-40.468zm122.72 74.594c26.994 52.054 18.67 117.672-25.002 161.343-43.66 43.662-109.263 52.005-161.312 25.033l116.438-66.282 2.25-1.25 1.25-2.25 66.375-116.592z"/></symbol>
+<symbol id="gi-temple" viewBox="0 0 512 512"><path d="M256 26.2L52 135h408L256 26.2zM73 153v14h366v-14H73zm16 32v206h30V185H89zm101.334 0v206h30V185h-30zm101.332 0v206h30V185h-30zM393 185v206h30V185h-30zM73 409v30h366v-30H73zm-32 48v30h430v-30H41z"/></symbol>
+<symbol id="gi-helmet" viewBox="0 0 512 512"><path d="M253.714 20.358c-8.79.075-17.448.82-25.89 2.308-46.55 8.208-89.423 26.157-121.225 52.065-31.803 25.908-52.572 59.39-56.316 100.053l-.004.04-.004.04c-8.45 83.885 39.397 152.37 65.604 181.553 5.21 5.804 7.064 13.574 6.533 20.862-.53 7.288-3.04 14.494-6.598 21.838-7.114 14.688-18.703 30.06-31.03 44.457-13.957 16.303-27.375 29.703-37.75 39.627 7.203-1.214 14.764-4.37 22.67-9.368 14.66-9.265 29.554-24.475 42.097-41.298 12.543-16.824 22.807-35.28 28.802-50.586 2.998-7.654 4.912-14.54 5.614-19.72.7-5.178-.177-8.39-.354-8.687-15.34-25.73-31.257-52.027-40.687-79.112-9.43-27.085-12.2-55.565-.073-83.35 25.223-57.79 78.02-85.085 130.772-89.605 52.61-4.508 105.963 12.396 136.545 44.71l23.292 22.474 69.254-41.47c-20.34-26.314-55.49-55.33-96.24-76.257-33.546-17.226-70.702-28.978-106.18-30.428-2.957-.12-5.902-.17-8.832-.144zM372.42 146.184l-.058-.057.31.313c-.083-.087-.17-.17-.25-.256zM244.814 118.95c-2.468.102-4.935.245-7.4.457-3.562.305-7.11.73-10.64 1.255l9.628 45.077c5.76-1.637 11.657-2.823 17.646-3.564l-9.233-43.226zm43.85 3.658c-4.866 12.845-7.33 25.916-6.978 39.04 6.034.48 12.086 1.335 18.12 2.557-.868-12.19 1.306-24.43 6.362-36.98-5.66-1.82-11.515-3.363-17.504-4.617zm-106.672 11.79c-6.112 3.028-12 6.54-17.612 10.532 17.55 8.862 29.7 22.763 34.715 39.594 4.936-3.84 10.145-7.183 15.564-10.063-6.122-16.257-17.577-30.086-32.666-40.063zm88.136 44.796c-1.156-.002-2.308.014-3.457.047-2.675.076-5.328.242-7.952.502-41.993 4.176-77.31 30.258-87.475 90.07-2.198 12.94 4.293 42.822 12.246 67.66 7.952 24.836 16.634 45.517 16.634 45.517l.504 1.198.143 1.295c1.96 17.7-9.11 34.967-21.212 52.26-8.036 11.486-16.43 22.104-23.97 31.72 24-1.35 45.963-11.985 67.177-30.947-.124-.5-.17-.71-.313-1.297-.866-3.594-1.955-8.697-1.687-14.68.446-9.983 5.674-21.958 18.818-31.868-24.577-35.02-28.898-78.757-24.06-115.027l.886-6.65 6.626-1.05c58.715-9.29 97.246-28.81 139.34-54.593-27.566-21.88-61.198-34.115-92.25-34.158zm120.197 37.84c-48.424 30.517-91.56 55.67-157.556 67.35-3.253 33.408 2.427 71.84 25.226 100.798 12.607.61 23.264 6.977 29.904 16.184 6.747 9.353 9.946 21.162 10.83 33.628 23.288 21.426 62.97 39.024 97.764 56.655-3.17-39.444-.296-76.34-14.538-114.11l-62.842-25.3-.062-.027c-14.313-6.018-23.332-13.792-26.512-24.03-3.18-10.236-.874-19.966 1.188-31.064l2.2-11.852 10.74 5.476c23.407 11.94 51.394 20.52 77.548 20.065l6.582-.116 2.103 6.238c10.593 31.436 12.912 56.612 15.752 82.203l7.787 3.113c4.126-29.38 1.912-68.686-3.862-104.425-5.463-33.817-14.72-65.03-22.252-80.788zM223.397 441.148c-.01.444.094.455.01.04-.002-.008-.01-.033-.01-.04z"/></symbol>
+<symbol id="gi-family" viewBox="0 0 512 512"><path d="M25.01 49v46H103V49zM153 49v46h78V49zm128 0v46h78V49zm128 0v46h78V49zM55.01 113v64H119v46h18v-46h64v-64h-18v46H73.01v-46zM311 113v64h64v46h18v-46h64v-64h-18v46H329v-46zM89.01 241v46H167v-46zM345 241v46h78v-46zm-226 64v48h128v46h18v-46h128v-48h-18v30H137v-30zm98 112v46h78v-46z"/></symbol>
+<symbol id="gi-magnify" viewBox="0 0 512 512"><path d="M333.78 20.188c-39.97 0-79.96 15.212-110.405 45.656-58.667 58.667-60.796 152.72-6.406 213.97l-15.782 15.748 13.25 13.25 15.75-15.78c61.248 54.39 155.3 52.26 213.968-6.407 60.887-60.886 60.888-159.894 0-220.78C413.713 35.4 373.753 20.187 333.78 20.187zm0 18.562c35.15 0 70.285 13.44 97.158 40.313 53.745 53.745 53.744 140.6 0 194.343-51.526 51.526-133.46 53.643-187.5 6.375l.218-.217c-2.35-2.05-4.668-4.17-6.906-6.407-2.207-2.206-4.288-4.496-6.313-6.812l-.218.22c-47.27-54.04-45.152-135.976 6.374-187.502C263.467 52.19 298.63 38.75 333.78 38.75zm0 18.813c-30.31 0-60.63 11.6-83.81 34.78-46.362 46.362-46.362 121.234 0 167.594 10.14 10.142 21.632 18.077 33.905 23.782-24.91-19.087-40.97-49.133-40.97-82.94 0-15.323 3.292-29.888 9.22-43-4.165 20.485.44 40.88 14.47 54.907 24.583 24.585 68.744 20.318 98.624-9.562 29.88-29.88 34.146-74.04 9.56-98.625-2.375-2.376-4.943-4.473-7.655-6.313 45.13 8.648 79.954 46.345 84.25 92.876 4.44-35.07-6.82-71.726-33.813-98.72-23.18-23.18-53.47-34.78-83.78-34.78zM176.907 297.688L42.094 432.5l34.562 34.563L211.47 332.25l-34.564-34.563zM40 456.813L24 472.78 37.22 486l15.968-16L40 456.812z"/></symbol>
+<symbol id="gi-seal" viewBox="0 0 512 512"><path d="M283.406 26c-31.262-.124-67.23 14.174-87.406 24.813-14.187 7.48-63.924 37.248-106.594 45.5-55.05 10.643-86.878 63.63-54.594 90.156 53.676 44.1 55.533 101.236 15.844 143.186-43.832 46.33 1.16 113.166 63.844 105.625 62.685-7.54 89.117.543 121.03 32.44 41.408 41.38 131.457 24.757 153.595-32.595 10.275-26.614 24.304-56.372 58.594-68.563 40.316-14.328 52.335-59.373 26.217-90.625-19.376-23.183-21.61-47.184 4.875-95.468 21.756-39.664 4.657-83.827-55.937-80.44-45.002 2.515-64.425-27.456-97.156-59.374C314.866 30.074 299.78 26.066 283.405 26zm-20.312 76.188c87.992 0 159.53 71.508 159.53 159.5 0 87.994-71.538 159.53-159.53 159.53s-159.53-71.536-159.53-159.53c0-87.995 71.538-159.5 159.53-159.5zm0 18.687c-77.892 0-140.813 62.918-140.813 140.813 0 77.894 62.922 140.843 140.814 140.843 77.89 0 140.844-62.948 140.844-140.842 0-77.892-62.953-140.813-140.844-140.813zm-9.344 19.188h18.688v12.562l32.218 9.78-32 9.72h-.78v97.47H253.75V172.53l-33.344-10.124 33.344-10.125v-12.218zm-51.875 40.343c9.892-.023 20.71 2.28 32.313 7.156v20.594c-14.94-7.682-27.267-9.843-36.657-8.844-11.21 1.194-18.696 6.513-23.468 14.125-9.34 14.902-7.106 39.607 13.907 56.157h-25.657c-14.936-20.91-15.937-47.15-4.063-66.094 7.603-12.13 20.8-20.992 37.313-22.75 2.064-.22 4.16-.34 6.312-.344zm122.438 0c2.153.005 4.28.124 6.343.344 16.513 1.758 29.71 10.62 37.313 22.75 11.872 18.944 10.872 45.183-4.064 66.094H338.22c21.01-16.55 23.245-41.255 13.905-56.156-4.77-7.613-12.258-12.932-23.47-14.125-9.69-1.032-22.498 1.294-38.092 9.593v-20.75c12.145-5.308 23.443-7.774 33.75-7.75zm-71.438 16.875c.052.034.104.063.156.095l-.155.25v-.344zm-81.563 91h183.563v18.44h-34.28v17.81h34.28v18.69H171.312v-18.69h36.47v-17.81h-36.47v-18.44zm55.157 18.44v17.81h27.28v-17.81h-27.28zm45.968 0v17.81h29.468v-17.81h-29.47zm-9.157 50.03c7.64 0 13.845 6.204 13.845 13.844s-6.204 13.844-13.844 13.844-13.842-6.204-13.842-13.844 6.203-13.844 13.843-13.844zM457 410.5c-7.208.234-14.82 2.62-21.5 7.688-34.04 25.825-9.88 74.987 31.938 40.437 32.292-26.678 13.11-48.89-10.438-48.125z"/></symbol>
+<symbol id="gi-calendar" viewBox="0 0 512 512"><path d="M119 31v66h18V31h-18zm256 0v66h18V31h-18zM73 89v30h366V89h-28v26h-54V89H155v26h-54V89H73zm0 48v302h366V137H73zm110 14h18v32h46v-32h18v32h46v-32h18v32h46v-32h18v32h32v18h-32v46h32v18h-32v46h32v18h-32v46h32v18H265v32h-18v-32h-46v32h-18v-32h-46v32h-18v-32H87v-18h32v-46H87v-18h32v-46H87v-18h32v-46H87v-18h96v-32zm-46 50v46h46v-46h-46zm64 0v46h46v-46h-46zm64 0v46h46v-46h-46zm64 0v46h46v-46h-46zm-192 64v46h46v-46h-46zm64 0v46h46v-46h-46zm64 0v13.27c2.545-5.936 7.334-10.725 13.27-13.27H265zm32.73 0c5.936 2.545 10.725 7.334 13.27 13.27V265h-13.27zm31.27 0v46h46v-46h-46zm-41 16c-3.973 0-7 3.027-7 7s3.027 7 7 7 7-3.027 7-7-3.027-7-7-7zm-23 16.73V311h13.27c-5.936-2.545-10.725-7.334-13.27-13.27zm46 0c-2.545 5.936-7.334 10.725-13.27 13.27H311v-13.27zM137 329v46h46v-46h-46zm64 0v46h46v-46h-46zm64 0v46h46v-46h-46zm64 0v46h46v-46h-46z"/></symbol>
+<symbol id="gi-book" viewBox="0 0 512 512"><path d="M102.53 26.063l90 345.75 289.22 23.25-90.03-345.72-289.19-23.28zm-18.968 1.406c-30.44 11.894-55.62 53.07-49.687 75.28l3.25 11.813c.654-1.722 1.345-3.44 2.063-5.157C49.102 85.688 65.734 62.636 89.56 50.5l-6-23.03zM94.44 69.187c-16.66 10.016-29.916 28.1-38 47.437-5.2 12.44-8 25.417-8.75 36.25v.03L112.56 388.5c.305-.572.593-1.148.907-1.72 10.585-19.223 27.804-37.623 51.06-48.405L94.438 69.187zM154 107.968l239.78 16.188-1.28 18.625-239.75-16.155L154 107.97zm46.03 34.407l5.657 8.875 14.188 22.313 39.03-15.25 7.595-2.938 3.97 7.094 16.28 29.124 4.313 7.72-7.438 4.717c-10.267 6.524-17.392 12.284-21.75 16.782-3.03 3.13-4.247 5.232-4.906 6.594 1.38.303 3.433.577 6.624.28 18.268-1.69 56.285-19.964 79-61.592l5.47-10.03 8.748 7.374 46 38.812 11.532 9.72-13.844 6-33.28 14.374c5.447 4.925 11.436 5.916 18.436 5.406 9.95-.724 21.427-6.07 29.125-11.063l10.158 15.657c-9.41 6.1-22.867 12.934-37.938 14.03-15.07 1.098-32.27-5.296-42.594-23.155l-5.25-9.095 9.625-4.156 30.44-13.157-26.033-22c-25.716 40.294-62.68 59.168-87.843 61.5-6.78.628-12.945.26-18.594-2.688-5.65-2.95-9.984-10.6-9-17.406.984-6.806 4.838-12.4 10.688-18.44 4.385-4.526 10.612-9.367 17.875-14.436l-8.188-14.656L219.5 193.75l-7.156 2.78-4.125-6.468L196 170.875c-6.308 7.158-9.485 14.528-9 21.406.654 9.28 7.854 21.054 30.594 33.69l-9.094 16.343c-25.688-14.273-38.877-31.016-40.125-48.72-1.248-17.703 9.393-33.013 23.5-44.562l8.156-6.655zm-5.968 118.188l239.782 16.156-1.25 18.655-239.78-16.188 1.25-18.625zm-24.75 96.25c-17.637 9.072-31.065 23.708-39.468 38.968-4.49 8.153-7.307 16.452-8.72 23.876l11.626 42.156 1.688.157c-3.824-27.514 11.358-60.383 41.187-80.97l-6.313-24.188zm26.22 34c-32.403 17.28-46.273 52.303-41.657 72.78l289.78 24.532c-5.298-7.743-8.625-17.827-8.592-28.313l-22.47-9.03 46.626-7.313-13.69-13.064c5.552-6.838 13.54-12.915 24.47-17.53l-274.47-22.063z"/></symbol>
+<symbol id="gi-heart" viewBox="0 0 512 512"><path d="M480.25 156.355c0 161.24-224.25 324.43-224.25 324.43S31.75 317.595 31.75 156.355c0-91.41 70.63-125.13 107.77-125.13 77.65 0 116.48 65.72 116.48 65.72s38.83-65.73 116.48-65.73c37.14.01 107.77 33.72 107.77 125.14z"/></symbol>
+<symbol id="gi-shield" viewBox="0 0 512 512"><path d="M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z"/></symbol>
+<symbol id="gi-swords" viewBox="0 0 512 512"><path d="M19.75 14.438c59.538 112.29 142.51 202.35 232.28 292.718l3.626 3.75.063-.062c21.827 21.93 44.04 43.923 66.405 66.25-18.856 14.813-38.974 28.2-59.938 40.312l28.532 28.53 68.717-68.717c42.337 27.636 76.286 63.646 104.094 105.81l28.064-28.06c-42.47-27.493-79.74-60.206-106.03-103.876l68.936-68.938-28.53-28.53c-11.115 21.853-24.413 42.015-39.47 60.593-43.852-43.8-86.462-85.842-130.125-125.47-.224-.203-.432-.422-.656-.625C183.624 122.75 108.515 63.91 19.75 14.437zm471.875 0c-83.038 46.28-154.122 100.78-221.97 161.156l22.814 21.562 56.81-56.812 13.22 13.187-56.438 56.44 24.594 23.186c61.802-66.92 117.6-136.92 160.97-218.72zm-329.53 125.906l200.56 200.53c-4.36 4.443-8.84 8.793-13.405 13.032L148.875 153.53l13.22-13.186zm-76.69 113.28l-28.5 28.532 68.907 68.906c-26.29 43.673-63.53 76.414-106 103.907l28.063 28.06c27.807-42.164 61.758-78.174 104.094-105.81l68.718 68.717 28.53-28.53c-20.962-12.113-41.08-25.5-59.937-40.313 17.865-17.83 35.61-35.433 53.157-52.97l-24.843-25.655-55.47 55.467c-4.565-4.238-9.014-8.62-13.374-13.062l55.844-55.844-24.53-25.374c-18.28 17.856-36.602 36.06-55.158 54.594-15.068-18.587-28.38-38.758-39.5-60.625z"/></symbol>
+<symbol id="gi-bell" viewBox="0 0 512 512"><path d="M254.125 26.188c-17.377-.003-31.66 14.28-31.656 31.656 0 7.617 2.733 14.64 7.28 20.125-10.79 3.876-19.043 10.963-26.906 22.06-13.057 18.43-23.687 49.03-35.406 92.782-10.257 38.29-24.345 57.012-34.657 70.563-10.31 13.55-16.252 20.325-16.25 42.688.002 3.5 1.975 7.314 8.44 12.03 6.463 4.717 16.877 9.383 29.905 13.188 26.055 7.612 62.442 11.962 100.25 11.97 19.384.004 38.368-1.15 55.78-3.28v.124c12.13-1.043 33.332-3.898 51.345-10.28 5.795-2.055 11.28-4.422 16.125-7.533 2.612-1.376 4.947-2.747 6.875-4.155 6.458-4.714 8.438-8.523 8.438-12.03-.004-22.363-5.935-29.135-16.25-42.69-10.316-13.553-24.42-32.27-34.688-70.56-11.732-43.757-22.343-74.35-35.406-92.782-8.225-11.607-16.895-18.836-28.438-22.594 4.31-5.41 6.908-12.24 6.906-19.626-.002-17.377-14.31-31.654-31.687-31.657zm0 18.687c7.278 0 13 5.694 13 12.97 0 7.272-5.722 12.97-13 12.968-7.278-.002-12.968-5.696-12.97-12.97 0-7.273 5.693-12.97 12.97-12.968zm9.22 43.22c34.616 10.188 49.56 64.686 58.124 101.56 14.99 64.56 45.652 82.98 53.03 111.25-.327.633-1.002 1.286-2.094 2.408-2.665 2.74-8.816 6.216-16.406 8.906-7.366 2.61-16 4.614-24.188 6.124-1.73-38.024-33.765-53.55-33.25-107.47.603-63.043-17.19-103.352-39.5-121.78 1.468-.233 2.886-.57 4.282-1zm-206.876 91.28C23.546 223.947 11.19 289.253 28.874 355.25c18.208 67.957 63.562 118.994 116.313 140.03-38.592-30.418-72.26-83.223-89.75-148.5-16.674-62.228-14.924-122.366 1.03-167.405zm399.436 0c15.955 45.04 17.705 105.177 1.03 167.406-17.49 65.277-51.157 118.082-89.748 148.5 52.75-21.036 98.135-72.073 116.343-140.03 17.686-65.997 5.298-131.303-27.624-175.875zM105.687 210.28c-29.71 34.43-42.433 83.74-29.343 132.595 13.478 50.306 50.845 87.082 95.5 101.156-32.19-21.55-59.46-60.02-72.406-108.342-12.344-46.066-8.896-91.175 6.25-125.407zm301.032 0c15.144 34.233 18.56 79.342 6.217 125.407-12.947 48.322-40.185 86.793-72.375 108.344 44.655-14.073 81.99-50.85 95.47-101.155 13.09-48.856.396-98.166-29.313-132.594zM146.53 348.25c1.218 12.736 11.944 22.686 25 22.688 9.422 0 17.642-5.173 21.94-12.844-15.986-2.11-30.823-5.08-43.814-8.875-1.06-.31-2.09-.65-3.125-.97z"/></symbol>
+<symbol id="gi-sun" viewBox="0 0 512 512"><path d="M320.063 19.72c-72.258 14.575-19.248 71.693-74.344 108.81 4.846-.49 9.746-.702 14.655-.624 16.288.26 32.785 3.72 48.594 10.72 4.96 2.196 9.723 4.667 14.25 7.405 12.107-47.476-37.103-96.38-3.158-126.31zM136.75 44.47c-40.76 61.357 36.984 64.33 24.406 129.405 17.407-21.255 41.17-35.9 67.156-42.313-25.006-42.138-94.4-41.924-91.562-87.093zm297.313 75.405c-32.547.872-45.475 46.314-96.594 36.22 21.35 17.42 36.034 41.25 42.467 67.31 42.306-24.92 42.053-94.466 87.282-91.624-13.43-8.92-24.06-12.15-33.158-11.905zm-177.97 26.656c-23.656.46-46.53 8.82-64.906 23.626l18.657 36.156L170 193.156c-3.576 5.264-6.737 10.908-9.406 16.938-8.726 19.708-11.002 40.59-7.78 60.344l44.78 2.125-34 30.312c10.798 20.622 28.414 37.852 51.406 48.03 3.077 1.364 6.186 2.574 9.313 3.626l24.53-38.25 9.095 43.814c27.3.075 53.737-10.387 73.593-29.188l-19.186-37.125 38.406 12.658c1.822-3.188 3.512-6.506 5.03-9.938 9.746-22.01 11.457-45.498 6.44-67.22l-37.626-1.75 27.687-24.718c-10.83-20.194-28.236-37.07-50.874-47.093-1.37-.607-2.745-1.176-4.125-1.72l-25.874 40.313-9.906-47.75c-.5-.016-1-.023-1.5-.032-1.3-.02-2.61-.024-3.906 0zM133.407 186.5c-41.652.725-82.483 34.847-108.72 5.094 14.573 72.234 71.664 19.3 108.783 74.312-2.154-20.972.934-42.758 10.06-63.375 2.178-4.915 4.637-9.604 7.345-14.093-5.822-1.47-11.642-2.038-17.47-1.937zm249.5 53.97c2.204 21.047-.867 42.926-10.03 63.624l-.188.375c-2.143 4.796-4.57 9.393-7.22 13.78 47.524 12.244 96.507-37.137 126.47-3.156-14.603-72.388-71.92-19.04-109.032-74.625zM136.53 283.405c-42.123 25.014-41.928 94.37-87.093 91.53 61.422 40.803 64.322-37.123 129.594-24.342-21.344-17.385-36.03-41.167-42.5-67.188zm219.064 48.906c-17.406 21.46-41.236 36.24-67.344 42.72 24.944 42.263 94.497 42.004 91.656 87.218 40.867-61.52-37.402-64.358-24.312-129.938zM193.406 360.72c-12.047 47.456 37.087 96.33 3.156 126.25 72.305-14.587 19.195-71.79 74.47-108.908-21.04 2.204-42.898-.9-63.594-10.062-4.884-2.162-9.57-4.594-14.032-7.28z"/></symbol>
+<symbol id="gi-moon" viewBox="0 0 512 512"><path d="M253.125 18.563c-131.53 0-238.375 106.813-238.375 238.343 0 131.53 106.846 238.344 238.375 238.344 131.53 0 238.344-106.815 238.344-238.344 0-131.528-106.816-238.344-238.345-238.344zm-23.938 52.093c40.517 0 77.988 12.904 108.532 34.813-5.597-.624-11.302-.97-17.064-.97-84.157 0-152.375 68.25-152.375 152.406 0 84.157 68.22 152.375 152.376 152.375 5.762 0 11.467-.313 17.063-.936-30.545 21.91-68.016 34.812-108.533 34.812-102.98 0-186.28-83.272-186.28-186.25 0-102.977 83.3-186.25 186.28-186.25z"/></symbol>
+<symbol id="gi-sail" viewBox="0 0 512 512"><path d="M199.256 74.5v285H27.744l25.998 78H380.255l104-78h-267v-285h-18zm18 18c36.787 88.85 64.94 216 0 250h208c22-34-11.905-164.76-208-250zm-36 0c-33.046 69.333-50 200-144 250h144v-250z"/></symbol>
+<symbol id="gi-lighthouse" viewBox="0 0 512 512"><path d="M136 40.938l-88 44V184h176V84.937l-88-44zM480 48l-240 80v32l240 64V48zM64 96h31.406l.313 64H64V96zm47.406 0h48l.313 64h-48l-.314-64zm64 0H208v64h-32.28l-.314-64zM79.312 201L19.094 487h233.812l-.094-.438.125.094c7.327-10.582 26.22-22.905 46.032-28.22 10.19 18.728 29.766 30.564 53.03 30.564h4.125l2.688-3.125c11.347-13.123 19.005-24.272 35.843-27.906C404.94 477.692 426.263 489 448 489h5.25l2.594-4.563c8.78-15.503 11.158-17.993 28.844-28.75l-9.375-15.375c-16.44 10-24.038 17.37-32.063 30.344-15.508-1.633-29.613-11.073-34.75-25.656l-2.344-6.625-7 .656c-26.106 2.45-39.755 18.452-51.062 31.72-17.555-1.233-29.83-10.616-35.688-25.97l-2.656-6.967-7.375 1.343c-20.77 3.78-40.482 13.32-54.094 25.813L192.688 201H79.313zM87 256h18v48H87v-48zm80 128h18v48h-18v-48z"/></symbol>
+<symbol id="gi-amphora" viewBox="0 0 512 512"><path d="M255.406 19.063c-8.072 0-26.468-.038-45 3-18.532 3.037-36.397 9.68-43.844 19.406-3.24 4.23-3.078 16.023.5 21.81.648 1.048 7.32 5.613 13.875 8.095 6.556 2.482 12.47 3.844 12.47 3.844l7 1.593V84c0 4.93-1.786 8.804-3.188 11.625-1.404 2.82-2.523 4.888-3.19 7.094-1.33 4.41-1.94 10.49 5.44 25.25l3.31 6.624-7.5 6.406c-21.85 22.665-40.35 52.514-51.468 82.156-11.538 30.768-14.83 61.13-7.875 82 7.336 22.01 22.506 41.24 36.563 59.313 14.057 18.07 27.906 35.032 27.906 55.53 0 11-6.656 18.375-10.656 22.375-4 4-5.344 4.625-5.344 9.625 0 2 5.67 13.724 18.22 22.688 12.548 8.963 30.78 16.312 52.78 16.312s40.2-7.35 52.75-16.313c12.55-8.963 18.25-20.685 18.25-22.687 0-5-1.375-5.625-5.375-9.625S310.407 431 310.407 420c0-20.5 13.818-37.458 27.875-55.53 14.058-18.074 29.26-37.31 36.595-59.314 6.956-20.87 3.632-51.232-7.906-82-11.54-30.768-30.998-61.84-53.94-84.78l-4.592-4.595 2.906-5.81c7.463-14.928 6.772-19.403 5.53-23.126-1.24-3.724-6.468-9.843-6.468-20.844v-7.188l7-1.593s5.913-1.363 12.47-3.845c6.555-2.482 13.23-7.05 13.874-8.094 3.58-5.792 3.74-17.58.5-21.81-7.448-9.73-25.343-16.37-43.875-19.407-18.532-3.038-36.9-3-44.97-3zM137.75 79.656c-4.783.01-9.487 1.363-14.063 4.344-37.933 24.713-10.808 98.99 1.626 137.406.538-1.525 1.084-3.038 1.656-4.562 3.7-9.87 8.115-19.706 13.155-29.313-11.593-28.954-31.216-71.365-6.906-87.53 11.226-7.468 30.314 6.053 43.56 17.75-1.538-6.72-1.636-12.428-.75-17.188-13.093-12.165-25.986-20.933-38.28-20.906zm234.156 0c-12.115-.027-24.82 8.484-37.72 20.375 1.29 4.42 1.5 9.824.158 16.407 13.16-11.366 31.278-23.63 42.094-16.437 23.97 15.94 5.205 57.397-6.438 86.313 5.31 9.996 9.953 20.24 13.813 30.53.364.973.71 1.935 1.062 2.907 12.65-38.855 38.493-111.385 1.094-135.75-4.576-2.98-9.28-4.333-14.064-4.344z"/></symbol>
+<symbol id="gi-olive" viewBox="0 0 512 512"><path d="M277.854 21.719c-42.24 50.44-30.12 165.073-10.278 229.41-8.823-8.305-17.446-16.118-25.812-23.387-5.581-55.64-117.363-188.328-202.098-190.19 2.771 78.685 124.137 172.463 180.691 195.653 14.428 12.115 29.969 26.308 46.149 42.027-59.03-33.653-178.97-59.817-234.844-23.816 59.766 44.872 233.049 63.704 265.484 54.621a1693.737 1693.737 0 0 1 36.25 38.797c-55.853-23.885-157.472-36.098-202.011-1.172 54.464 40.555 188.82 44.708 229.54 32.21 3.934 4.535 7.853 9.094 11.753 13.675 2.996.302 6.094.98 9.295 2.123 12.626 4.507 20.422 15.172 22.92 26.547.833 3.796 1.186 7.685 1.152 11.605 14.986 18.605 29.373 37.188 42.752 55.297l14.476-10.697c-16.839-22.792-35.148-46.257-54.228-69.565 31.873-41.549 67.814-172.887 55.117-219.543-52.034 31.759-73.942 139.617-73.437 197.495a1941.033 1941.033 0 0 0-27.368-31.727c31.31-41.627 43.085-205.433 6.63-265.377-50.245 49.897-44.597 179.608-27.876 241.664-14.942-16.378-29.879-32.145-44.525-46.933 22.143-51.978 26.677-206.07-19.732-258.717zm61.59 376.996c-12.783 1.613-26.198 3.251-39.692 4.355-12.109 18.294-16.618 46.407-3.14 50.87 3.905 1.292 9.837.202 16.66-4.172 3.934-2.523 7.937-6.049 11.605-10.125 2.34-13.053 7.71-25.83 15.504-35.243-.079-2.09-.362-3.974-.938-5.685zm-77.397 5.52c-29.695 7.102-56.292 19.962-70.83 39.75 21.218 1.826 49.561 2.081 78.683.898-1.865-12.53 1.392-27.381 7.995-40.604-5.354.134-10.655.142-15.848-.045zm107.88 3.185c-28.637-1.056-37.024 69.093-14.624 71.232 4.095.391 9.635-1.993 15.312-7.777 5.678-5.784 10.93-14.503 14.076-23.566 3.146-9.063 4.114-18.425 2.62-25.233-1.495-6.807-4.378-10.953-11.39-13.455-2.085-.744-4.084-1.13-5.993-1.201z"/></symbol>
+<symbol id="gi-owl" viewBox="0 0 512 512"><path d="M70.574 17.27l-4.87 18.044c24.228 6.543 46.02 15.573 65.478 26.704-21.276 15.76-35.307 42.705-35.307 73.314 0 13.593 2.77 26.463 7.707 37.955-21.82 20.365-35.004 49.398-35.004 87.504 0 70.68 42.857 131.724 104.85 161.005l-30.71 70.36h20.376l27.594-63.216c3.01 1.077 6.05 2.09 9.13 3.02 3.56 2.76 7.186 5.25 10.868 7.487l-13.03 52.71h19.28l10.945-44.32c6.856 2.546 13.842 4.224 20.9 5.007v39.312h18.69V452.8c7.872-.906 15.65-2.936 23.255-6.056l11.212 45.412h19.25l-13.44-54.418c3.4-2.222 6.75-4.66 10.036-7.343 3.22-1.07 6.398-2.226 9.537-3.456l28.46 65.216h20.376l-31.8-72.863c59.226-30.165 99.74-89.782 99.74-158.502 0-37.114-12.51-65.62-33.32-85.897 5.383-11.896 8.435-25.327 8.435-39.56 0-30.5-13.928-57.36-35.073-73.144 19.638-11.334 41.452-20.41 65.396-26.876l-4.87-18.043c-26.26 7.092-50.213 17.245-71.75 30-34.084-18.84-77.19-28.164-120.214-28.114-40.908.048-81.73 8.575-114.655 25.448-20.227-11.394-42.7-20.644-67.47-27.333zM252.707 38.67c36.446-.044 72.955 6.705 102.084 20.348-45.112 31.892-77.918 76.2-97.15 127.79C238.314 134.672 205 88.95 157.073 56.388c27.807-11.744 61.69-17.68 95.635-17.722zm-83.605 68.373c19.4 0 35.33 15.923 35.33 35.32 0 19.4-15.93 35.324-35.33 35.324S133.77 161.76 133.77 142.36c0-19.398 15.932-35.32 35.332-35.32zm179.44 0c19.4 0 35.33 15.923 35.33 35.32 0 19.4-15.93 35.324-35.33 35.324-19.402 0-35.333-15.923-35.333-35.323 0-19.398 15.93-35.32 35.33-35.32zm-110.378 80.69c4.052 10.347 7.523 21 10.424 31.913l9.03 33.964 9.03-33.964c2.895-10.888 6.368-21.472 10.405-31.72 14.39 21.47 37.346 35.386 63.236 35.386 14.44 0 27.964-4.346 39.608-11.896-4.003 70.85-18.94 124.726-39.34 161.416-23.964 43.104-54.35 62.274-83.537 61.836-29.184-.438-59.806-20.672-83.803-64.074-20.432-36.954-35.36-90.513-39.354-160.03C145.8 218.65 159.81 223.31 174.8 223.31c25.967 0 48.984-14 63.364-35.58zm-125.266 2.147c.433.61.864 1.22 1.31 1.816 2.165 81.335 18.39 144.056 42.653 187.942 3.655 6.61 7.513 12.784 11.538 18.55-48.72-28.262-81.132-79.294-81.132-137.394 0-32.026 9.226-54.484 25.632-70.913zm288.282 1.428c15.53 16.296 24.226 38.38 24.226 69.486 0 56.37-30.516 106.083-76.828 134.804 2.87-4.334 5.65-8.887 8.315-13.682 24.163-43.46 40.328-106.15 42.628-188.473.56-.707 1.122-1.41 1.66-2.135zm-237.496 59.052c-3.753 6.263-6.096 14.53-6.096 23.24 0 20.065 12.095 35.915 26.82 35.915 12.53 0 23.354-11.585 26.21-27.465-4.692 4.098-10.472 6.34-16.456 6.34-15.98 0-29.423-16.616-30.478-38.03zm185.912 2.477c-1.056 21.413-14.496 38.03-30.477 38.03-5.985 0-11.763-2.242-16.458-6.34 2.858 15.88 13.68 27.466 26.21 27.466 14.726 0 26.21-15.85 26.21-35.916 0-8.71-1.732-16.977-5.484-23.24h-.002zm-68.73 28.97c-3.51 13.094-14.307 23.18-24.53 23.18-9.984 0-20.61-10.057-23.943-22.507-.813 3.397-1.752 7.03-1.752 10.796 0 19.225 11.59 34.41 25.698 34.41s25.697-15.185 25.697-34.41c0-3.986-.26-7.9-1.168-11.47h-.002zm35.04 66.706c-3.435 16.552-14.208 29.013-27.45 29.013-8.24 0-15.752-4.6-21.024-12.146.738 18.326 12.065 33.062 25.697 33.062 14.107 0 25.696-15.862 25.696-35.086 0-5.407-1.303-10.277-2.92-14.844zm-115.636 1.347c-1.294 4.168-1.752 8.69-1.752 13.497 0 19.224 11.59 35.085 25.697 35.085 13.633 0 24.375-14.737 25.113-33.063-5.272 7.545-12.784 12.146-21.025 12.146-12.916 0-24.314-11.735-28.032-27.666z"/></symbol>
+<symbol id="gi-trident" viewBox="0 0 512 512"><path d="M17.156 16.438v41.656L192.78 234.22l-51.436 51.405-11.97 12L140.782 309l106.69 106.688-24.532 24.53 125.75 53.844-53.875-125.718-23.407 23.406-94.72-94.72 48.44-48.436 135.78 135.75-23.97 23.937 125.72 53.876-53.844-125.72-23.968 23.97-135.78-135.75 48.467-48.47 94.72 94.72-23.375 23.406 125.72 53.844-53.876-125.72-24.533 24.533L309.5 140.28l-11.406-11.374-11.97 11.97-51.468 51.436L58.812 16.438H17.157z"/></symbol>
+<symbol id="gi-torch" viewBox="0 0 512 512"><path d="M476.72 51.375c-5.28 30.185-124.992 107.9-82.47 16.875-80.216 45.38-107.557 23.42-78.53-5.656-54.825 2.8-62.753 88.173-55.345 112.406l17.438 19.125c-2.14-31.218.404-48.445 19.5-71.47 13.764 20.614 18.495 33.702 52.062 6.97-9.393 53.52 54.61 18.747 88.75 10.938-15.248 14.048-35.153 32.723-38.875 55.468-1.24 7.587 6.208 17.925 14.125 25.626-9.443 2.236-41.474 8.91-38.563 26.22 2.912 17.31 12.14 11.885 3.5 15.28-12.403 2.766-21.156 5.58-39.593-2.187l18.874 20.717c28.39 14.79 73.904 7.306 83.594-14.875-14.778-1.22-27.125-4.674-33-11.53 44.022-8.34 66.764-39.243 85.78-75.032-33.638 18.95-42.158 17.784-56 16.313 35.514-14.365 46.876-108.943 38.75-145.188zM246.874 186.063l-56.78 70.125 79.186 86.906 75.095-50-97.5-107.03zm-62.344 90.125L21.657 467.625l21.438 23.53 205.75-144.374-64.313-70.592z"/></symbol>
+<symbol id="gi-wing" viewBox="0 0 512 512"><path d="M22.472 28.76c107.552 68.108 207.02 121.53 322.01 133.68 40.707 4.3 47.814 34.94 31.675 70.102-26.52 57.774 16.43 143.547 112.342 195.465-5.983 27.987-46.316 51.545-71.16 43.272-20.682-43.168-52.9-88.738-87.806-76.376-71.394 25.286-144.915 30.663-194.836 3.448 66.227-8.987 129.273-26.595 184.8-54.342C219.18 359.013 100.407 359.4 55.4 309.038c91.057 3.638 164.862-5.6 247.26-26.224C192.912 272.707 72.247 252.64 38.277 185.35c80.977 25.247 189.57 34.646 263.032 35.158C186.86 191.675 32.936 112.722 22.47 28.76z"/></symbol>
+<symbol id="gi-hourglass" viewBox="0 0 512 512"><path d="M115.063 21.97v9.343c0 101.953 38.158 189.648 96.343 222.093v6.094c-58.186 32.445-96.344 120.14-96.344 222.094v9.344H401.81v-9.344c0-102.552-38.804-190.274-97.53-222.188V253.5c58.722-31.917 97.53-119.64 97.53-222.188V21.97H115.06zM134 40.655h248.875c-2.477 96.445-42.742 175.523-91.938 198.906l-5.343 2.532V270.844l5.344 2.53c49.193 23.383 89.456 102.438 91.937 198.876H134c2.456-95.898 42.125-175.078 90.875-198.938l5.25-2.562v-28.594l-5.25-2.562c-48.748-23.86-88.42-103.04-90.875-198.938zm213.656 86.125c-57.607 27.81-124.526 27.84-177.562 4.095C184.748 181.78 213.91 218.012 248.22 224c-1.54 2.047-2.47 4.585-2.47 7.344 0 6.76 5.488 12.25 12.25 12.25s12.25-5.49 12.25-12.25c0-2.72-.907-5.218-2.406-7.25 35.426-5.88 65.488-44.07 79.812-97.313zM258 258.626c-6.762 0-12.25 5.488-12.25 12.25s5.488 12.25 12.25 12.25 12.25-5.488 12.25-12.25-5.488-12.25-12.25-12.25zm0 39.28c-6.762 0-12.25 5.49-12.25 12.25 0 6.763 5.488 12.25 12.25 12.25s12.25-5.487 12.25-12.25c0-6.76-5.488-12.25-12.25-12.25zm0 39.533c-6.762 0-12.25 5.488-12.25 12.25 0 6.76 5.488 12.25 12.25 12.25s12.25-5.49 12.25-12.25c0-6.762-5.488-12.25-12.25-12.25zm.125 39.906c-23.21.28-46.19 25.77-75.813 75.656h153c-30.523-51.003-53.977-75.936-77.187-75.656z"/></symbol>
+<symbol id="gi-campfire" viewBox="0 0 512 512"><path d="M281.53 23.438c48.44 71.504-18.447 145.556-63.655 58.968 27.295 144.502-65.22 166.347-74.75 74.75-73.554 65.057-59.358 147.17-20.438 210.75l45.844-26.344c-12.004-18.318-17.995-42.502-15.31-66.218 25.688 39.43 106.855 10.088 97.124-59.938 10.695 32.074 37.802 28.97 65.78-20.5C278.07 297.622 337.95 364.248 378.032 333.5c1.47 11.97-2.95 25.657-10.592 38.063l46.968 12.53c55.122-47.503 79.71-135.97-3.812-175.53 39.08 60.478-13.1 105.064-60.72 41.468-38.546-72.133 82.366-113.394-68.343-226.593zM173.876 48.124c-64.128 32.333-14.642 60.51-14.03 92.344 44.122-38.935-3.722-53.508 14.03-92.345zm74.47 269.094L75 416.874c2.71 18.39 8.98 34.417 18.813 48.5l92-44.063-78.688 59.875c3.39 3.38 7.033 6.62 10.938 9.75L192.78 448c-.023-.738-.06-1.475-.06-2.22 0-37.22 30.495-67.56 67.81-67.56 10.53 0 20.527 2.413 29.44 6.717-2.323-13.414-7.28-27.104-14.72-39.28l-94.938 40.124 82.47-56.467c-4.34-4.55-9.166-8.64-14.438-12.094zm58.874 57.624c1.61 7.148 2.6 14.315 2.967 21.312l.22 3.938c11.13 12.042 17.937 28.09 17.937 45.687 0 7.795-1.356 15.276-3.813 22.25l91.345 24.376c4.642-6.327 8.588-12.768 11.844-19.375l-63.158-24.686 70.125 6.844c.866-2.948 1.61-5.923 2.22-8.938l-97.063-34.22L439 427.5c.156-5.772-.103-11.67-.813-17.72L307.22 374.845zm-46.69 22.062c-27.26 0-49.124 21.8-49.124 48.875 0 27.078 21.864 48.876 49.125 48.876 27.263 0 49.126-21.798 49.126-48.875 0-27.075-21.863-48.874-49.125-48.874zm-4.936 11.78c43.778.002 58.435 71.595 0 71.595 26.622-23.113 29.81-46.888 0-71.592zm.187 9.845c-21.616 17.916-19.304 35.177 0 51.94-42.375 0-31.745-51.94 0-51.94z"/></symbol>
+<symbol id="gi-cowled" viewBox="0 0 512 512"><path d="M254.1 18.63c-81.4 0-231.43 155.97-171.63 300.77 8 25.3 27.83 50.4 49.13 77.1 24.4 30.6 51.6 63.2 68.7 96.9h20.5c-18.1-39.8-48.5-75.9-74.6-108.6-27.4-34.3-48.73-65.2-48.73-87.9.1-9.1 2.23-18.1 5.53-26.3 23-61.4 114-119.7 148.5-135l3.6-2 3.9 1.3c60.9 20.9 129.3 66.7 154 135.7 4.1 11.7 5.9 18 5.6 27.3-.5 15.8-24.5 54.7-55 88.7-29.1 32.4-62.4 67.7-80 106.7h20.5c16.8-32.2 46.2-64 73.3-94.2 23.2-25.6 45.3-50 54.9-74.8 52.9-124-99.2-305.67-178.2-305.67zm.8 135.47c-38.7 21.5-85.1 52.2-113.7 88.2 9.7 83 59 146.1 118.3 146.1 59.2 0 108.3-62.7 118.2-145.3-28.9-42.1-78-72.9-122.8-89zm-58.3 83h2.4c13.1.1 26.1 2.7 39.1 7.4-16.8 40.6-59 42-78.1 0 12.2-4.8 24.4-7.2 36.6-7.4zm124.9 0c13-.1 26 2.3 39.1 7.4-19.2 42-61.3 40.6-78.2 0 13.1-4.7 26.1-7.3 39.1-7.4z"/></symbol>
+<symbol id="gi-village" viewBox="0 0 512 512"><path d="M109.902 35.87l-71.14 59.284h142.28l-71.14-59.285zm288 32l-71.14 59.284h142.28l-71.14-59.285zM228.73 84.403l-108.9 90.75h217.8l-108.9-90.75zm-173.828 28.75v62h36.81l73.19-60.992v-1.008h-110zm23 14h16v18h-16v-18zm265 18v10.963l23 19.166v-16.13h16v18h-13.756l.104.087 19.098 15.914h-44.446v14h78v-39h18v39h14v-62h-110zm-194.345 48v20.08l24.095-20.08h-24.095zm28.158 0l105.1 87.582 27.087-22.574v-65.008H176.715zm74.683 14h35.735v34h-35.735v-34zm-76.714 7.74L30.37 335.153H319l-144.314-120.26zm198.046 13.51l-76.857 64.047 32.043 26.704H481.63l-108.9-90.75zm-23.214 108.75l.103.086 19.095 15.914h-72.248v77.467h60.435v-63.466h50v63.467h46v-93.466H349.516zm-278.614 16V476.13h126v-76.976h50v76.977h31.565V353.155H70.902zm30 30h50v50h-50v-50z"/></symbol>
+<symbol id="gi-pin" viewBox="0 0 512 512"><path d="M326.953 22.87L306.68 83.685l20.273 20.273-115.428 115.427c-16.39-8-34.277-14.452-51.84-18.502-14.247-3.285-28.136-4.902-40.802-4.772-16.84.173-31.505 3.44-41.975 9.973l229.006 229.006c11.447-18.345 12.853-49.592 5.2-82.776-4.05-17.564-10.502-35.45-18.5-51.84l115.427-115.43 20.274 20.274 60.817-20.273L326.954 22.87zM159.207 313.84L22.87 489.13l175.29-136.337-38.953-38.953z"/></symbol>
+<symbol id="gi-backpack" viewBox="0 0 512 512"><path d="M186.438 20.56l-13.184 26.365c6.8-.26 13.626-.488 20.47-.686l3.84-7.68h116.874l3.77 7.54c6.838.187 13.658.408 20.456.66l-13.102-26.2H186.437zm69.56 42.742c-45.757.056-91.452 1.566-135.38 4.363-3.24 50.58-8.4 100.987-.786 145.824 89.297 12.395 180.102 12.985 272.764-.054 7.055-30.988 5.117-84.68-1.04-145.89-43.974-2.893-89.73-4.3-135.558-4.244zm153.783 5.54c6.42 64.12 9.113 119.825-1.135 155.22l-1.61 5.56-5.726.842c-98.8 14.528-195.613 13.81-290.605.002l-6.285-.914-1.246-6.23c-9.89-49.49-4.085-102.785-.664-154.42-4.89.354-9.765.72-14.602 1.107-8.596 58.568-9.39 116.957-.05 175.292 110.24 12.088 222.275 12.205 336.203-.01 8.502-57.83 8.29-116.25-.017-175.313-4.725-.4-9.485-.776-14.262-1.14zM255.966 92.3c32.526-.025 65.067 2.746 97.574 8.39l7.46 1.295v7.572c0 15.554 1.683 35.105-12.69 50.25-9.912 10.444-25.655 17.337-51.31 20.585v18.164h-82v-18.452c-23.992-3.37-39.352-10.175-49.363-20.185C150.807 145.093 151 125.56 151 109.56v-7.594l7.484-1.278c32.444-5.54 64.955-8.362 97.48-8.386zm.012 17.994c-28.96.022-57.913 2.444-86.858 6.996.265 12.28 1.635 22.296 9.243 29.904 5.914 5.914 16.952 11.416 36.637 14.582v-29.22h82v29.51c21.367-3.115 32.66-8.755 38.254-14.65 7.033-7.41 7.696-17.502 7.73-30.124-29-4.63-58.006-7.02-87.007-6.998zM233 150.56v30h46v-30h-46zm209.674 92.42c-.503 3.625-1.042 7.25-1.61 10.87.214 2.352.42 4.706.63 7.06L471 290.213v-22.24l-28.326-24.995zm-373.485.12L41 267.973v22.24l29.318-29.318c.205-2.327.406-4.655.616-6.982-.618-3.605-1.202-7.21-1.745-10.813zm354.634 20.397c-10.29 1.09-20.564 2.076-30.824 2.967v74.095h16v66h-16v80.615c10.318-.633 20.63-1.313 30.928-2.082 9.445-74.01 6.478-147.698-.104-221.596zm-335.576.03C81.725 338.09 78.58 412.1 88.06 485.1c10.324.79 20.638 1.504 30.94 2.145V406.56h-16v-66h16v-74.024c-10.266-.902-20.517-1.903-30.752-3.01zm286.752 4.4c-10.014.76-20.014 1.424-30 1.992v70.64h30v-72.632zm-238 .085v72.547h30v-70.55c-10.015-.568-20.014-1.237-30-1.997zm190 2.825c-47.65 2.173-94.984 2.19-142 .078v19.314c23.95-5.165 47.8-7.652 71.516-7.59 23.638.06 47.145 2.654 70.484 7.626v-19.43zM68.05 288.62L41 315.67v56.89h23.06c.376-27.987 1.88-55.975 3.99-83.94zm375.948.047c2.12 27.872 3.61 55.83 3.957 83.892H471v-56.89l-27.002-27.003zm-187.52 11.95c-23.68-.063-47.487 2.577-71.478 8.052v31.89h16v18.443c17.033 5.346 31.73 8.493 46 9.426v-2.87h18v2.868c14.27-.932 28.967-4.08 46-9.425V340.56h16v-31.866c-23.42-5.267-46.907-8.016-70.523-8.078zM121 358.558v30h22v-23h18v23h22v-30h-62zm208 0v30h22v-23h18v23h22v-30h-62zM201 377.8v28.76h-16v15.857c48.528 10.865 95.713 10.664 142 .045V406.56h-16V377.8c-16.332 4.747-31.283 7.52-46 8.326v11.433h-18v-11.434c-14.717-.806-29.668-3.58-46-8.326zM41 390.56v14h23.14c-.09-4.667-.143-9.334-.163-14H41zm407.012 0c-.027 4.663-.083 9.33-.18 14H471v-14h-22.988zM137 406.56v19.798c6.137 7.214 11.222 9.77 14.934 9.844 3.734.075 8.697-2.122 15.066-9.79V406.56h-6v7h-18v-7h-6zm208 0v19.798c6.137 7.214 11.222 9.77 14.934 9.844 3.734.075 8.697-2.122 15.066-9.79V406.56h-6v7h-18v-7h-6zm-304 16v35.154c5.596 5.51 8.677 8.25 11.846 9.306 2.454.818 7.713 1.15 15.045 1.317-1.544-15.25-2.586-30.51-3.204-45.778H41zm406.27 0c-.628 15.224-1.674 30.483-3.21 45.78 7.358-.168 12.635-.5 15.094-1.32 3.17-1.056 6.25-3.795 11.846-9.306V422.56h-23.73zM185 440.842v49.498c47.55 1.51 94.877 1.446 142-.074V440.9c-46.316 10.03-93.74 10.185-142-.057zm-48 9.123v38.318c10.01.54 20.01 1.008 30 1.408v-39.678c-4.86 2.786-10.01 4.293-15.43 4.184-5.192-.104-10.036-1.624-14.57-4.232zm208 0v39.654c10.01-.403 20.01-.878 30-1.412v-38.194c-4.86 2.786-10.01 4.293-15.43 4.184-5.192-.104-10.036-1.624-14.57-4.232z"/></symbol>
+<symbol id="gi-sword" viewBox="0 0 512 512"><path d="M491.844 22.533l-83.42 14.865L196.572 249.25c3.262 4.815 5.37 10.72 5.37 16.932 0 5.863-1.71 11.35-4.643 15.996-5.065-1.606-10.448-2.477-16.027-2.477-15.724 0-29.904 6.89-39.69 17.796l-9.112-9.113 17.237-17.237c-4.515-5.772-8.907-11.645-13.19-17.6l-19.443 19.44-13.215-13.215 21.828-21.827c-4.403-6.59-8.67-13.278-12.792-20.068l-40.802 40.803 58.314 58.314c-1.613 5.075-2.49 10.47-2.49 16.063 0 7.666 1.65 14.96 4.592 21.564l-72.14 72.14-14.56-14.56L21.013 437l14.558 14.56-8.607 8.608 27.246 27.246 8.606-8.61 14.56 14.56 24.798-24.8-14.557-14.556 72.158-72.16c6.586 2.922 13.858 4.562 21.498 4.562 5.593 0 10.988-.877 16.063-2.49l58.363 58.363L296.5 401.48c-6.797-4.127-13.486-8.395-20.068-12.793l-21.83 21.83L241.39 397.3l19.442-19.44c-5.962-4.29-11.835-8.683-17.603-13.194l-17.238 17.238-9.16-9.16c10.905-9.785 17.795-23.965 17.795-39.69 0-5.346-.806-10.51-2.285-15.39 4.703-3.04 10.288-4.817 16.265-4.816 6.21 0 11.776 1.77 16.52 4.955L476.98 105.95l14.864-83.417zm-66.227 53.012l13.215 13.215-191.684 191.68-13.214-13.213L425.617 75.545zM181.273 298.39c19.257 0 34.665 15.41 34.665 34.665 0 19.256-15.408 34.666-34.665 34.666-19.256 0-34.666-15.41-34.666-34.665s15.41-34.666 34.666-34.666z"/></symbol>
+<symbol id="gi-coins" viewBox="0 0 512 512"><path d="M264.4 95.01c-35.6-.06-80.2 11.19-124.2 34.09C96.27 152 61.45 182 41.01 211.3c-20.45 29.2-25.98 56.4-15.92 75.8 10.07 19.3 35.53 30.4 71.22 30.4 35.69.1 80.29-11.2 124.19-34 44-22.9 78.8-53 99.2-82.2 20.5-29.2 25.9-56.4 15.9-75.8-10.1-19.3-35.5-30.49-71.2-30.49zm91.9 70.29c-3.5 15.3-11.1 31-21.8 46.3-22.6 32.3-59.5 63.8-105.7 87.8-46.2 24.1-93.1 36.2-132.5 36.2-18.6 0-35.84-2.8-50.37-8.7l10.59 20.4c10.08 19.4 35.47 30.5 71.18 30.5 35.7 0 80.3-11.2 124.2-34.1 44-22.8 78.8-52.9 99.2-82.2 20.4-29.2 26-56.4 15.9-75.7zm28.8 16.8c11.2 26.7 2.2 59.2-19.2 89.7-18.9 27.1-47.8 53.4-83.6 75.4 11.1 1.2 22.7 1.8 34.5 1.8 49.5 0 94.3-10.6 125.9-27.1 31.7-16.5 49.1-38.1 49.1-59.9 0-21.8-17.4-43.4-49.1-59.9-16.1-8.4-35.7-15.3-57.6-20zm106.7 124.8c-10.2 11.9-24.2 22.4-40.7 31-35 18.2-82.2 29.1-134.3 29.1-21.2 0-41.6-1.8-60.7-5.2-23.2 11.7-46.5 20.4-68.9 26.1 1.2.7 2.4 1.3 3.7 2 31.6 16.5 76.4 27.1 125.9 27.1s94.3-10.6 125.9-27.1c31.7-16.5 49.1-38.1 49.1-59.9z"/></symbol>
+<symbol id="gi-potion" viewBox="0 0 512 512"><path d="M367.844 24.188c-2.995.07-5.916.408-8.688 1.03L343.72 56.657l-6.314-4.437-10.094-7.095-4.093 11.625-16.814 47.688-1.22 3.468.033.094c-22.914 35.49-54.143 58.155-88.75 75.094-42.497 20.8-89.883 32.402-131.25 47.094-22.233 7.895-36.518 24.47-42.72 44.28-6.202 19.81-5.122 42.612.594 65.657 11.43 46.09 41.39 93.763 78.625 119.938 37.233 26.174 92.217 38.243 139.468 33.406 23.625-2.42 45.452-9.12 62-21.658 16.547-12.538 27.34-31.594 27.25-55.187-.172-43.895-5.293-92.393-.094-139.406 4.3-38.89 15.366-76.49 41.906-110.47l1.28-1.063 15.75-12.843v90.97c-13.467 4.385-23.325 17.07-23.436 31.905-.512 4.607-.25 9.738 1.03 15.5l.032.124.03.125 22.377 117.31 67.718-22.5-22.874-119.75c-2.23-11.095-7.69-17.16-14.875-20.717-3.383-1.676-7.24-2.71-11.31-3.063V137.625l4.75-3.875 9.56-7.78-10.092-7.095-5.157-3.625 24.376-25.188c0-30.925-48.225-66.712-83.562-65.874zM336.75 74.594l74.594 52.47-1.47 1.186h-.593v.5l-24.342 19.813c-30.565-4.34-48.466-18.5-59.594-41.657l11.406-32.312zm-21.688 52.062c12.428 18.638 30.934 32.057 55.438 38.188-23.95 34.7-34.592 72.706-38.75 110.312-.167 1.512-.32 3.02-.47 4.53-6.62-4.037-16.198-8.078-27.936-11.56-26.956-8-65.25-13.157-107.53-13.157-42.282 0-80.546 5.156-107.5 13.155-11.706 3.473-21.257 7.505-27.876 11.53 4.798-14.994 14.042-25.84 31.03-31.874 40-14.204 88.293-25.884 133.22-47.874 33.82-16.553 65.86-39.264 90.375-73.25zm104.594 134.22c8.455 0 15.094 6.636 15.094 15.093 0 8.453-6.64 15.124-15.094 15.124s-15.125-6.67-15.125-15.125 6.672-15.095 15.126-15.095zM57.062 301.75c.2.144.355.29.563.438 6.575 4.613 17.21 9.406 30.688 13.406 26.955 8 65.22 13.156 107.5 13.156s80.575-5.156 107.53-13.156c10.82-3.21 19.756-6.927 26.282-10.656-.258 7.08-.352 14.132-.344 21.125-6.165 2.74-13.052 5.19-20.624 7.437-29.44 8.737-69.065 13.938-112.844 13.938-43.778 0-83.402-5.2-112.843-13.938-9.018-2.676-17.087-5.64-24.095-9.03-1.346-7.904-1.953-15.534-1.813-22.72z"/></symbol>
+<symbol id="gi-music" viewBox="0 0 512 512"><path d="M98.05 18.54c-11.46-.08-23.59 1.28-36.08 3.99L130.1 261.1c-14.2-5.1-31.18-6.2-48.09-3.2-39.17 6.9-67.15 33.8-62.52 59.8 4.64 26.1 40.14 41.7 79.33 34.7 39.08-6.9 67.08-33.7 62.38-59.8-22.1-80.8-44.4-163-66.39-244.21 50.69 3.59 72.59 31.58 90.59 60.31-.5-62.33-37.7-89.81-87.35-90.16zm310.65 30.7c-13.9.1-28.8 2.59-44.1 7.22l87.1 232.44c-14.6-3.9-31.6-3.7-48.3.7-38.4 10-64.2 39-57.5 64.6 6.7 25.7 43.4 38.3 81.8 28.2 38.5-10 64.2-39 57.5-64.6-28.6-78.8-57.3-158.9-85.8-238.2 50.8-.5 74.9 25.7 95.2 52.9-5.2-58.55-40.4-83.61-85.9-83.26zM258.4 163.5l1.8 248.1c-12.3-8.6-28.4-14.3-45.6-15.9-39.4-3.8-73.7 14.5-76.2 41-2.5 26.3 27.7 50.8 67.1 54.5 39.7 3.9 73.7-14.5 76.3-40.9.2-83.8.8-168.9 1.3-253.1 47.9 17 61.6 49.8 71.2 82.4 19.9-74.1-27.9-112.3-95.9-116.1z"/></symbol>
+</svg>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!-- ===== SPRITES VETORIAIS ANIMADOS — OS TRABALHOS DE ÍCARO ===== -->
+
+  <!-- 1. Lamparina de Bronze Grega (com chama animada via CSS .sp-flame) -->
+  <symbol id="sp-lamp" viewBox="0 0 96 64">
+    <defs>
+      <radialGradient id="sp-lamp-glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ffd98a" stop-opacity=".85"/>
+        <stop offset="55%" stop-color="#e08932" stop-opacity=".28"/>
+        <stop offset="100%" stop-color="#e08932" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="sp-bronze" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f0c888"/>
+        <stop offset="48%" stop-color="#a86d32"/>
+        <stop offset="100%" stop-color="#4e2e12"/>
+      </linearGradient>
+    </defs>
+    <circle class="sp-glow" cx="74" cy="24" r="22" fill="url(#sp-lamp-glow)"/>
+    <g class="sp-flame" style="transform-origin:74px 31px">
+      <path d="M74 10 C79 18 81 24 74 31 C67 24 69 18 74 10 Z" fill="#f5a13b"/>
+      <path d="M74 16 C77 21 78 25 74 30 C70 25 71 21 74 16 Z" fill="#fff2c2"/>
+    </g>
+    <path d="M26 36 C26 29 36 26 48 26 C59 26 67 29 73 33 L77 33 C77 37 72 41 64 43 L60 48 L36 48 L32 43 C27 41 26 39 26 36 Z" fill="url(#sp-bronze)" stroke="#f3cf94" stroke-opacity=".55" stroke-width="1.2"/>
+    <path d="M26 35 C17 34 14 26 20 22 C24 20 28 24 27 29" fill="none" stroke="url(#sp-bronze)" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="47" cy="31" rx="9" ry="3.2" fill="#2a180a" stroke="#e4b772" stroke-width="1"/>
+    <rect x="31" y="48" width="34" height="4" rx="2" fill="url(#sp-bronze)"/>
+  </symbol>
+
+  <!-- 2. Rosa dos Ventos Náutica (agulha animada via .sp-needle) -->
+  <symbol id="sp-compass" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/>
+    <circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1" stroke-dasharray="3 4"/>
+    <g stroke="currentColor" stroke-opacity=".45" stroke-width="1">
+      <line x1="60" y1="4" x2="60" y2="14"/><line x1="60" y1="106" x2="60" y2="116"/>
+      <line x1="4" y1="60" x2="14" y2="60"/><line x1="106" y1="60" x2="116" y2="60"/>
+    </g>
+    <g opacity=".55" fill="currentColor">
+      <polygon points="60,22 65,55 60,60 55,55"/>
+      <polygon points="60,98 65,65 60,60 55,65" opacity=".45"/>
+      <polygon points="98,60 65,65 60,60 65,55" opacity=".55"/>
+      <polygon points="22,60 55,65 60,60 55,55" opacity=".45"/>
+    </g>
+    <g class="sp-needle" style="transform-origin:60px 60px">
+      <polygon points="60,12 66,54 60,60 54,54" fill="#e6be86"/>
+      <polygon points="60,108 66,66 60,60 54,66" fill="#5e7682"/>
+      <circle cx="60" cy="60" r="5" fill="#0c151c" stroke="#e6be86" stroke-width="2"/>
+    </g>
+  </symbol>
+
+  <!-- 3. Ornamento de Divisor Grego com Losango e Folhas de Oliveira -->
+  <symbol id="sp-divider" viewBox="0 0 360 24">
+    <line x1="8" y1="12" x2="148" y2="12" stroke="currentColor" stroke-opacity=".38" stroke-width="1"/>
+    <line x1="212" y1="12" x2="352" y2="12" stroke="currentColor" stroke-opacity=".38" stroke-width="1"/>
+    <path d="M154 12 Q162 5 170 12 Q162 19 154 12 Z" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.2"/>
+    <path d="M206 12 Q198 5 190 12 Q198 19 206 12 Z" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.2"/>
+    <polygon points="180,3 189,12 180,21 171,12" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.4"/>
+    <circle cx="180" cy="12" r="2.2" fill="currentColor"/>
+  </symbol>
+
+  <!-- 4. Canto Ornamentado (Corner Bracket) -->
+  <symbol id="sp-corner" viewBox="0 0 32 32">
+    <path d="M2 30 V6 Q2 2 6 2 H30" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M7 22 V9 Q7 7 9 7 H22" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1"/>
+    <rect x="4" y="4" width="4" height="4" transform="rotate(45 6 6)" fill="currentColor"/>
+  </symbol>
+
+  <!-- 5. Selo de Cera Esculpido -->
+  <symbol id="sp-seal" viewBox="0 0 80 80">
+    <defs>
+      <radialGradient id="sp-wax" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#d44d3e"/>
+        <stop offset="55%" stop-color="#8f2319"/>
+        <stop offset="100%" stop-color="#470e09"/>
+      </radialGradient>
+    </defs>
+    <path d="M40 5 C53 4 64 11 71 21 C77 31 76 47 70 58 C63 70 50 75 37 74 C23 73 11 65 7 52 C3 39 7 24 16 15 C24 8 31 6 40 5 Z" fill="url(#sp-wax)"/>
+    <circle cx="40" cy="40" r="25" fill="none" stroke="#52120c" stroke-width="3"/>
+    <circle cx="40" cy="40" r="23" fill="none" stroke="#e47b6c" stroke-opacity=".4" stroke-width="1"/>
+    <path d="M40 24 L43 37 L54 40 L43 43 L40 56 L37 43 L26 40 L37 37 Z" fill="#52120c" opacity=".85"/>
+  </symbol>
+
+  <!-- 6. Onda Grega Animada (para Tema Naval / Mar) -->
+  <symbol id="sp-wave" viewBox="0 0 240 28">
+    <path d="M0 16 Q15 4 30 16 T60 16 T90 16 T120 16 T150 16 T180 16 T210 16 T240 16" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity=".55"/>
+    <path d="M0 22 Q15 12 30 22 T60 22 T90 22 T120 22 T150 22 T180 22 T210 22 T240 22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-opacity=".28"/>
+  </symbol>
+</svg>
+
+<canvas id="lab-canvas" aria-hidden="true"></canvas>
+
+<header id="switcher">
+  <div class="sw-brand"><svg><use href="#gi-temple"/></svg><span>Laboratório de Temas · Ícaro</span></div>
+  <div class="sw-pills" role="tablist" aria-label="Escolher tema">
+    <button class="sw-btn on" data-t="obelisco"><svg><use href="#gi-moon"/></svg>1. Obelisco do Egeu</button>
+    <button class="sw-btn" data-t="atico"><svg><use href="#gi-amphora"/></svg>2. Vaso Ático</button>
+    <button class="sw-btn" data-t="papiro"><svg><use href="#gi-scroll"/></svg>3. Códice de Papiro</button>
+    <button class="sw-btn" data-t="tenaro"><svg><use href="#gi-lighthouse"/></svg>4. Farol de Tênaro</button>
+  </div>
+  <span class="sw-meta" id="sw-desc">Breu abissal · vidro fumê · papel-osso</span>
+</header>
+
+<main class="stage">
+  <nav class="app-nav" aria-label="Navegação da campanha">
+    <div class="nav-id">
+      <img class="nav-crest" src="./assets/crest-icaro.jpg" alt="Brasão de Ícaro">
+      <div><b>Os Trabalhos de Ícaro</b><small>14 de Outubro · Enseada de Limeni</small></div>
+    </div>
+    <div class="nav-links">
+      <a href="#mesa" class="act"><svg><use href="#gi-campfire"/></svg>Agora</a>
+      <a href="#ficha"><svg><use href="#gi-helmet"/></svg>Ficha</a>
+      <a href="#cast"><svg><use href="#gi-village"/></svg>Conhecidos</a>
+      <a href="#mesa"><svg><use href="#gi-map"/></svg>Mapa</a>
+      <a href="#mesa"><svg><use href="#gi-magnify"/></svg>Pistas</a>
+      <a href="#mesa"><svg><use href="#gi-seal"/></svg>Documentos</a>
+      <a href="#galeria"><svg><use href="#gi-book"/></svg>Sprites &amp; Ícones</a>
+    </div>
+  </nav>
+
+  <!-- HERO COM SPRITE ANIMADO -->
+  <section class="hero" id="mesa">
+    <img class="hero-bg" src="./assets/hero-mani.jpg" alt="Torres da Mani ao crepúsculo">
+    <svg class="corner tl"><use href="#sp-corner"/></svg>
+    <svg class="corner tr"><use href="#sp-corner"/></svg>
+    <svg class="corner bl"><use href="#sp-corner"/></svg>
+    <svg class="corner br"><use href="#sp-corner"/></svg>
+
+    <div class="hero-c">
+      <span class="eyebrow"><svg><use href="#gi-wing"/></svg><span id="t-eyebrow">Península da Mani · Mar Egeu</span></span>
+      <h1>Os Trabalhos de Ícaro</h1>
+      <p>As lanternas da torre acenderam mais cedo esta noite. Um caíque sem bandeira atraca devagar sob a falésia enquanto o vento do sul traz cheiro de sal, resina e bronze antigo.</p>
+      <div class="hero-acts">
+        <button class="btn-prim" id="btn-roll-hero"><svg><use href="#gi-d20"/></svg>Rolar d20 na Mesa</button>
+        <button class="btn-sec" id="btn-theme-next"><svg><use href="#gi-compass"/></svg>Trocar Tema</button>
+      </div>
+    </div>
+
+    <div class="hero-sprite">
+      <svg id="hero-sp-svg"><use href="#sp-lamp"/></svg>
+      <span id="hero-sp-cap">Lamparina da Torre</span>
+    </div>
+  </section>
+
+  <!-- MESA PRINCIPAL (2 COLUNAS) -->
+  <section class="deck" id="ficha">
+    <div class="col">
+      <article class="panel">
+        <div class="panel-hd">
+          <h2><svg><use href="#gi-scroll"/></svg>O Mestre pede uma escolha</h2>
+          <span class="tag">Em aberto</span>
+        </div>
+        <p style="color:var(--mut);font-size:15px">Dois vultos amarram o caíque nas pedras fora da vista das torres principais. O que o Ícaro faz antes que subam a escadaria?</p>
+        <div class="choices" id="demo-choices">
+          <button class="choice sel" type="button">
+            <b>Descer até as pedras</b>
+            <p>Aproximação direta com a lanterna erguida para ver seus rostos.</p>
+            <span class="cost">Exposição</span>
+          </button>
+          <button class="choice" type="button">
+            <b>Observar das sombras</b>
+            <p>Esperar em silêncio sob o arco e ouvir o que carregam.</p>
+            <span class="cost">Furtividade</span>
+          </button>
+          <button class="choice" type="button">
+            <b>Avisar o vigia do cais</b>
+            <p>Chamar Velho Nikos antes de cruzar o caminho deles.</p>
+            <span class="cost">Leva minutos</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="panel" id="cast">
+        <div class="panel-hd">
+          <h2><svg><use href="#gi-family"/></svg>Rostos da Mani</h2>
+          <span class="tag">Retratos dedicados</span>
+        </div>
+        <div class="cast">
+          <div class="npc"><img src="./assets/npc-nikos.jpg" alt="Velho Nikos"><div class="npc-info"><b>Velho Nikos</b><small>Barqueiro de Limeni</small></div></div>
+          <div class="npc"><img src="./assets/npc-giorgos.jpg" alt="Mestre Giorgos"><div class="npc-info"><b>Mestre Giorgos</b><small>Ferreiro da praça</small></div></div>
+          <div class="npc"><img src="./assets/fam-eleni.jpg" alt="Anciã Eleni"><div class="npc-info"><b>Anciã Eleni</b><small>Matriarca da Casa</small></div></div>
+          <div class="npc"><img src="./assets/fam-stavros.jpg" alt="Patriarca Stavros"><div class="npc-info"><b>Patriarca Stavros</b><small>Ancião das Torres</small></div></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="col">
+      <article class="panel">
+        <div class="panel-hd">
+          <h2><svg><use href="#gi-shield"/></svg>Ícaro</h2>
+          <span class="tag">CA 15 · Nível 3</span>
+        </div>
+        <div class="hero-card-top">
+          <img class="icaro-portrait" src="./assets/portrait-icaro.jpg" alt="Ícaro">
+          <div style="flex:1">
+            <div class="hp-num">24 <small>/ 28 PV (+4 temp.)</small></div>
+            <div class="hp-bar"><i></i></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)">
+              <span>Fôlego do Mar · 2/2</span><span>·</span><span>Tochas · 3/4</span>
+            </div>
+          </div>
+        </div>
+        <div class="stats6" id="stat-grid">
+          <button class="st" data-s="Força" data-m="2"><span>FOR</span><b>+2</b><small>14</small></button>
+          <button class="st" data-s="Destreza" data-m="3"><span>DES</span><b>+3</b><small>16</small></button>
+          <button class="st" data-s="Constituição" data-m="2"><span>CON</span><b>+2</b><small>14</small></button>
+          <button class="st" data-s="Inteligência" data-m="1"><span>INT</span><b>+1</b><small>12</small></button>
+          <button class="st" data-s="Sabedoria" data-m="2"><span>SAB</span><b>+2</b><small>14</small></button>
+          <button class="st" data-s="Carisma" data-m="1"><span>CAR</span><b>+1</b><small>13</small></button>
+        </div>
+        <div class="roller">
+          <div class="roller-res">
+            <svg id="die-icon"><use href="#gi-d20"/></svg>
+            <div><b id="roll-out">19</b> <span id="roll-txt">Destreza (16 + 3)</span></div>
+          </div>
+          <button class="btn-sec" id="btn-roll-card">Rolar</button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-hd">
+          <h2><svg><use href="#gi-music"/></svg>Trilha Sonora</h2>
+          <span class="tag">Calma</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px">
+          <img src="./assets/card-trilha.jpg" alt="" style="width:88px;height:64px;border-radius:var(--rad);object-fit:cover;border:1px solid var(--line2)">
+          <div>
+            <b style="font-family:var(--f-disp);font-size:17px;display:block">Vigília no Golfo da Messênia</b>
+            <small style="color:var(--mut)">Lira &amp; Maré Noturna · vento nas falésias</small>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <div class="div-wrap"><svg><use href="#sp-divider"/></svg></div>
+
+  <!-- GALERIA DE SPRITES ANIMADOS + 36 ÍCONES RPG -->
+  <section class="panel" id="galeria">
+    <div class="panel-hd">
+      <h2><svg><use href="#gi-d20"/></svg>Sprites Vetoriais Animados &amp; Biblioteca RPG (36 ícones)</h2>
+      <span class="tag">game-icons.net + SVG autoral</span>
+    </div>
+    <div class="sprite-row">
+      <div class="sp-card"><svg><use href="#sp-lamp"/></svg><b>Lamparina de Bronze</b><small>Chama &amp; halo animados</small></div>
+      <div class="sp-card"><svg><use href="#sp-compass"/></svg><b>Rosa dos Ventos</b><small>Agulha magnética viva</small></div>
+      <div class="sp-card"><svg><use href="#sp-seal"/></svg><b>Selo de Cera</b><small>Lacre carmesim em relevo</small></div>
+      <div class="sp-card"><svg><use href="#sp-wave"/></svg><b>Ondas do Egeu</b><small>Friso marítimo</small></div>
+    </div>
+    <div class="icon-grid" id="icon-showcase" style="margin-top:18px"></div>
+  </section>
+</main>
+
+<script>
+const THEMES = {
+  obelisco: { desc: "Breu abissal · vidro fumê · papel-osso (estilo O Obelisco)", sprite: "#sp-lamp", cap: "Lamparina da Torre", mode: "dust" },
+  atico:    { desc: "Preto ático · terracota queimada · ouro clássico (estilo Hades)", sprite: "#sp-lamp", cap: "Fogo do Templo", mode: "embers" },
+  papiro:   { desc: "Pergaminho vivo · tinta ferrogálica · lacre carmesim (editorial)", sprite: "#sp-seal", cap: "Selo do Códice", mode: "none" },
+  tenaro:   { desc: "Azul abissal · bronze verdete · luz de farol (naval)", sprite: "#sp-compass", cap: "Rosa de Tênaro", mode: "rain" }
+};
+const ORDER = ["obelisco", "atico", "papiro", "tenaro"];
+let curTheme = "obelisco";
+
+function setTheme(k) {
+  if (!THEMES[k]) return;
+  curTheme = k;
+  document.documentElement.setAttribute("data-art", k);
+  document.querySelectorAll(".sw-btn").forEach(b => b.classList.toggle("on", b.dataset.t === k));
+  document.getElementById("sw-desc").textContent = THEMES[k].desc;
+  document.getElementById("hero-sp-svg").innerHTML = `<use href="${THEMES[k].sprite}"/>`;
+  document.getElementById("hero-sp-cap").textContent = THEMES[k].cap;
+}
+document.querySelectorAll(".sw-btn").forEach(b => b.onclick = () => setTheme(b.dataset.t));
+document.getElementById("btn-theme-next").onclick = () => setTheme(ORDER[(ORDER.indexOf(curTheme) + 1) % ORDER.length]);
+
+/* Escolhas clicáveis */
+document.querySelectorAll("#demo-choices .choice").forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll("#demo-choices .choice").forEach(x => x.classList.remove("sel"));
+    c.classList.add("sel");
+  };
+});
+
+/* Rolador d20 animado */
+function roll(label, mod) {
+  const r = 1 + Math.floor(Math.random() * 20);
+  const tot = r + mod;
+  const ic = document.getElementById("die-icon");
+  ic.classList.remove("die-rolling"); void ic.offsetWidth; ic.classList.add("die-rolling");
+  document.getElementById("roll-out").textContent = tot;
+  document.getElementById("roll-txt").textContent = `${label} (${r}${mod >= 0 ? " + " + mod : " - " + Math.abs(mod)})` + (r === 20 ? " · 20 NATURAL!" : r === 1 ? " · 1 natural" : "");
+}
+document.getElementById("btn-roll-hero").onclick = () => roll("Teste livre", 3);
+document.getElementById("btn-roll-card").onclick = () => roll("Teste livre", 2);
+document.querySelectorAll("#stat-grid .st").forEach(b => b.onclick = () => roll(b.dataset.s, +b.dataset.m));
+
+/* Preenche galeria com os 36 ícones reais carregados do sprite */
+const grid = document.getElementById("icon-showcase");
+[...document.querySelectorAll('symbol[id^="gi-"]')].forEach(sym => {
+  const id = sym.id, name = id.replace("gi-", "");
+  const d = document.createElement("div");
+  d.className = "ic-cell";
+  d.innerHTML = `<svg><use href="#${id}"/></svg><span>${name}</span>`;
+  grid.appendChild(d);
+});
+
+/* Canvas atmosférico adaptativo por tema (poeira, brasas, chuva naval) */
+const cv = document.getElementById("lab-canvas"), ctx = cv.getContext("2d");
+let W = 0, H = 0;
+const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+resize(); addEventListener("resize", resize);
+const pts = Array.from({ length: 48 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 1.8, p: Math.random() * 6.28, s: 0.4 + Math.random() * 0.9 }));
+function tick() {
+  ctx.clearRect(0, 0, W, H);
+  const mode = THEMES[curTheme].mode;
+  if (mode !== "none" && !document.hidden) {
+    for (const m of pts) {
+      m.p += 0.015;
+      if (mode === "rain") {
+        m.y += 9 * m.s; m.x -= 1.8 * m.s;
+        if (m.y > H) { m.y = -20; m.x = Math.random() * (W + 120); }
+        ctx.strokeStyle = "rgba(150,210,220,.22)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + 3, m.y - 16); ctx.stroke();
+      } else {
+        m.y -= (mode === "embers" ? 0.65 : 0.22) * m.s;
+        m.x += Math.sin(m.p) * (mode === "embers" ? 0.45 : 0.18);
+        if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
+        const col = mode === "embers" ? "235,120,52" : "232,204,154";
+        ctx.fillStyle = `rgba(${col},${(0.18 + 0.28 * Math.abs(Math.sin(m.p))).toFixed(2)})`;
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tick();
+</script>
+</body>
+</html>
