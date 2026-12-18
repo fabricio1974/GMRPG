@@ -1,0 +1,141 @@
+(() => {
+  const root = document.documentElement;
+  const KEY = "codex-theme";
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (_) {}
+  const initial = saved === "light" ? "light" : "dark";
+  root.setAttribute("data-theme", initial);
+
+  /* 1. Botão de alternância Claro / Escuro + agrupamento limpo no topo */
+  const topWrap = document.querySelector("#top .wrap");
+  const mn = document.getElementById("mn");
+  const nvb = document.getElementById("nvb");
+  const srb = document.getElementById("srb");
+
+  const themeBtn = document.createElement("button");
+  themeBtn.type = "button";
+  themeBtn.id = "cx-theme";
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  function paintTheme() {
+    const dark = root.getAttribute("data-theme") !== "light";
+    themeBtn.innerHTML = (dark ? SUN : MOON) + "<span>" + (dark ? "Pergaminho" : "Noturno") + "</span>";
+    themeBtn.title = dark ? "Mudar para modo Pergaminho (claro)" : "Mudar para modo Noturno (escuro)";
+    themeBtn.setAttribute("aria-label", themeBtn.title);
+  }
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem(KEY, next); } catch (_) {}
+    paintTheme();
+  });
+  paintTheme();
+
+  if (topWrap) {
+    const box = document.createElement("div");
+    box.id = "cx-top-actions";
+    if (srb) box.appendChild(srb);
+    if (mn) box.appendChild(mn);
+    if (nvb) box.appendChild(nvb);
+    box.appendChild(themeBtn);
+    const sub = document.getElementById("where");
+    if (sub && sub.nextSibling) topWrap.insertBefore(box, sub.nextSibling);
+    else topWrap.appendChild(box);
+  }
+
+  /* 2. Sidebar Desktop (#tabs reparentada para o body em >=960px) */
+  const tabs = document.getElementById("tabs");
+  if (tabs) {
+    const syncTabsHost = () => {
+      if (window.matchMedia("(min-width: 960px)").matches) {
+        if (tabs.parentElement !== document.body) document.body.prepend(tabs);
+      } else {
+        if (topWrap && tabs.parentElement !== topWrap) topWrap.appendChild(tabs);
+      }
+    };
+    syncTabsHost();
+    window.addEventListener("resize", syncTabsHost);
+
+    const ICONS = {
+      agora: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+      ficha: '<path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6z"/><path d="M9 12h6M12 9v6"/>',
+      cronica: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
+      mapa: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+      familia: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M5 16.5V12h14v4.5"/>',
+      conhecidos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.8 3.1 2.5 3.5 5.2"/>',
+      pistas: '<circle cx="12" cy="7" r="4"/><path d="M12 11v10"/><path d="M4 21h16" opacity=".5"/>',
+      documentos: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
+      calendario: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+      almanaque: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'
+    };
+
+    const brand = document.createElement("div");
+    brand.className = "cx-brand";
+    brand.innerHTML = '<span class="cx-brand-k">Códice da Campanha</span><span class="cx-brand-t">Os Trabalhos de Ícaro</span>';
+    tabs.prepend(brand);
+
+    [...tabs.querySelectorAll("button[data-v]")].forEach(b => {
+      const k = b.dataset.v;
+      if (ICONS[k] && !b.querySelector("svg.cx-ni")) {
+        const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("fill", "none");
+        s.setAttribute("stroke", "currentColor");
+        s.setAttribute("stroke-width", "1.8");
+        s.setAttribute("stroke-linecap", "round");
+        s.setAttribute("stroke-linejoin", "round");
+        s.setAttribute("aria-hidden", "true");
+        s.setAttribute("class", "cx-ni");
+        s.innerHTML = ICONS[k];
+        b.prepend(s);
+      }
+    });
+
+    const insertGrp = (beforeKey, label) => {
+      const target = tabs.querySelector(`button[data-v="${beforeKey}"]`);
+      if (!target) return;
+      const g = document.createElement("div");
+      g.className = "cx-nav-grp";
+      g.textContent = label;
+      tabs.insertBefore(g, target);
+    };
+    insertGrp("agora", "Mesa");
+    insertGrp("mapa", "Mundo & Investigação");
+    insertGrp("calendario", "Arquivo");
+
+    const foot = document.createElement("div");
+    foot.className = "cx-rail-foot";
+    const mkQuick = (label, icon, onClick) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `<svg class="cx-ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><span>${label}</span>`;
+      b.addEventListener("click", onClick);
+      return b;
+    };
+    foot.appendChild(mkQuick("Para o Mestre", '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>', () => {
+      const f = document.getElementById("ms-fab"); if (f) f.click();
+    }));
+    foot.appendChild(mkQuick("Bandeja de Dados", '<path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 7l4.5 7.5h-9z"/>', () => {
+      const f = document.getElementById("dt-fab"); if (f) f.click();
+    }));
+    foot.appendChild(mkQuick("Guia de uso", '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.5M12 17h.01"/>', () => {
+      if (window.__tour) window.__tour();
+    }));
+    tabs.appendChild(foot);
+  }
+
+  /* 3. Aviso amigável quando aberto fora do Claude (GitHub Pages / local) */
+  if (!window.claude || !window.claude.use) {
+    const ag = document.getElementById("v-agora");
+    if (ag) {
+      const bar = document.createElement("div");
+      bar.id = "cx-demo-bar";
+      bar.innerHTML = '<span><b>Modo de Visualização (GitHub Pages)</b> — Sem conexão ao banco do Claude; abra no Artifact do Claude para sincronização ao vivo.</span>';
+      ag.prepend(bar);
+    }
+    const where = document.getElementById("where");
+    if (where && /Carregando/.test(where.textContent)) {
+      where.textContent = "Penísula da Mani · Peloponeso · Códice da Campanha";
+    }
+  }
+})();
