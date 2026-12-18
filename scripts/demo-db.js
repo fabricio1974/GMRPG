@@ -108,34 +108,34 @@
       { id: "n1", text: "Bem-vindo ao painel redesenhado de Os Trabalhos de Ícaro! Esta é uma prévia interativa para testar todas as abas no PC — quando conectado ao Claude, todos os dados sincronizam ao vivo com o Mestre.", at: agoIso(10), pin: true }
     ],
     known: [
-      { id: "k1", name: "Velho Nikos", kind: "pessoa", sub: "Barqueiro veterano de Limeni", met: "Cais de Limeni", img: "./assets/card-cenario.jpg", text: "Conhece cada correnteza do golfo e reconhece o som de qualquer casco na neblina. Fala pouco, mas nunca esquece um favor.", order: 1 },
-      { id: "k2", name: "Mestre Giorgos", kind: "pessoa", sub: "Ferreiro da praça de Areópoli", met: "Forja da vila", img: "./assets/art-ficha.jpg", text: "Forja lâminas de bronze e ferragens de barco com paciência de monge. Sempre tem café quente perto da bigorna.", order: 2 },
+      { id: "k1", name: "Velho Nikos", kind: "pessoa", sub: "Barqueiro veterano de Limeni", met: "Cais de Limeni", img: "./assets/npc-nikos.jpg", text: "Conhece cada correnteza do golfo e reconhece o som de qualquer casco na neblina. Fala pouco, mas nunca esquece um favor.", order: 1 },
+      { id: "k2", name: "Mestre Giorgos", kind: "pessoa", sub: "Ferreiro da praça de Areópoli", met: "Forja da vila", img: "./assets/npc-giorgos.jpg", text: "Forja lâminas de bronze e ferragens de barco com paciência de monge. Sempre tem café quente perto da bigorna.", order: 2 },
       { id: "k3", name: "Enseada das Torres", kind: "lugar", sub: "Ancoradouro fortificado", met: "Chegada na Mani", img: "./assets/hero-mani.jpg", text: "Vila de pedra calcária encravada nos penhascos, onde cada família ergueu sua torre voltada para o mar.", order: 3 },
-      { id: "k4", name: "O Sino Submerso", kind: "criatura", sub: "Lenda costeira do Egeu", met: "Rumores de taverna", img: "./assets/art-combate.jpg", text: "Pescadores juram ouvir um badalar grave vindo do fundo da baía nas noites sem lua antes de tempestades.", order: 4 }
+      { id: "k4", name: "O Sino Submerso", kind: "criatura", sub: "Lenda costeira do Egeu", met: "Rumores de taverna", img: "./assets/cri-sino.jpg", text: "Pescadores juram ouvir um badalar grave vindo do fundo da baía nas noites sem lua antes de tempestades.", order: 4 }
     ],
     people: [
-      { id: "p1", name: "Anciã Eleni", info: "Matriarca da Casa", gen: 1, img: "./assets/art-conhecidos.jpg", note: "Guarda as chaves da torre antiga e conhece todas as genealogias e alianças da costa.", order: 1 },
-      { id: "p2", name: "Patriarca Stavros", info: "Ancião das Torres", gen: 1, img: "./assets/card-cenario.jpg", note: "Veterano das travessias pelo Peloponeso, homem de poucas palavras e palavra firme.", order: 2 },
+      { id: "p1", name: "Anciã Eleni", info: "Matriarca da Casa", gen: 1, img: "./assets/fam-eleni.jpg", note: "Guarda as chaves da torre antiga e conhece todas as genealogias e alianças da costa.", order: 1 },
+      { id: "p2", name: "Patriarca Stavros", info: "Ancião das Torres", gen: 1, img: "./assets/fam-stavros.jpg", note: "Veterano das travessias pelo Peloponeso, homem de poucas palavras e palavra firme.", order: 2 },
       { id: "p3", name: "Ícaro", info: "Protagonista · 19 anos", gen: 3, img: "./assets/portrait-icaro.jpg", note: "Jovem viajante de olhar atento, criado entre histórias do mar e o rigor das torres de pedra.", order: 3 },
-      { id: "p4", name: "Pequena Sofia", info: "Prima caçula · 8 anos", gen: 4, img: "./assets/hero-mani.jpg", note: "Corre pelas escadarias de pedra coletando conchas e ouvindo todas as fofocas do cais.", order: 4 }
+      { id: "p4", name: "Pequena Sofia", info: "Prima caçula · 8 anos", gen: 4, img: "./assets/fam-sofia.jpg", note: "Corre pelas escadarias de pedra coletando conchas e ouvindo todas as fofocas do cais.", order: 4 }
     ],
     places: [
       { id: "areopoli", name: "Areópoli", lon: 22.415, lat: 36.645, visited: true, img: "./assets/art-conhecidos.jpg", text: "Coração de pedra da Mani, praça de torres e kafeneios onde chegam todas as notícias do interior.", maps: "https://maps.google.com/?q=36.666,22.381", music: "icaro-aldeia" },
       { id: "limeni", name: "Limeni", lon: 22.355, lat: 36.715, visited: true, img: "./assets/hero-mani.jpg", text: "Enseada de águas claras cercada de casas de pedra que descem até o mar.", maps: "https://maps.google.com/?q=36.681,22.381", music: "icaro-mar" },
-      { id: "diros", name: "Grutas de Diros", lon: 22.365, lat: 36.605, visited: false, img: "./assets/art-combate.jpg", text: "Cavernas marinhas profundas onde barcos silenciosos deslizam sob estalactites.", maps: "https://maps.google.com/?q=36.638,22.382", music: "icaro-gruta" },
-      { id: "gerolimenas", name: "Gerolimenas", lon: 22.404, lat: 36.484, visited: false, img: "./assets/card-cenario.jpg", text: "Pequeno porto abrigado sob falésias escarpadas no extremo sul.", maps: "https://maps.google.com/?q=36.484,22.404" },
-      { id: "tainaron", name: "Cabo Tênaro", lon: 22.482, lat: 36.385, visited: false, img: "./assets/card-trilha.jpg", text: "O promontório mais ao sul do Peloponeso, onde antigos diziam abrir-se a porta do Hades.", maps: "https://maps.google.com/?q=36.385,22.482" },
-      { id: "kardamyli", name: "Kardamyli", lon: 22.235, lat: 36.886, visited: true, img: "./assets/art-cronica.jpg", text: "Vila costeira rodeada de ciprestes e olivais antigos aos pés do Taygetos.", maps: "https://maps.google.com/?q=36.886,22.235" }
+      { id: "diros", name: "Grutas de Diros", lon: 22.365, lat: 36.605, visited: false, img: "./assets/loc-diros.jpg", text: "Cavernas marinhas profundas onde barcos silenciosos deslizam sob estalactites.", maps: "https://maps.google.com/?q=36.638,22.382", music: "icaro-gruta" },
+      { id: "gerolimenas", name: "Gerolimenas", lon: 22.404, lat: 36.484, visited: false, img: "./assets/loc-gerolimenas.jpg", text: "Pequeno porto abrigado sob falésias escarpadas no extremo sul.", maps: "https://maps.google.com/?q=36.484,22.404" },
+      { id: "tainaron", name: "Cabo Tênaro", lon: 22.482, lat: 36.385, visited: false, img: "./assets/loc-tainaron.jpg", text: "O promontório mais ao sul do Peloponeso, onde antigos diziam abrir-se a porta do Hades.", maps: "https://maps.google.com/?q=36.385,22.482" },
+      { id: "kardamyli", name: "Kardamyli", lon: 22.235, lat: 36.886, visited: true, img: "./assets/loc-kardamyli.jpg", text: "Vila costeira rodeada de ciprestes e olivais antigos aos pés do Taygetos.", maps: "https://maps.google.com/?q=36.886,22.235" }
     ],
     chronicle: [
       { id: "ch1", order: 1, date: "12 de Outubro", title: "O Vento sobre as Torres", text: "A travessia pelas trilhas secas trouxe Ícaro de volta às torres calcárias de Areópoli. No kafeneio da praça, Velho Nikos mencionou embarcações sem bandeira rondando o golfo sob a neblina." },
       { id: "ch2", order: 2, date: "14 de Outubro", title: "A Carta no Cais de Limeni", text: "Ao entardecer, quando o bronze das lanternas começou a brilhar sobre a água escura, um mensageiro deixou uma carta lacrada presa ao cabo de amarração e desapareceu pelas escadarias." }
     ],
     clues: [
-      { id: "cl1", kind: "pista", title: "Selo do Sino Rachado", text: "Cera vermelha escura com a marca de um sino partido ao meio.", x: 40, y: 70, r: -2, img: "./assets/art-pistas.jpg" },
-      { id: "cl2", kind: "pessoa", title: "Velho Nikos", text: "Viu o mesmo caíque duas semanas atrás perto de Diros.", x: 310, y: 70, r: 1.5, img: "./assets/card-cenario.jpg" },
-      { id: "cl3", kind: "lugar", title: "Grutas de Diros", text: "Passagem estreita acessível apenas na maré baixa.", x: 90, y: 360, r: -1.2, img: "./assets/art-combate.jpg" },
-      { id: "cl4", kind: "pergunta", title: "Quem acendeu o farol?", text: "A luz brilhou três vezes curtas e uma longa antes do barco atracar.", x: 380, y: 350, r: 2 }
+      { id: "cl1", kind: "pista", title: "Selo do Sino Rachado", text: "Cera vermelha escura com a marca de um sino partido ao meio.", x: 40, y: 50, r: -2, img: "./assets/obj-selo.jpg" },
+      { id: "cl2", kind: "pessoa", title: "Velho Nikos", text: "Viu o mesmo caíque duas semanas atrás perto de Diros.", x: 290, y: 50, r: 1.5, img: "./assets/npc-nikos.jpg" },
+      { id: "cl3", kind: "lugar", title: "Grutas de Diros", text: "Passagem estreita acessível apenas na maré baixa.", x: 540, y: 50, r: -1.2, img: "./assets/loc-diros.jpg" },
+      { id: "cl4", kind: "pergunta", title: "Quem acendeu o farol?", text: "A luz brilhou três vezes curtas e uma longa antes do barco atracar.", x: 790, y: 65, r: 2 }
     ],
     links: [
       { id: "lk1", a: "cl1", b: "cl2", label: "reconheceu o selo" },
