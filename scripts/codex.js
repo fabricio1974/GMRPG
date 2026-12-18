@@ -143,14 +143,12 @@
         '<div class="cx-hero-btns">' +
           '<button type="button" class="cx-prim" id="cx-h-dice">⚄ Bandeja de Dados</button>' +
           '<button type="button" class="cx-sec" id="cx-h-msg">✉ Falar com o Mestre</button>' +
-          '<button type="button" class="cx-sec" id="cx-h-sr">⌕ Buscar na campanha</button>' +
         '</div>' +
       '</div>';
     ag.prepend(hero);
 
     document.getElementById("cx-h-dice").onclick = () => { const f = document.getElementById("dt-fab"); if (f) f.click(); };
     document.getElementById("cx-h-msg").onclick = () => { const f = document.getElementById("ms-fab"); if (f) f.click(); };
-    document.getElementById("cx-h-sr").onclick = () => { const f = document.getElementById("srb"); if (f) f.click(); };
 
     /* Espelha a linha de data/local no hero automaticamente */
     const syncWhere = () => {
@@ -167,7 +165,7 @@
     }
   }
 
-  /* 4. Ilustração pintada no cabeçalho do card Cenário */
+  /* 4. Ilustração pintada no cabeçalho do card Cenário + retrato no card Ícaro */
   const scen = document.getElementById("scen");
   const scnCard = scen && scen.closest(".card");
   if (scnCard && !scnCard.querySelector(".cx-card-art")) {
@@ -176,6 +174,47 @@
     art.className = "cx-card-art";
     art.innerHTML = '<img src="./assets/card-cenario.jpg" alt="" decoding="async"><span>Mesa &amp; Ambiente</span>';
     scnCard.prepend(art);
+  }
+
+  const pvc = document.getElementById("pvc");
+  if (pvc && !pvc.querySelector(".cx-icaro-av")) {
+    const h2 = pvc.querySelector(":scope > h2");
+    if (h2) {
+      const av = document.createElement("img");
+      av.src = "./assets/portrait-icaro.jpg";
+      av.alt = "Ícaro";
+      av.className = "cx-icaro-av";
+      h2.prepend(av);
+    }
+  }
+
+  /* 5. Banners pintados para todas as outras abas */
+  const BANNERS = [
+    ["v-ficha", "./assets/art-ficha.jpg", "Herói & Arsenal", "Ficha de Ícaro", "Atributos, equipamentos de bronze, recursos e traços de viagem."],
+    ["v-cronica", "./assets/art-cronica.jpg", "Memória da Jornada", "Crônica da Campanha", "Os acontecimentos marcantes registrados ao longo das sessões."],
+    ["v-conhecidos", "./assets/art-conhecidos.jpg", "Rostos & Rumores", "Conhecidos", "Pessoas, lugares e lendas que cruzaram o caminho de Ícaro."],
+    ["v-familia", "./assets/art-conhecidos.jpg", "Sangue & Torres", "Família", "Os laços, anciãos e gerações ligados à casa de Ícaro."],
+    ["v-pistas", "./assets/art-pistas.jpg", "Mesa de Investigação", "Quadro de Pistas", "Arraste cartas, amarre fios vermelhos e ligue os mistérios da Mani."],
+    ["v-documentos", "./assets/art-pistas.jpg", "Arquivos & Selos", "Documentos", "Cartas lacradas, bilhetes e cartazes interativos com frente e verso."],
+    ["v-almanaque", "./assets/art-cronica.jpg", "Saber do Egeu", "Almanaque", "Costumes, geografia, histórias e segredos da Península da Mani."]
+  ];
+  BANNERS.forEach(([id, img, k, title, sub]) => {
+    const sec = document.getElementById(id);
+    if (!sec || sec.querySelector(".cx-tab-banner")) return;
+    const b = document.createElement("header");
+    b.className = "cx-tab-banner";
+    b.innerHTML =
+      `<img src="${img}" alt="" decoding="async">` +
+      `<div class="cx-tb-in"><span>${k}</span><h2>${title}</h2><p>${sub}</p></div>`;
+    sec.prepend(b);
+  });
+
+  if (window.__DEMO_MODE__ && ag && !document.getElementById("cx-demo-pill")) {
+    const p = document.createElement("div");
+    p.id = "cx-demo-pill";
+    p.innerHTML = '<span>✦ Prévia interativa · Dados ilustrativos</span>';
+    const heroIn = document.querySelector("#cx-hero .cx-hero-in");
+    if (heroIn) heroIn.prepend(p);
   }
 
   if ((!window.claude || !window.claude.use) && where && /Carregando/.test(where.textContent)) {

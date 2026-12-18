@@ -15,7 +15,8 @@ a{color:var(--brt)}button{font:inherit;min-height:44px;border-radius:8px;border:
 button:focus-visible,input:focus-visible{outline:2px solid var(--br);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script src="./scripts/demo-db.js"></script>
+</head><body>
 
 <style>
 #top{background:var(--sea);color:#efe6d6;padding:22px 0 0}
@@ -283,7 +284,7 @@ const mrLink=id=>/^[a-z0-9-]{1,40}$/.test(id||"")?MR.base+"#cenario-"+id:"";
 function rPlaces(list){
  const seas=`<text class="sea" x="70" y="560">Golfo da Messênia</text><text class="sea" x="560" y="330" text-anchor="middle">Golfo da Lacônia</text><text class="sea" x="250" y="900">Mar Mediterrâneo</text><text class="sea" x="900" y="230" text-anchor="middle">Mar Egeu</text>`;
  $("map").innerHTML=`<path class="land" d="${LAND}"/>`+seas+list.map(p=>({...p,lon:+(p.lon??p.lng),lat:+p.lat})).filter(p=>isFinite(p.lon)&&isFinite(p.lat)).map(p=>{const x=mx(p.lon),y=my(p.lat),u=link(p.maps),o=LBL[p.id]||[1,0],left=o[0]<0;const A=u?`<a href="${esc(u)}" target="_blank" rel="noopener">`:"<g>",Z=u?"</a>":"</g>";return`${A}<title>${esc(p.name)}</title><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${p.visited?11:9}" class="pt${p.visited?" v":""}"/><text class="lb" x="${(x+(left?-16:16)).toFixed(0)}" y="${(y+7+o[1]).toFixed(0)}" text-anchor="${left?"end":"start"}">${esc(p.name)}</text>${Z}`}).join("");
- $("places").innerHTML=`<div class="pl">`+list.map(p=>`<div class="card">${/^\/_blob\//.test(p.img||"")?`<img alt="" loading="lazy" decoding="async" src="${esc(p.img)}">`:""}<h3 style="margin:8px 0 4px">${esc(p.name)}</h3><div>${esc(p.text||"")}</div>${link(p.maps)?`<a href="${esc(link(p.maps))}" target="_blank" rel="noopener">Google Maps</a>`:""}${mrLink(p.music)?`<a class="pmus" href="${esc(mrLink(p.music))}" target="_blank" rel="noopener">♪ Trilha</a>`:""}${p.credit?`<div class="cr">Foto: ${esc(p.credit)}</div>`:""}</div>`).join("")+`</div>`;
+ $("places").innerHTML=`<div class="pl">`+list.map(p=>`<div class="card">${/^(\/_blob\/|\.\/assets\/)/.test(p.img||"")?`<img alt="" loading="lazy" decoding="async" src="${esc(p.img)}">`:""}<h3 style="margin:8px 0 4px">${esc(p.name)}</h3><div>${esc(p.text||"")}</div>${link(p.maps)?`<a href="${esc(link(p.maps))}" target="_blank" rel="noopener">Google Maps</a>`:""}${mrLink(p.music)?`<a class="pmus" href="${esc(mrLink(p.music))}" target="_blank" rel="noopener">♪ Trilha</a>`:""}${p.credit?`<div class="cr">Foto: ${esc(p.credit)}</div>`:""}</div>`).join("")+`</div>`;
 }
 let placesCache=[];
 function rTrilha(){ $("trilha").innerHTML=(MR.list||[]).map(c=>mrLink(c.id)?`<a href="${esc(mrLink(c.id))}" target="_blank" rel="noopener">♪ ${esc(c.nome)}</a>`:"").join("")||'<span class="mut">Sem trilhas ainda.</span>'; }
@@ -313,18 +314,18 @@ function rCal(list){calLast=list;
 function rAlm(list){if(!list.length){$("alm").innerHTML='<p class="empty">O almanaque aparece aqui quando o Mestre escrever sobre o mundo.</p>';return}$("alm").innerHTML=`<div class="alm">`+list.map(s=>`<h2>${esc(s.title)}</h2>`+(s.items||[]).map(i=>i.h?`<h3>${esc(i.h)}</h3><p>${esc(i.t||"")}</p>`:`<p>${esc(i.t||i)}</p>`).join("")).join("")+`</div>`}
 function rFam(list){
  const G={1:"Os mais velhos",2:"Pais e tios",3:"Irmãos e primos",4:"As crianças"};
- $("fam").innerHTML=[1,2,3,4].map(g=>{const ps=list.filter(p=>p.gen===g);return ps.length?`<h2 class="gen">${G[g]}</h2><div class="ppl">`+ps.map(p=>`<div class="p">${p.img&&/^\/_blob\//.test(p.img)?`<img alt="" loading="lazy" decoding="async" src="${esc(p.img)}">`:`<div class="ini">${esc((p.name||"?")[0])}</div>`}<b>${esc(p.name)}</b><span class="mut">${esc(p.info||"")}</span><div style="font-size:14px;margin-top:4px">${esc(p.note||"")}</div></div>`).join("")+"</div>":""}).join("")
+ $("fam").innerHTML=[1,2,3,4].map(g=>{const ps=list.filter(p=>p.gen===g);return ps.length?`<h2 class="gen">${G[g]}</h2><div class="ppl">`+ps.map(p=>`<div class="p">${p.img&&/^(\/_blob\/|\.\/assets\/)/.test(p.img)?`<img alt="" loading="lazy" decoding="async" src="${esc(p.img)}">`:`<div class="ini">${esc((p.name||"?")[0])}</div>`}<b>${esc(p.name)}</b><span class="mut">${esc(p.info||"")}</span><div style="font-size:14px;margin-top:4px">${esc(p.note||"")}</div></div>`).join("")+"</div>":""}).join("")
 }
 (async()=>{
  const t=setTimeout(()=>{$("where").textContent="Não consegui carregar os dados agora. Recarregue a página."},10000);
  const db=await window.claude?.use?.("db");
  if(!db){clearTimeout(t);$("where").textContent="Entre no Claude para ver o estado da campanha.";return}
  __S(db).doc("state/now").onSnapshot(s=>{clearTimeout(t);if(s.exists)rState(s.data())},()=>clearTimeout(t));
- __S(db).doc("scene/now").onSnapshot(s=>{const d=s.exists?s.data():null,im=(d&&Array.isArray(d.images)?d.images:[]).filter(x=>x&&/^\/_blob\/[a-f0-9]+$/.test(x.img||""));$("cena").hidden=!im.length;if(window.RV)RV.scene(d,im);else{$("cenaT").textContent=(d&&d.title)||"Na cena";$("cenaG").innerHTML=im.map(x=>`<figure><a href="${esc(x.img)}" target="_blank" rel="noopener"><img alt="${esc(x.cap||"")}" class="${x.wide?"lg":""}" decoding="async" src="${esc(x.img)}"></a>${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:""}</figure>`).join("");}if(im.length&&window.__sceneNew)__sceneNew(d,im);else if(im.length&&!document.getElementById("v-agora").classList.contains("on"))show("agora")});
+ __S(db).doc("scene/now").onSnapshot(s=>{const d=s.exists?s.data():null,im=(d&&Array.isArray(d.images)?d.images:[]).filter(x=>x&&/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/.test(x.img||""));$("cena").hidden=!im.length;if(window.RV)RV.scene(d,im);else{$("cenaT").textContent=(d&&d.title)||"Na cena";$("cenaG").innerHTML=im.map(x=>`<figure><a href="${esc(x.img)}" target="_blank" rel="noopener"><img alt="${esc(x.cap||"")}" class="${x.wide?"lg":""}" decoding="async" src="${esc(x.img)}"></a>${x.cap?`<figcaption>${esc(x.cap)}</figcaption>`:""}</figure>`).join("");}if(im.length&&window.__sceneNew)__sceneNew(d,im);else if(im.length&&!document.getElementById("v-agora").classList.contains("on"))show("agora")});
  let knownCache=[],kFilt="";const KK={pessoa:"Pessoa",lugar:"Lugar",criatura:"Criatura ou coisa"};
- function rKnown(){const L=knownCache.filter(x=>!kFilt||x.kind===kFilt);$("known").innerHTML=L.length?L.map((x,i)=>`<button class="kc" data-i="${knownCache.indexOf(x)}">${/^\/_blob\/[a-f0-9]+$/.test(x.img||"")?`<img alt="" loading="lazy" decoding="async" src="${esc(x.img)}">`:`<div class="ini">${esc((x.name||"?")[0])}</div>`}<b>${esc(x.name||"")}</b><small>${esc(x.sub||KK[x.kind]||"")}</small></button>`).join(""):'<p class="empty">Nada aqui ainda.</p>'}
+ function rKnown(){const L=knownCache.filter(x=>!kFilt||x.kind===kFilt);$("known").innerHTML=L.length?L.map((x,i)=>`<button class="kc" data-i="${knownCache.indexOf(x)}">${/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/.test(x.img||"")?`<img alt="" loading="lazy" decoding="async" src="${esc(x.img)}">`:`<div class="ini">${esc((x.name||"?")[0])}</div>`}<b>${esc(x.name||"")}</b><small>${esc(x.sub||KK[x.kind]||"")}</small></button>`).join(""):'<p class="empty">Nada aqui ainda.</p>'}
  document.getElementById("kf").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;kFilt=b.dataset.k;document.querySelectorAll("#kf button").forEach(x=>x.setAttribute("aria-pressed",x===b));rKnown()});
- const kShow=x=>{const im=$("kdi"),ok=/^\/_blob\/[a-f0-9]+$/.test(x.img||"");im.hidden=!ok;if(ok)im.src=x.img;$("kdn").textContent=x.name||"";$("kds").textContent=[x.sub||KK[x.kind]||"",x.met?"Conheceu: "+x.met:""].filter(Boolean).join(" · ");$("kdl").innerHTML=typeof x.laco==="number"?`<span class="kl" title="Laço">${"●".repeat(Math.max(0,Math.min(5,x.laco)))}${"○".repeat(5-Math.max(0,Math.min(5,x.laco)))}</span> <span class="mut">laço</span>`:"";$("kdt").textContent=x.text||"";const d=$("kd");if(d.open)return;if(d.showModal)d.showModal();else d.setAttribute("open","")};window.__kShow=kShow;window.__kOpen=id=>{const x=knownCache.find(k=>k.__id===id);if(!x)return false;kShow(x);return true};
+ const kShow=x=>{const im=$("kdi"),ok=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/.test(x.img||"");im.hidden=!ok;if(ok)im.src=x.img;$("kdn").textContent=x.name||"";$("kds").textContent=[x.sub||KK[x.kind]||"",x.met?"Conheceu: "+x.met:""].filter(Boolean).join(" · ");$("kdl").innerHTML=typeof x.laco==="number"?`<span class="kl" title="Laço">${"●".repeat(Math.max(0,Math.min(5,x.laco)))}${"○".repeat(5-Math.max(0,Math.min(5,x.laco)))}</span> <span class="mut">laço</span>`:"";$("kdt").textContent=x.text||"";const d=$("kd");if(d.open)return;if(d.showModal)d.showModal();else d.setAttribute("open","")};window.__kShow=kShow;window.__kOpen=id=>{const x=knownCache.find(k=>k.__id===id);if(!x)return false;kShow(x);return true};
  document.getElementById("known").addEventListener("click",e=>{const b=e.target.closest(".kc");if(!b)return;const x=knownCache[+b.dataset.i];if(x)kShow(x)});
  __S(db).collection("known").onSnapshot(q=>{const L=q.docs.map(d=>({...d.data(),__id:d.id})).sort((a,b)=>(a.order||99)-(b.order||99));if(same("known",L))return;knownCache=L;rKnown()});
  __S(db).doc("combat/now").onSnapshot(s=>rCombat(s.exists?s.data():null));
@@ -491,7 +492,7 @@ const KD={pessoa:["Pessoa",'<svg viewBox="0 0 20 20" fill="currentColor"><circle
  lugar:["Lugar",'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 19V6l2-2V1h2v2h2V1h2v3l2 2v13h-4v-4a2 2 0 0 0-4 0v4z"/></svg>'],
  pista:["Pista",'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="8" cy="8" r="5.5"/><path d="M12 12l6 6" stroke-linecap="round"/></svg>'],
  pergunta:["Pergunta",'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 7a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3"/><circle cx="10" cy="17" r=".6" fill="currentColor"/></svg>']};
-const W=176,BLOB=/^\/_blob\/[a-f0-9]+$/;
+const W=176,BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
 let db=null,C=new Map(),Lk=new Map(),Kn=new Map(),tx=0,ty=0,s=1,fitted=false,linkMode=false,linkA=null,linkB=null,cur=null,drag=null,delArm=false;
 const pb=$("pb"),pw=$("pw"),msg=t=>{$("pb-msg").textContent=t};
 const apply=()=>{pw.style.transform=`translate(${tx}px,${ty}px) scale(${s})`};
@@ -586,7 +587,7 @@ render();
    "Pregar nas pistas" (jogador) cria clues/p… {kind:"pista", title, text, doc, img? , x, y, by:"player"}. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BLOB=/^\/_blob\/[a-f0-9]+$/;
+const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
 const KN={imagem:"Imagem",carta:"Carta",bilhete:"Bilhete",cartaz:"Cartaz",pagina:"Página de livro"};
 const SEALS={vermelho:"#8e1b17",verde:"#2f5d3a",azul:"#24446e",preto:"#2a2320",dourado:"#a8781c",roxo:"#5b2f6e",bronze:"#8a5a26"};
 const sealC=v=>/^#[0-9a-f]{3,8}$/i.test(v||"")?v:(SEALS[String(v||"").toLowerCase()]||SEALS.vermelho);
@@ -717,7 +718,7 @@ nav button{flex:none}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const BLOB=/^\/_blob\/[a-f0-9]+$/;
+const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
 let C=null,S=null,K={},P={},KN={},lastKey="";
 const isPC=e=>e.side==="pc"||e.id==="icaro"||slug(e.name).startsWith("icaro");
 function norm(c){
@@ -864,7 +865,7 @@ html.rv-hid #kd .rv-in > img{animation-play-state:paused!important}
  Tudo pausa com a aba escondida ou o retrato fora da tela; prefers-reduced-motion = imagens paradas. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const BLOB=/^\/_blob\/[a-f0-9]+$/;
+const BLOB=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
 const MQ=matchMedia("(prefers-reduced-motion:reduce)");
 const MOOD={calmo:5.4,tenso:3.3,luto:6.6,fogo:4.4,noite:6.2};
 let off=false;try{off=localStorage.getItem("rv-off")==="1"}catch(_){}
@@ -2614,7 +2615,7 @@ paint();
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const IMG=/^\/_blob\/[a-f0-9]+$/;
+const IMG=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/;
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const KD={"mistério":["#7a5ba8","Mistério",'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>'],
  "promessa":["#a8662a","Promessa",'<path d="M4 12l4 4 4-4 4 4 4-4"/><path d="M8 8h8"/>'],
@@ -2758,7 +2759,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* o diálogo de Conhecidos (#kd) morava dentro da aba Conhecidos: aberto de outra aba (chips do S2R6, links, busca) ficava invisível. Vai para o <body>. */
 {const kd=$("kd");if(kd&&kd.parentNode!==document.body)document.body.appendChild(kd)}
-const IMG=/^\/_blob\/[a-f0-9]+$/i;
+const IMG=/^(\/_blob\/[a-f0-9]+|\.\/assets\/[a-z0-9._-]+)$/i;
 const LETTER=/[\p{L}\p{N}]/u;
 /* minúsculo e sem acento, MESMO comprimento do original (posições batem para o realce) */
 const NZ=new Map();

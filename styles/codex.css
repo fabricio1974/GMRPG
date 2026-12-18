@@ -792,3 +792,234 @@ dialog[open]:not(.dv):not(#tu) { animation: cxDlg .22s var(--cx-ease) both; }
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(240, 194, 134, 0.4) !important;
 }
 #dt-fab:hover, #ms-fab:hover { transform: translateY(-2px) scale(1.04); }
+
+
+/* ===== RETRATO DE ÍCARO, BANNERS DAS ABAS & POLIMENTO RESPONSIVO ===== */
+.cx-icaro-av {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid rgba(240, 194, 134, 0.65);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+  flex: none;
+}
+#pvc > h2::before { display: none !important; }
+
+/* Banners pintados no topo das abas internas */
+.cx-tab-banner {
+  position: relative;
+  border-radius: var(--cx-r-lg);
+  overflow: hidden;
+  min-height: 156px;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px 26px 22px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(240, 194, 134, 0.34);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  background: #081218;
+}
+.cx-tab-banner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  z-index: 0;
+}
+.cx-tab-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(7, 15, 21, 0.94) 0%, rgba(7, 15, 21, 0.72) 52%, rgba(7, 15, 21, 0.22) 100%),
+    linear-gradient(180deg, rgba(7, 15, 21, 0.1) 0%, rgba(7, 15, 21, 0.85) 100%);
+}
+.cx-tab-banner::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 9px;
+  z-index: 2;
+  background: var(--cx-meander) repeat-x center;
+  opacity: 0.75;
+}
+.cx-tb-in {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+}
+.cx-tb-in span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #f0c286;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.cx-tb-in h2 {
+  font-family: var(--cx-font-disp);
+  font-size: clamp(24px, 2.8vw, 34px);
+  color: #fcf5e8;
+  margin: 0 0 4px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+}
+.cx-tb-in p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #d4c6af;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+}
+
+/* Selo discreto de modo prévia no canto superior direito do Hero */
+#cx-demo-pill {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 3;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(8, 16, 22, 0.76);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(240, 194, 134, 0.36);
+  font-size: 12px;
+  color: #f0c286;
+  max-width: calc(100% - 32px);
+}
+
+/* Responsividade refinada para celular */
+@media (max-width: 700px) {
+  .cx-tab-banner { min-height: 128px; padding: 16px 16px 18px; }
+  #cx-hero { min-height: 240px; padding: 48px 16px 22px; }
+  #cx-demo-pill { top: 10px; right: 10px; left: 10px; font-size: 11.5px; text-align: center; }
+  .cx-hero-btns { gap: 8px; }
+  .cx-hero-btns button { flex: 1 1 auto; justify-content: center; font-size: 13.5px; padding: 0 12px; }
+  #bn {
+    background: rgba(8, 16, 22, 0.94) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(240, 194, 134, 0.36) !important;
+  }
+}
+
+
+/* ===== QA POLISH PASS — FIXING ALL 12 VISUAL & RESPONSIVE DEFECTS ===== */
+
+/* 1. Ícones de aba sempre 18px em TODAS as larguras (evita SVG gigante em 701–959px) */
+svg.cx-ni { width: 18px !important; height: 18px !important; flex: none !important; }
+#tabs button { display: inline-flex; align-items: center; gap: 7px; }
+
+/* 2. Sino de novidades sempre position:relative para o badge vermelho nunca voar */
+#cx-top-actions #nvb {
+  position: relative !important;
+  width: 38px !important;
+  padding: 0 !important;
+  display: inline-grid !important;
+  place-items: center !important;
+}
+#cx-top-actions #nvb .nb {
+  top: -5px !important;
+  right: -5px !important;
+}
+
+/* 3. Corrige o buraco gigante no grid da aba Agora no PC! */
+@media (min-width: 1100px) {
+  #v-agora > .gmv {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    margin: -6px 0 -4px !important;
+    padding: 0 4px !important;
+  }
+  /* Coluna direita (.grid = Ícaro + Cenário) ocupa 3 linhas, permitindo Escolhas + Onde estamos + Recado empilharem sem buraco na esquerda! */
+  #v-agora:has(> #on:not([hidden]), > #es:not([hidden]), > #rm:not([hidden])) > .grid {
+    grid-column: 8 / span 5 !important;
+    grid-row: span 3 !important;
+  }
+  #v-agora:has(> #on:not([hidden]), > #es:not([hidden]), > #rm:not([hidden])) > #trc {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+  }
+}
+.gmv .gn { color: #ff8e7f !important; font-weight: 600; }
+:root[data-theme="light"] .gmv .gn { color: #a8281c !important; }
+
+/* 4. No PC (>=960px), esconde os FABs redundantes que cobriam o card de Ícaro (já existem na sidebar e no Hero) */
+@media (min-width: 960px) {
+  #dt-fab:not(.rqd), #ms-fab:not(.ping) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* 5. Toast de novidades abaixo da topbar, sem invadir o Hero */
+#nvt { top: 76px !important; }
+
+/* 6. Pílula de prévia integrada dentro do fluxo do Hero (nunca sobrepõe texto no mobile!) */
+#cx-demo-pill {
+  position: static !important;
+  display: inline-flex !important;
+  align-self: flex-start;
+  margin-bottom: 4px;
+  padding: 4px 11px !important;
+  font-size: 11.5px !important;
+}
+
+/* 7. Crônica e Almanaque sem drop-cap quebrando "Ao" e com largura equilibrada no PC */
+.entry p:first-of-type::first-letter {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  float: none !important;
+  line-height: inherit !important;
+  padding: 0 !important;
+  color: inherit !important;
+}
+#chron, #alm { max-width: 980px !important; }
+
+/* 8. Calendário em 2 colunas no PC (grade à esquerda, lista à direita — zero espaço morto) */
+@media (min-width: 960px) {
+  #v-calendario > .card {
+    display: grid;
+    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+    gap: 12px 28px;
+    align-items: start;
+  }
+  #v-calendario > .card > h2 { grid-column: 1 / -1; }
+  #v-calendario > .card > #calgrid { grid-column: 1; max-width: 100%; }
+  #v-calendario > .card > .legend,
+  #v-calendario > .card > p.mut { grid-column: 1; }
+  #v-calendario > .card > h3,
+  #v-calendario > .card > #cal { grid-column: 2; grid-row: 2 / span 4; }
+  #v-calendario > .card > #cal { margin-top: 34px; }
+}
+
+/* 9. Bandeja de Dados opaca + botões sem quebra feia */
+#dt {
+  background: var(--card-solid) !important;
+  border: 1px solid var(--line-strong) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72) !important;
+}
+#dt button { white-space: nowrap; }
+
+/* 10. Contraste impecável no modo Pergaminho (claro) */
+:root[data-theme="light"] .pv button {
+  color: var(--ink) !important;
+  border-color: var(--line-strong) !important;
+  background: rgba(255, 250, 240, 0.92) !important;
+}
+:root[data-theme="light"] .pv small,
+:root[data-theme="light"] .gmv { color: #544638 !important; }
+:root[data-theme="light"] #tabs {
+  background: linear-gradient(180deg, #1b2c36 0%, #13212a 100%) !important;
+}
+
+/* 11. Divisores da Mochila em Ficha ocupando 100% da largura */
+.pv-inv li, .pv-bag li { width: 100%; }
