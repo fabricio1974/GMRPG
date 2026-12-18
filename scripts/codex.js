@@ -43,7 +43,7 @@
     else topWrap.appendChild(box);
   }
 
-  /* 2. Sidebar Desktop (#tabs reparentada para o body em >=960px) */
+  /* 2. Sidebar Desktop (#tabs reparentada para o body em >=960px) com Brasão pintado */
   const tabs = document.getElementById("tabs");
   if (tabs) {
     const syncTabsHost = () => {
@@ -71,7 +71,10 @@
 
     const brand = document.createElement("div");
     brand.className = "cx-brand";
-    brand.innerHTML = '<span class="cx-brand-k">Códice da Campanha</span><span class="cx-brand-t">Os Trabalhos de Ícaro</span>';
+    brand.innerHTML =
+      '<img class="cx-crest" src="./assets/crest-icaro.jpg" alt="Brasão de Ícaro" decoding="async">' +
+      '<span class="cx-brand-k">Códice da Campanha</span>' +
+      '<span class="cx-brand-t">Os Trabalhos de Ícaro</span>';
     tabs.prepend(brand);
 
     [...tabs.querySelectorAll("button[data-v]")].forEach(b => {
@@ -124,18 +127,58 @@
     tabs.appendChild(foot);
   }
 
-  /* 3. Aviso amigável quando aberto fora do Claude (GitHub Pages / local) */
-  if (!window.claude || !window.claude.use) {
-    const ag = document.getElementById("v-agora");
-    if (ag) {
-      const bar = document.createElement("div");
-      bar.id = "cx-demo-bar";
-      bar.innerHTML = '<span><b>Modo de Visualização (GitHub Pages)</b> — Sem conexão ao banco do Claude; abra no Artifact do Claude para sincronização ao vivo.</span>';
-      ag.prepend(bar);
+  /* 3. Banner Hero Cinematográfico da Mani no topo da aba Agora */
+  const ag = document.getElementById("v-agora");
+  const where = document.getElementById("where");
+  if (ag && !document.getElementById("cx-hero")) {
+    const hero = document.createElement("section");
+    hero.id = "cx-hero";
+    hero.setAttribute("aria-label", "Painel da campanha");
+    hero.innerHTML =
+      '<img class="cx-hero-bg" src="./assets/hero-mani.jpg" alt="" decoding="async">' +
+      '<div class="cx-hero-in">' +
+        '<span class="cx-hero-eyebrow">Península da Mani · Mar Egeu</span>' +
+        '<h2>Os Trabalhos de Ícaro</h2>' +
+        '<p id="cx-hero-sub">Torres de pedra, bronze e mar aberto.</p>' +
+        '<div class="cx-hero-btns">' +
+          '<button type="button" class="cx-prim" id="cx-h-dice">⚄ Bandeja de Dados</button>' +
+          '<button type="button" class="cx-sec" id="cx-h-msg">✉ Falar com o Mestre</button>' +
+          '<button type="button" class="cx-sec" id="cx-h-sr">⌕ Buscar na campanha</button>' +
+        '</div>' +
+      '</div>';
+    ag.prepend(hero);
+
+    document.getElementById("cx-h-dice").onclick = () => { const f = document.getElementById("dt-fab"); if (f) f.click(); };
+    document.getElementById("cx-h-msg").onclick = () => { const f = document.getElementById("ms-fab"); if (f) f.click(); };
+    document.getElementById("cx-h-sr").onclick = () => { const f = document.getElementById("srb"); if (f) f.click(); };
+
+    /* Espelha a linha de data/local no hero automaticamente */
+    const syncWhere = () => {
+      const el = document.getElementById("cx-hero-sub");
+      if (!el || !where) return;
+      const t = (where.textContent || "").trim();
+      el.textContent = (!t || /Carregando/.test(t))
+        ? "Península da Mani · Peloponeso · Códice da Campanha"
+        : t;
+    };
+    syncWhere();
+    if (where && window.MutationObserver) {
+      new MutationObserver(syncWhere).observe(where, { childList: true, characterData: true, subtree: true });
     }
-    const where = document.getElementById("where");
-    if (where && /Carregando/.test(where.textContent)) {
-      where.textContent = "Penísula da Mani · Peloponeso · Códice da Campanha";
-    }
+  }
+
+  /* 4. Ilustração pintada no cabeçalho do card Cenário */
+  const scen = document.getElementById("scen");
+  const scnCard = scen && scen.closest(".card");
+  if (scnCard && !scnCard.querySelector(".cx-card-art")) {
+    scnCard.classList.add("ag-scn");
+    const art = document.createElement("div");
+    art.className = "cx-card-art";
+    art.innerHTML = '<img src="./assets/card-cenario.jpg" alt="" decoding="async"><span>Mesa &amp; Ambiente</span>';
+    scnCard.prepend(art);
+  }
+
+  if ((!window.claude || !window.claude.use) && where && /Carregando/.test(where.textContent)) {
+    where.textContent = "Península da Mani · Peloponeso · Códice da Campanha";
   }
 })();
