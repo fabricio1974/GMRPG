@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>O que o Mestre faria</title>
+<style>
+:root{--fundo:#16201f;--papel:#ece6d6;--fraco:#a3aea6;--linha:#34423f;--sim:#8fc1b5;--meio:#e8a33d;--nao:#c98a7c}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{background:var(--fundo);color:var(--papel);font:17px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--meio);outline-offset:2px}
+main{max-width:640px;margin:auto;padding:10px 18px calc(24px + env(safe-area-inset-bottom))}
+#votar{min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;min-height:44px;color:var(--fraco);font-variant-numeric:tabular-nums}header button{min-height:44px;color:var(--sim)}
+.tr{height:5px;background:var(--linha);margin-bottom:26px}.tr i{display:block;height:100%;background:var(--meio)}
+#sit{font-size:22px;line-height:1.35;font-weight:600;text-wrap:pretty}
+.eu{margin:22px 0 26px;padding:16px 18px;background:var(--papel);color:#1b2624;border-radius:4px}.eu b{display:block;font-size:15px;color:#5a6660;font-weight:600;margin-bottom:4px}
+.v{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto}.v button{min-height:56px;border:2px solid var(--c);color:var(--c);border-radius:8px;font-weight:600}
+.v [data-v="2"]{--c:var(--sim)}.v [data-v="1"]{--c:var(--meio)}.v [data-v="0"]{--c:var(--nao)}.v .on{background:var(--c);color:#16201f}
+.mot{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 10px}.mot button{border:1px solid var(--linha);border-radius:20px;min-height:42px;padding:0 14px;font-size:15px;color:var(--fraco)}.mot [aria-pressed=true]{background:var(--papel);color:var(--fundo);border-color:var(--papel)}
+textarea{width:100%;min-height:76px;background:none;border:1px solid var(--linha);border-radius:8px;padding:10px 12px;resize:vertical}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:14px}.nav button{min-height:50px;border-radius:8px;border:1px solid var(--linha);padding:0 16px}#prox{font-weight:600}#prox.pronto{background:var(--meio);color:#231703;border:0}.nav button:disabled{opacity:.35}
+#st{font-size:14px;color:var(--fraco);text-align:center;min-height:24px;padding-top:6px}
+h1{font-size:27px;line-height:1.2;font-weight:600;margin:14px 0 8px;text-wrap:balance}h2{font-size:19px;font-weight:600;margin:32px 0 8px}.fr{color:var(--fraco)}
+.bt{border:2px solid var(--meio);color:var(--meio);border-radius:8px;min-height:48px;padding:0 18px;margin-top:16px;font-weight:600}
+.l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid var(--linha)}.l div{grid-column:1/-1;height:8px;background:var(--linha)}.l i{display:block;height:100%;background:var(--meio)}.l small{grid-column:1/-1;color:var(--fraco);font-size:15px}
+.r{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--linha)}.r span{color:var(--fraco);display:block;font-size:15px}
+</style></head><body>
+<main id="votar"><header><span id="n"></span><button id="ver">Resultado</button></header><div class="tr"><i id="tr"></i></div>
+<p id="sit"></p><div class="eu"><b>O que eu faria</b><p id="eu"></p></div>
+<div class="v"><button data-v="2">É isso</button><button data-v="1">Quase</button><button data-v="0">Errou</button></div>
+<div id="mais"><div class="mot" id="mot"></div><textarea id="ob" maxlength="400" placeholder="O que você faria? (opcional)" aria-label="O que você faria"></textarea></div>
+<div class="nav"><button id="volta">← Anterior</button><button id="prox">Próxima →</button></div><div id="st" role="status"></div></main>
+<main id="fim" hidden></main>
+<script>
+const G={g:"Pessoas novas",p:"Mexer em quem o herói ama",m:"O mundo andando sozinho",r:"Romance",f:"Lugares e coisas fantásticas",s:"Surpresa e aviso",d:"Derrota e perdão"};
+const D=[
+["g1","g","Uma menina de 9 anos vende mapas que ela mesma desenha. Os mapas têm erros, e ela jura que já esteve em todos os lugares.","O herói descobre que ela nunca saiu da vila. Ela não pede para ir junto. Pede que ele conte como é lá fora, e corrige os mapas com o que ele conta. Ela fica na vila, e os mapas melhoram a cada visita."],
+["m1","m","Uma vila pediu ajuda, e o herói não foi.","A vila se vira sem ele, e mal: perde metade da colheita. Um rapaz de lá organiza a defesa e vira o herói do lugar. Quando os dois se encontram, o rapaz não gosta dele e diz por quê."],
+["p1","p","O melhor amigo do herói foi resolver um problema sozinho. O herói estava longe.","Eu rolo os dados, e dá errado: ele volta sem uma das mãos. Não aviso você antes. Mas houve dois sinais em cenas anteriores que daria para notar."],
+["f1","f","O herói viaja três dias de barco por um mar comum.","No segundo dia aparece uma ruína do tamanho de uma montanha, parada no ar sobre a água. Os marinheiros abaixam a cabeça e passam em silêncio. Dá para ir até lá, com risco, ou só marcar no mapa."],
+["r1","r","O herói já namora. Uma viajante começa a dar em cima dele.","Ela é direta e engraçada, e sabe da namorada. Se ele disser não, ela para de tentar, mas continua por perto e é muito boa em algo que ele admira. O problema passa a ser o que ele sente, não a insistência dela."],
+["d1","d","O herói perde uma luta importante.","Ele não morre. Acorda dias depois, o inimigo já levou o que queria, e ele fica com uma sequela na ficha pelo resto da campanha. Existe um jeito raro de amenizar, nunca de apagar."],
+["g2","g","Um caçador famoso chega à cidade e é melhor que o herói.","Ele vence o herói num desafio justo, na frente de todos. Não humilha, não pede desculpa e não quer amizade. Vai embora. Só volta semanas depois, quando precisa de algo que só o herói tem."],
+["s1","s","Eu, como Mestre, sei que um aliado vai trair o herói.","Não aviso você fora do jogo. Ponho três sinais em cenas diferentes. Se você perceber antes, a traição muda ou nem acontece. Se não perceber, ela acontece inteira."],
+["m2","m","Duas famílias brigam por um poço. O herói ouviu falar, mas nunca se envolveu.","A briga se resolve sem ele, com um casamento que ninguém esperava. Ele só descobre ao passar pela vila e dar de cara com a festa."],
+["p2","p","O herói está numa missão distante. A criança que ele protege adoece.","Criança nunca morre fora de cena. Ela piora, e uma carta chega a tempo de ele escolher: voltar, ou terminar a missão e arriscar. As duas escolhas custam caro."],
+["g3","g","Uma ferreira genial, educada com todo mundo.","Ela tem um defeito de verdade: cobra do pobre o mesmo que cobra do rico, e acha isso justo. Um discurso do herói não muda a opinião dela. Ela só reconsidera se vir a consequência com os próprios olhos."],
+["r2","r","A namorada percebe que o herói anda distraído com outra pessoa.","Ela não faz cena. Pergunta uma vez, direto. Se ele contar a verdade, a conversa é difícil, mas dá para seguir. Se ele mentir e ela descobrir, o namoro pode acabar de vez."],
+["f2","f","Numa região nova, as pessoas usam animais gigantes como a gente usa cavalos.","Trato como coisa normal do lugar: os bichos têm dono, preço, doença e mau humor. Ninguém explica com magia. O herói pode alugar um, e ele vai dar trabalho."],
+["m3","m","Passa uma semana sem nenhuma aventura marcada.","Faço três cenas pequenas: um telhado para consertar, uma briga boba entre vizinhos e uma pescaria que dá errado. Nenhuma esconde missão nem segredo. São só a vida."],
+["p3","p","Uma grande amiga descobre algo errado que o herói fez.","Ela se afasta por semanas. Pedir desculpa não resolve, só um gesto concreto. Mesmo assim, a amizade pode voltar diferente do que era."],
+["d2","d","O herói vence um inimigo e escolhe poupar a vida dele.","O inimigo muda só um pouco. Meses depois, ele volta: ajuda numa coisa e atrapalha em outra, porque continua querendo o que sempre quis."],
+["g4","g","Um mercador viajante e engraçado, com um urso que carrega a mercadoria.","Ele é alegre de verdade. Não tem trauma escondido nem segredo triste. A graça são as manias dele, o urso, que é mais esperto que ele, e os negócios ruins em que se mete."],
+["s2","s","Percebo no meio do jogo que o final que preparei está previsível.","Mudo o final, mas só para algo que as pistas já dadas sustentam. Se nada sustentar outro final, deixo o previsível e capricho na cena."],
+["r3","r","O herói e outra pessoa viveram três cenas ótimas juntos.","Ninguém se declara do nada. Ela mostra que gosta com uma coisa concreta: aprende algo que ele ama, ou se arrisca por ele. O primeiro beijo só acontece se você tomar a iniciativa."],
+["p4","p","Um companheiro querido recebe uma proposta melhor em outra cidade.","Ele aceita e vai, feliz e sem traição. Manda cartas e fica meses fora. Pode voltar com outra vida, e talvez não volte a viajar com o herói."]];
+const MOT=["Pesado demais","Leve demais","Previsível","Sem graça","Não faz sentido","Faltou escolha minha"];
+const URLB="https://bfommmrznwqhxnkpfjla.supabase.co/rest/v1/gmrpg_docs",KEY="sb_publishable_U3KwXKnyb92OQyEjYwSBHA_qs9nfImW",H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},CAM="sync/decisoes",LK="gmrpg-decisoes";
+const $=s=>document.getElementById(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let V={},i=0,r,sujo=false,tm=0,ocup=false,denovo=false;
+try{V=JSON.parse(localStorage.getItem(LK))||{}}catch(e){}
+const local=()=>{try{localStorage.setItem(LK,JSON.stringify(V))}catch(e){}},junta=o=>{for(const k in o||{})if(!V[k]||(o[k].t||0)>(V[k].t||0))V[k]=o[k]};
+async function ler(){const x=await fetch(URLB+"?select=data&path=eq."+encodeURIComponent(CAM),{headers:H,cache:"no-store"});if(!x.ok)throw 0;const d=await x.json();junta(d[0]&&d[0].data.votos)}
+async function salvar(){if(ocup){denovo=true;return}ocup=true;
+ try{await ler();local();const x=await fetch(URLB+"?on_conflict=path",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{path:CAM,data:{v:1,at:new Date().toISOString(),votos:V}}])});if(!x.ok)throw 0;$("st").textContent="Respostas salvas para o Mestre"}
+ catch(e){$("st").textContent="Sem conexão: guardado neste aparelho, envio de novo em 15 s";clearTimeout(tm);tm=setTimeout(salvar,15000)}
+ ocup=false;if(denovo){denovo=false;salvar()}}
+function guarda(){if(!sujo)return;sujo=false;if(r.n==null&&!r.o.trim())return;V[D[i][0]]={n:r.n,m:r.m,o:r.o.trim(),t:Date.now()};local();clearTimeout(tm);tm=setTimeout(salvar,500)}
+function pinta(){document.querySelectorAll(".v button").forEach(b=>{const on=+b.dataset.v===r.n;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});$("mais").hidden=r.n==null;$("mot").hidden=r.n===2;
+ $("mot").replaceChildren(...MOT.map((x,k)=>{const b=el("button",x);b.setAttribute("aria-pressed",r.m.includes(k));b.onclick=()=>{r.m=r.m.includes(k)?r.m.filter(z=>z!==k):[...r.m,k];sujo=true;pinta()};return b}));
+ $("prox").textContent=i===D.length-1?"Terminar →":"Próxima →";$("prox").classList.toggle("pronto",r.n!=null)}
+function mostra(k){i=Math.max(0,Math.min(D.length-1,k));const d=D[i],v=V[d[0]];r={n:v?v.n:null,m:v?[...v.m||[]]:[],o:v&&v.o||""};sujo=false;$("votar").hidden=false;$("fim").hidden=true;
+ $("n").textContent=(i+1)+" de "+D.length;$("tr").style.width=100*D.filter(d=>V[d[0]]).length/D.length+"%";$("sit").textContent=d[2];$("eu").textContent=d[3];$("ob").value=r.o;$("volta").disabled=!i;pinta();scrollTo(0,0)}
+function fim(){guarda();const f=$("fim"),L=D.filter(d=>V[d[0]]&&V[d[0]].n!=null);$("votar").hidden=true;f.hidden=false;scrollTo(0,0);
+ const pc=X=>Math.round(50*X.reduce((q,d)=>q+V[d[0]].n,0)/X.length),c=el("button",L.length<D.length?"Continuar":"Rever as respostas","bt");c.onclick=()=>{const k=D.findIndex(d=>!V[d[0]]);mostra(k<0?0:k)};
+ const P=[el("h1",L.length?"Acertei "+pc(L)+"% até agora":"Nenhuma resposta ainda"),el("p",L.length?`Você respondeu ${L.length} de ${D.length}. "É isso" vale 100%, "Quase" vale metade e "Errou" vale zero.`:"Responda algumas para ver onde eu acerto.","fr"),c];
+ if(L.length){P.push(el("h2","Por assunto"));Object.entries(G).map(([k,x])=>[x,L.filter(d=>d[1]===k)]).filter(x=>x[1].length).map(([x,M])=>[x,pc(M),M.length]).sort((a,b)=>b[1]-a[1]).forEach(([x,p,q])=>{const l=el("div",null,"l"),b=el("div"),j=el("i");j.style.width=p+"%";b.append(j);l.append(el("span",x),el("span",p+"%"),b,el("small",p>=80?"Leitura boa: posso ter mais liberdade aqui":p>=50?"Ainda preciso avisar antes de valer":"Aqui eu pergunto antes"));P.push(l)});
+  const E=L.filter(d=>V[d[0]].n<2);if(E.length){P.push(el("h2","Onde eu errei ou quase acertei"));E.sort((a,b)=>V[a[0]].n-V[b[0]].n).forEach(d=>{const v=V[d[0]],b=el("button",d[2],"r");b.append(el("span",[v.n?"Quase":"Errou",...(v.m||[]).map(k=>MOT[k]),v.o].filter(Boolean).join(". ")));b.onclick=()=>mostra(D.indexOf(d));P.push(b)})}}
+ f.replaceChildren(...P)}
+document.querySelectorAll(".v button").forEach(b=>b.onclick=()=>{r.n=+b.dataset.v;if(r.n===2)r.m=[];sujo=true;pinta()});
+$("ob").oninput=()=>{r.o=$("ob").value;sujo=true};$("prox").onclick=()=>{guarda();i<D.length-1?mostra(i+1):fim()};$("volta").onclick=()=>{guarda();mostra(i-1)};$("ver").onclick=fim;
+addEventListener("pagehide",guarda);addEventListener("visibilitychange",()=>{if(document.hidden)guarda()});
+const comeco=()=>{const k=D.findIndex(d=>!V[d[0]]);k<0?fim():mostra(k)};comeco();
+const n0=Object.keys(V).length;ler().then(()=>{local();if(Object.keys(V).length>n0&&!sujo&&r.n==null)comeco()}).catch(()=>{});
+</script></body></html>
