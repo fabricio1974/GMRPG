@@ -208,6 +208,7 @@ main{padding:24px 0 60px}
 .p b{font-family:Marcellus,serif;font-weight:400;font-size:17px;display:block}
 .gen{margin:22px 0 10px;font-size:22px}
 .pl{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-top:16px}
+.pfo{position:relative;display:block}.pach{position:absolute;width:44px;height:44px;margin:-22px;display:grid;place-items:center}.pach::after{content:"";width:9px;height:9px;transform:rotate(45deg);background:#fff3c9;box-shadow:0 0 7px 2px #ffdf8a;opacity:.7;animation:pach 3.6s ease-in-out infinite}@keyframes pach{50%{opacity:.18}}@media (prefers-reduced-motion:reduce){.pach::after{animation:none}}
 .pl img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
 #cena{margin-bottom:16px}.cena-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}.cena-g figure{margin:0}.cena-g img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;cursor:zoom-in}.cena-g img.lg{aspect-ratio:16/10}.cena-g figcaption{font-size:.88rem;margin-top:4px;opacity:.85}
 .cr{font-size:13px;color:var(--mut)}
@@ -412,10 +413,12 @@ const mx=lo=>(lo-MB.lon0)*MB.k*MB.sx,my=la=>(MB.lat1-la)*MB.sx;
 const LBL={limeni:[-1,-8],diros:[-1,10],gerolimenas:[-1,8],tainaron:[-1,18],kardamyli:[-1,6],taygetus:[-1,0]};
 let MR={base:"https://fabricio1974.github.io/OneShotPandora/musicrpg/",list:[]};
 const mrLink=id=>/^[a-z0-9-]{1,40}$/.test(id||"")?MR.base+"#cenario-"+id:"";
+/* places/<id>.achado = {id,x,y}: brilho discreto na foto que abre achado.html (x,y em %) */
+const achado=a=>a&&/^[a-z0-9-]{1,40}$/.test(a.id||"")?`<a class="pach" href="achado.html?id=${a.id}" style="left:${Math.min(92,Math.max(8,+a.x||50))}%;top:${Math.min(90,Math.max(10,+a.y||50))}%" aria-label="Há algo aqui"></a>`:"";
 function rPlaces(list){
  const seas=`<text class="sea" x="70" y="560">Golfo da Messênia</text><text class="sea" x="560" y="330" text-anchor="middle">Golfo da Lacônia</text><text class="sea" x="250" y="900">Mar Mediterrâneo</text><text class="sea" x="900" y="230" text-anchor="middle">Mar Egeu</text>`;
  $("map").innerHTML=`<path class="land" d="${LAND}"/>`+seas+list.map(p=>({...p,lon:+(p.lon??p.lng),lat:+p.lat})).filter(p=>isFinite(p.lon)&&isFinite(p.lat)).map(p=>{const x=mx(p.lon),y=my(p.lat),u=link(p.maps),o=LBL[p.id]||[1,0],left=o[0]<0;const A=u?`<a href="${esc(u)}" target="_blank" rel="noopener">`:"<g>",Z=u?"</a>":"</g>";return`${A}<title>Os Trabalhos de Ícaro — Farol de Tênaro</title><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${p.visited?11:9}" class="pt${p.visited?" v":""}"/><text class="lb" x="${(x+(left?-16:16)).toFixed(0)}" y="${(y+7+o[1]).toFixed(0)}" text-anchor="${left?"end":"start"}">${esc(p.name)}</text>${Z}`}).join("");
- $("places").innerHTML=`<div class="pl">`+list.map(p=>`<div class="card">${/^(\/_blob\/|\.\/assets\/)/.test(p.img||"")?`<img alt="" loading="lazy" decoding="async" src="${esc(p.img)}">`:""}<h3 style="margin:8px 0 4px">${esc(p.name)}</h3><div>${esc(p.text||"")}</div>${link(p.maps)?`<a href="${esc(link(p.maps))}" target="_blank" rel="noopener">Google Maps</a>`:""}${mrLink(p.music)?`<a class="pmus" href="${esc(mrLink(p.music))}" target="_blank" rel="noopener">♪ Trilha</a>`:""}${p.credit?`<div class="cr">Foto: ${esc(p.credit)}</div>`:""}</div>`).join("")+`</div>`;
+ $("places").innerHTML=`<div class="pl">`+list.map(p=>`<div class="card">${/^(\/_blob\/|\.\/assets\/)/.test(p.img||"")?`<span class="pfo"><img alt="" loading="lazy" decoding="async" src="${esc(p.img)}">${achado(p.achado)}</span>`:""}<h3 style="margin:8px 0 4px">${esc(p.name)}</h3><div>${esc(p.text||"")}</div>${link(p.maps)?`<a href="${esc(link(p.maps))}" target="_blank" rel="noopener">Google Maps</a>`:""}${mrLink(p.music)?`<a class="pmus" href="${esc(mrLink(p.music))}" target="_blank" rel="noopener">♪ Trilha</a>`:""}${p.credit?`<div class="cr">Foto: ${esc(p.credit)}</div>`:""}</div>`).join("")+`</div>`;
 }
 let placesCache=[];
 function rTrilha(){ $("trilha").innerHTML=(MR.list||[]).map(c=>mrLink(c.id)?`<a href="${esc(mrLink(c.id))}" target="_blank" rel="noopener">♪ ${esc(c.nome)}</a>`:"").join("")||'<span class="mut">Sem trilhas ainda.</span>'; }
