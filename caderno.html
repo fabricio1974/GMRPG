@@ -1,0 +1,30 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>O caderno do Ícaro</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6d6,#0f1d24);--card:light-dark(#f8f2e7,#172a33);--ink:light-dark(#1d1a16,#ece3d3);--mut:light-dark(#6b5f50,#a3b0b3);--line:light-dark(#d8c9b0,#2b4450);--brt:light-dark(#8a5220,#dda468)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,serif}
+header{background:#0e2a36;color:#efe6d6;padding:16px 16px 0}header a{color:#dda468;font-size:15px}h1{margin:6px 0 10px;font-size:26px}
+nav{display:flex;gap:6px}nav button{font:inherit;min-height:46px;padding:0 14px;background:none;border:0;border-bottom:3px solid transparent;color:#efe6d6}nav button[aria-selected=true]{border-color:#dda468}
+main{max-width:1000px;margin:auto;padding:16px}.d{color:var(--mut);margin:0 0 14px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);display:grid;grid-template-columns:112px 1fr;min-height:158px}
+.c .f{background:#22333b;border:0;padding:0;cursor:zoom-in;overflow:hidden}.c img{width:112px;height:100%;min-height:158px;object-fit:cover;object-position:top;display:block}
+.c .x{padding:10px 12px}.c h2{font-size:18px;margin:0 0 2px}.c small{color:var(--brt);display:block;margin-bottom:6px;font-size:14px}.c p{margin:0;font-size:16px}
+.v{border-style:dashed}.v .f{display:grid;place-items:center;color:#7d929b;font-size:34px;cursor:default}
+dialog{border:0;padding:0;background:#000;max-width:96vw;max-height:94vh}dialog img{display:block;max-width:96vw;max-height:94vh}dialog::backdrop{background:#000c}
+:focus-visible{outline:3px solid #dda468;outline-offset:2px}
+</style>
+<header><a href="./index.html">← Voltar para a mesa</a><h1>O caderno do Ícaro</h1><nav role="tablist"><button data-t="d" role="tab" aria-selected="true">Quem desafiar</button><button data-t="p" role="tab" aria-selected="false">Coleção</button></nav></header>
+<main><p class="d" id="d">Carregando…</p><div class="g" id="g"></div></main><dialog id="z"><img alt=""></dialog>
+<script>
+const U="https://bfommmrznwqhxnkpfjla.supabase.co/rest/v1/gmrpg_docs?path=eq.colecao/caderno&select=data",K="sb_publishable_U3KwXKnyb92OQyEjYwSBHA_qs9nfImW";
+let C=null,t=location.hash==="#colecao"?"p":"d";const $=i=>document.getElementById(i);
+const el=(n,c,x)=>{const e=document.createElement(n);if(c)e.className=c;if(x!=null)e.textContent=x;return e},ok=s=>/^\.\/assets\/[a-z0-9._\/-]+$/.test(s||"");
+function card(img,nome,sub,txt){const c=el("article","c"+(ok(img)?"":" v")),f=el(ok(img)?"button":"div","f"),x=el("div","x");
+ if(ok(img)){const i=el("img");i.src=img;i.alt=nome;i.loading="lazy";f.append(i);f.setAttribute("aria-label","Ampliar "+nome);f.onclick=()=>{const z=$("z");z.firstChild.src=img;z.firstChild.alt=nome;z.showModal()}}else f.textContent="?";
+ x.append(el("h2","",nome),el("small","",sub),el("p","",txt));c.append(f,x);return c}
+function R(){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));if(!C)return;const g=$("g");g.replaceChildren();
+ if(t==="d"){$("d").textContent="Quem o Ícaro já ouviu falar. Diga ao Mestre quem quer procurar.";C.desafios.forEach(q=>g.append(card(q.img,q.nome,q.onde,q.fama)))}
+ else{$("d").textContent=C.pecas.length+" troféus na gaveta.";C.pecas.forEach(q=>g.append(card(q.img,"Nº "+q.n+" · "+q.nome,q.onde,q.peca)));g.append(card("","Nº "+(C.pecas.length+1),"ainda vazio","Quem será?"))}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{t=b.dataset.t;R()});$("z").onclick=()=>$("z").close();
+fetch(U,{headers:{apikey:K},cache:"no-store"}).then(r=>r.json()).then(r=>{C=r[0].data;R()}).catch(()=>{$("d").textContent="Não consegui carregar. Confira a internet e recarregue."});R();
+</script></html>
