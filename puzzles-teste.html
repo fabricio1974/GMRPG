@@ -7,161 +7,200 @@
 <title>Oficina de Puzzles — Os Trabalhos de Ícaro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Marcellus&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
 <style>
 :root{
-  --bg:#10191d;
-  --bg2:#152228;
-  --card:#192830;
-  --card2:#1f313a;
-  --ink:#efe6d6;
-  --mut:#9fb0ab;
-  --line:rgba(218,165,86,.22);
-  --line-strong:rgba(218,165,86,.45);
-  --bronze:#d99843;
-  --bronze-hi:#f0be6e;
-  --bronze-dark:#8d5a1c;
-  --teal:#7bc4b2;
-  --teal-bg:rgba(123,196,178,.14);
-  --warn:#e06d53;
-  --warn-bg:rgba(224,109,83,.14);
-  --parchment:#f2e7d3;
-  --parchment-ink:#241c13;
-  --radius:14px;
-  --shadow:0 14px 36px rgba(0,0,0,.42);
+  --bg:#0d1112;
+  --bg-warm:#1b1f1d;
+  --panel:#171c1e;
+  --panel-hi:#202729;
+  --ink:#ede3cf;
+  --mut:#a79e8d;
+  --bronze:#c98d3c;
+  --bronze-hi:#ecc071;
+  --bronze-dim:rgba(201,141,60,.28);
+  --bronze-line:rgba(220,168,88,.42);
+  --verdigris:#69a899;
+  --crimson:#9b3224;
+  --crimson-hi:#cf5540;
+  --parchment:#efe3ca;
+  --parchment-ink:#241a0f;
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{
-  background:radial-gradient(1200px 600px at 50% -10%, #1d323b 0%, var(--bg) 62%);
+  background:
+    radial-gradient(1100px 620px at 50% -8%, #28241d 0%, #141819 52%, #0a0d0e 100%);
   color:var(--ink);
   font:16px/1.55 "Alegreya Sans",system-ui,-apple-system,sans-serif;
   min-height:100%;
 }
-body{margin:0;overflow-x:clip;padding-bottom:calc(48px + env(safe-area-inset-bottom))}
-h1,h2,h3,.serif{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;letter-spacing:.01em}
-a{color:var(--teal);text-decoration:none}
-a:hover{text-decoration:underline}
+body{
+  margin:0;
+  overflow-x:clip;
+  padding-bottom:calc(54px + env(safe-area-inset-bottom));
+  position:relative;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.045;
+  background-image:url("./assets/puzzles-teste/tex-verdigris-slate.jpg");
+  background-size:420px;
+  mix-blend-mode:overlay;
+  z-index:0;
+}
+h1,h2,h3,.serif{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;letter-spacing:.015em}
+.script{font-family:"Cormorant Garamond",Georgia,serif}
+a{color:#d8aa5b;text-decoration:none}
+a:hover{text-decoration:underline;color:#f3cc84}
 button,input{font:inherit;color:inherit}
 button{
   cursor:pointer;
   min-height:44px;
-  border-radius:10px;
-  border:1px solid var(--line);
-  background:var(--card2);
+  border-radius:6px;
+  border:1px solid var(--bronze-dim);
+  background:linear-gradient(180deg,#27241e,#181613);
   color:var(--ink);
   padding:8px 14px;
-  transition:transform .12s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease;
+  box-shadow:inset 0 1px 0 rgba(255,228,176,.14), 0 3px 8px rgba(0,0,0,.38);
+  transition:transform .12s ease,border-color .16s ease,filter .16s ease,box-shadow .16s ease;
 }
-button:hover:not(:disabled){border-color:var(--bronze);background:#253a44}
-button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible,[tabindex]:focus-visible{
-  outline:2px solid var(--bronze-hi);
-  outline-offset:2px;
-}
-.btn-primary{
-  background:linear-gradient(180deg,var(--bronze-hi),var(--bronze));
-  color:#1d1305;
+button:hover:not(:disabled){
   border-color:var(--bronze-hi);
+  filter:brightness(1.12);
+  box-shadow:inset 0 1px 0 rgba(255,232,184,.28), 0 4px 12px rgba(0,0,0,.48);
+}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed;filter:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--bronze-hi);outline-offset:2px}
+
+.btn-bronze{
+  background:linear-gradient(180deg,#d89d49 0%,#9e6520 55%,#774811 100%);
+  color:#1a1004;
+  border-color:#f0c678;
   font-weight:700;
+  text-shadow:0 1px 0 rgba(255,235,190,.35);
 }
-.btn-primary:hover:not(:disabled){
-  background:linear-gradient(180deg,#f7cd84,var(--bronze-hi));
-  border-color:#fff1d0;
-  color:#150d02;
+.btn-ghost{
+  background:rgba(20,24,25,.55);
+  border-color:rgba(201,141,60,.24);
+  color:var(--mut);
+  box-shadow:none;
 }
-.btn-ghost{background:transparent;border-color:var(--line);color:var(--mut)}
-.btn-ghost:hover:not(:disabled){color:var(--ink);border-color:var(--line-strong);background:rgba(255,255,255,.04)}
+.btn-ghost:hover:not(:disabled){color:var(--ink);border-color:var(--bronze-line)}
 
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1020px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
 
-/* Top bar */
+/* Tabletop Header */
 header.top{
-  background:linear-gradient(180deg,rgba(12,24,30,.96),rgba(16,25,29,.88));
-  border-bottom:1px solid var(--line);
-  padding:16px 0 14px;
+  background:linear-gradient(180deg,rgba(15,17,18,.97),rgba(20,23,23,.92));
+  border-bottom:1px solid var(--bronze-dim);
+  box-shadow:0 8px 28px rgba(0,0,0,.48);
+  padding:14px 0 12px;
   position:sticky;
   top:0;
   z-index:30;
-  backdrop-filter:blur(10px);
+  backdrop-filter:blur(8px);
 }
 .top-meta{
   display:flex;
   flex-wrap:wrap;
   justify-content:space-between;
   align-items:center;
-  gap:8px 16px;
+  gap:8px 14px;
   margin-bottom:8px;
   font-size:14px;
 }
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .badge-progress{
   display:inline-flex;
   align-items:center;
-  gap:8px;
+  gap:7px;
   padding:4px 12px;
-  border-radius:999px;
-  background:rgba(217,152,67,.12);
-  border:1px solid var(--line-strong);
-  color:var(--bronze-hi);
-  font-weight:700;
+  border-radius:4px;
+  background:linear-gradient(180deg,rgba(155,50,36,.28),rgba(98,28,18,.35));
+  border:1px solid rgba(220,168,88,.45);
+  color:#f4d497;
+  font-family:Marcellus,Georgia,serif;
   font-size:14px;
 }
-.top h1{font-size:clamp(24px,4.5vw,34px);color:var(--ink);line-height:1.15}
-.top .sub{color:var(--mut);font-size:15px;margin:4px 0 12px}
+.btn-sound{
+  min-height:34px;
+  padding:4px 10px;
+  font-size:13px;
+  border-radius:4px;
+  color:var(--mut);
+}
+.btn-sound.on{color:#f0c678;border-color:var(--bronze-line)}
 
-/* Tabs */
+.top-title-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:10px}
+.top h1{font-size:clamp(22px,4vw,30px);color:#f3e7d1;line-height:1.12}
+.top .sub{color:var(--mut);font-size:14.5px;margin:0}
+
+/* Hammered-Bronze Folio Bookmark Tabs */
 nav.tabs{
   display:flex;
   gap:8px;
   overflow-x:auto;
-  padding-bottom:2px;
+  padding:2px 0 2px;
   scrollbar-width:none;
 }
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{
   flex:0 0 auto;
+  position:relative;
   display:inline-flex;
   align-items:center;
-  gap:7px;
-  padding:8px 13px;
-  border-radius:10px;
-  background:rgba(25,40,48,.75);
-  border:1px solid var(--line);
-  color:var(--mut);
+  gap:8px;
+  padding:8px 15px;
+  border-radius:4px;
+  background:
+    linear-gradient(180deg,rgba(44,38,31,.92),rgba(23,22,20,.95));
+  border:1px solid rgba(201,141,60,.28);
+  color:#b6aa96;
+  font-family:Marcellus,Georgia,serif;
   font-size:15px;
   white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,226,168,.12), 0 3px 8px rgba(0,0,0,.45);
 }
-nav.tabs button .num{
-  font-family:Marcellus,Georgia,serif;
-  color:var(--bronze);
-  font-size:14px;
-}
+nav.tabs button .num{color:var(--bronze);font-size:13px;opacity:.9}
 nav.tabs button[aria-selected="true"]{
-  background:linear-gradient(180deg,rgba(217,152,67,.24),rgba(217,152,67,.1));
+  background:
+    linear-gradient(180deg,rgba(166,110,42,.34),rgba(58,38,16,.78)),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/180px;
+  background-blend-mode:multiply;
   border-color:var(--bronze-hi);
-  color:var(--ink);
-  box-shadow:0 0 0 1px rgba(240,190,110,.25);
+  color:#fff4dc;
+  box-shadow:inset 0 1px 0 rgba(255,235,190,.42), 0 0 14px rgba(201,141,60,.22);
 }
 nav.tabs button .chk{
-  width:18px;height:18px;border-radius:999px;
+  width:20px;height:20px;border-radius:50%;
   display:inline-flex;align-items:center;justify-content:center;
+  font-family:"Alegreya Sans",sans-serif;
   font-size:12px;font-weight:700;
-  background:var(--teal);color:#0f211e;
+  background:radial-gradient(circle at 35% 30%,#cf4d38,#7d2015);
+  color:#fff2d6;
+  border:1px solid #f0b86b;
+  box-shadow:0 2px 5px rgba(0,0,0,.55);
 }
 
-/* Main panel */
-main{padding-top:20px}
-.puzzle-view{display:none;animation:fadeIn .22s ease}
+/* Main Artifact Case */
+main{padding-top:18px}
+.puzzle-view{display:none;animation:fadeIn .24s ease}
 .puzzle-view.on{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 .panel{
-  background:linear-gradient(180deg,var(--card),#142026);
-  border:1px solid var(--line);
-  border-radius:var(--radius);
+  background:
+    radial-gradient(900px 420px at 50% 0%, rgba(56,48,36,.32), transparent 70%),
+    linear-gradient(180deg,#1a1f20,#111516);
+  border:1px solid var(--bronze-dim);
+  border-radius:8px;
   padding:18px;
-  box-shadow:var(--shadow);
+  box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,228,176,.09);
 }
 .panel-head{
   display:flex;
@@ -173,32 +212,37 @@ main{padding-top:20px}
 }
 .kicker{
   display:inline-block;
-  font-size:12px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:11.5px;
   text-transform:uppercase;
-  letter-spacing:.12em;
+  letter-spacing:.15em;
   color:var(--bronze-hi);
   margin-bottom:4px;
 }
-.panel h2{font-size:clamp(22px,4vw,29px);line-height:1.15}
-.brief{color:#d8d1c2;margin:8px 0 0;max-width:72ch;font-size:16px}
+.panel h2{font-size:clamp(22px,3.8vw,28px);line-height:1.15;color:#f4ead7}
+.brief{color:#cfc5b2;margin:6px 0 0;max-width:74ch;font-size:15.5px}
 .stat-pill{
-  font-size:14px;
-  color:var(--mut);
-  background:rgba(16,25,29,.6);
-  border:1px solid var(--line);
-  border-radius:999px;
-  padding:5px 12px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:13.5px;
+  color:#dfd0b4;
+  background:rgba(14,17,18,.78);
+  border:1px solid var(--bronze-dim);
+  border-radius:4px;
+  padding:5px 11px;
   white-space:nowrap;
 }
 
-/* Stage frame */
+/* Artifact Display Frame */
 .stage-wrap{
   position:relative;
-  border-radius:12px;
+  border-radius:4px;
   overflow:hidden;
-  border:1px solid var(--line-strong);
-  background:#0d1518;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04), 0 10px 26px rgba(0,0,0,.38);
+  border:2px solid #594020;
+  background:#0a0e10;
+  box-shadow:
+    inset 0 0 0 1px rgba(240,198,120,.26),
+    inset 0 0 32px rgba(0,0,0,.55),
+    0 14px 34px rgba(0,0,0,.58);
 }
 .stage-wrap svg{
   display:block;
@@ -208,8 +252,15 @@ main{padding-top:20px}
   -webkit-user-select:none;
   touch-action:none;
 }
+.stage-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
 
-/* Shared controls, hints, feedback, victory */
+/* Footer Controls inside Artifact Case */
 .controls{
   display:flex;
   flex-wrap:wrap;
@@ -218,241 +269,503 @@ main{padding-top:20px}
   gap:10px;
   margin-top:14px;
   padding-top:12px;
-  border-top:1px solid var(--line);
+  border-top:1px solid rgba(201,141,60,.18);
 }
 .controls-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* Chiseled Dark-Slate Status Inscription Strip (diegetic, zero Bootstrap callout) */
 .status{
   margin-top:12px;
   padding:10px 14px;
-  border-radius:10px;
-  font-size:15px;
-  border:1px solid transparent;
-  min-height:44px;
+  border-radius:3px;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:17px;
+  font-weight:500;
+  min-height:42px;
   display:flex;
   align-items:center;
-  gap:8px;
+  gap:10px;
+  background:linear-gradient(180deg,rgba(15,18,19,.86),rgba(11,13,14,.92));
+  border-top:1px solid rgba(201,141,60,.3);
+  border-bottom:1px solid rgba(201,141,60,.22);
+  border-left:none;
+  border-right:none;
+  color:#e2d7c2;
 }
-.status.info{background:rgba(255,255,255,.04);border-color:var(--line);color:#d7d0c1}
-.status.warn{background:var(--warn-bg);border-color:rgba(224,109,83,.45);color:#ffd5cb}
-.status.ok{background:var(--teal-bg);border-color:rgba(123,196,178,.5);color:#d7f5ed}
+.status::before{
+  content:"◆";
+  font-size:11px;
+  color:var(--bronze-hi);
+  flex:0 0 auto;
+}
+.status.warn{color:#f4d4ca;background:linear-gradient(180deg,rgba(48,20,16,.58),rgba(20,13,12,.9));border-top-color:rgba(207,85,64,.45)}
+.status.warn::before{color:#e06850}
+.status.ok{color:#d7f2ea;background:linear-gradient(180deg,rgba(20,46,40,.58),rgba(12,20,19,.9));border-top-color:rgba(105,168,153,.5)}
+.status.ok::before{color:var(--verdigris)}
 
+/* Folded Parchment Marginalia Hints */
 .hints{display:grid;gap:8px;margin-top:10px}
 .hint-box{
-  padding:10px 14px;
-  border-radius:10px;
-  background:rgba(217,152,67,.1);
+  padding:11px 15px;
+  background:linear-gradient(135deg,#251f17,#1c1711);
+  border:1px solid rgba(201,141,60,.28);
   border-left:3px solid var(--bronze-hi);
-  color:#f2dfba;
+  border-radius:3px;
+  color:#e9dac0;
   font-size:15px;
+  box-shadow:0 4px 12px rgba(0,0,0,.35);
 }
-.hint-box b{color:var(--bronze-hi)}
+.hint-box b{font-family:Marcellus,Georgia,serif;color:var(--bronze-hi);font-weight:400;margin-right:4px}
 
+/* Unrolled Wax-Sealed Victory Parchment */
 .victory{
-  margin-top:14px;
-  padding:18px;
-  border-radius:12px;
-  background:linear-gradient(135deg,#f4ead7,#e6d6b8);
+  margin-top:16px;
+  padding:20px 22px;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(255,248,232,.75), transparent 60%),
+    linear-gradient(165deg,#f3e7cf 0%,#e6d3b1 58%,#d8be94 100%);
   color:var(--parchment-ink);
-  border:2px solid var(--bronze);
-  box-shadow:0 10px 28px rgba(0,0,0,.35);
+  border:2px solid #8a5b24;
+  border-radius:3px;
+  box-shadow:inset 0 0 36px rgba(108,68,20,.24), 0 14px 32px rgba(0,0,0,.5);
 }
-.victory h3{font-size:22px;color:#4a2b09;margin-bottom:6px}
-.victory p{margin:6px 0;color:#2f2417}
-.victory .v-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.victory button{background:#241c13;color:#f4ead7;border-color:#4a2b09}
-.victory button:hover{background:#3c2a16}
-.victory .btn-next{background:var(--bronze-dark);color:#fff8eb;border-color:#5a370d}
-.victory .btn-next:hover{background:#a56a21}
+.victory::after{
+  content:"✓";
+  position:absolute;
+  top:14px;
+  right:16px;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  font-weight:700;
+  color:#fce9c6;
+  background:radial-gradient(circle at 32% 28%,#d44d38,#861e12 72%,#5d130b);
+  border:2px solid #b86a3a;
+  box-shadow:0 4px 10px rgba(48,14,6,.48), inset 0 1px 2px rgba(255,220,180,.45);
+}
+.victory h3{font-size:22px;color:#4a2907;margin-bottom:6px;padding-right:52px}
+.victory p{margin:6px 0;color:#2e2214;font-size:15.5px}
+.victory .v-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.victory button{background:#231a11;color:#f3e7cf;border-color:#573712}
+.victory .btn-next{background:linear-gradient(180deg,#a6651f,#75430e);color:#fff6e5;border-color:#4b2a07;font-weight:700}
 
-/* Puzzle 1: Map specific */
-.map-piece{cursor:grab;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
-.map-piece:active{cursor:grabbing}
-.map-piece.locked{cursor:default;filter:none}
-.map-hotspot{cursor:pointer}
-.map-hotspot .ring{transition:transform .16s ease,stroke-width .16s ease,fill-opacity .16s ease;transform-box:fill-box;transform-origin:center}
-.map-hotspot:hover .ring,.map-hotspot:focus-visible .ring{stroke-width:6;fill-opacity:.28;transform:scale(1.06)}
-.map-zoom-box{overflow:hidden;border-radius:12px}
-.map-zoom-box.zoomed{overflow:auto;max-height:72vh}
+/* Map zoom wrapper */
+.map-zoom-box{overflow:hidden}
+.map-zoom-box.zoomed{overflow:auto;max-height:74vh}
 .map-zoom-box.zoomed svg{width:175%;max-width:none}
 
-/* Puzzle 2: Balance specific */
-.tray{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  align-items:center;
-  margin-top:12px;
-  padding:12px;
-  border-radius:12px;
-  background:rgba(13,21,24,.72);
-  border:1px solid var(--line);
+/* Puzzle IV Carved Stone Temple Plinth Frieze (compact above-the-fold desktop + mobile) */
+.port-plinth{
+  margin-top:0;
+  padding:10px 12px 11px;
+  background:
+    linear-gradient(180deg,rgba(18,24,25,.95),rgba(11,15,16,.98)),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/320px;
+  background-blend-mode:multiply;
+  border:2px solid #594020;
+  border-top:1px solid rgba(220,168,88,.35);
+  border-radius:0 0 4px 4px;
+  box-shadow:inset 0 10px 20px rgba(0,0,0,.55), 0 12px 26px rgba(0,0,0,.48);
 }
-.tray-label{font-size:14px;color:var(--mut);margin-right:4px;width:100%}
-.weight-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:8px 14px;
-  border-radius:10px;
-  background:linear-gradient(180deg,#4a3a24,#2e2315);
-  border:1.5px solid var(--bronze);
-  color:#f9e6c0;
-  font-weight:700;
-  font-size:16px;
-}
-.weight-btn.selected{
-  background:linear-gradient(180deg,var(--bronze-hi),var(--bronze));
-  color:#1f1304;
-  box-shadow:0 0 0 3px rgba(240,190,110,.32);
-}
-.weight-btn.placed{opacity:.42;border-style:dashed}
-.hook-hit{cursor:pointer}
-.hook-hit:hover .hook-ring{stroke:#fff0cc;stroke-width:3.5}
-
-/* Puzzle 3: Mirrors specific */
-.mirror-node{cursor:pointer}
-.mirror-node:hover .mirror-base{stroke:#f7cd84;stroke-width:3}
-.beam-core{stroke:#fff7d6;stroke-width:3.5;stroke-linecap:round;pointer-events:none}
-.beam-glow{stroke:#f2ae3d;stroke-width:11;stroke-opacity:.42;stroke-linecap:round;pointer-events:none}
-.beam-pulse{stroke:#fffdf2;stroke-width:2;stroke-dasharray:10 18;stroke-linecap:round;pointer-events:none;animation:flow 1.1s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-28}}
-
-/* Puzzle 4: Guardians specific */
-.guardians-grid{
+#view-porteiros .stage-wrap{border-radius:4px 4px 0 0;border-bottom:none}
+#view-porteiros .stage-wrap svg{max-height:390px;width:100%;object-fit:cover}
+.port-mobile-tabs{display:none}
+.port-tablets{
   display:grid;
-  gap:12px;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  margin-top:14px;
+  gap:10px;
 }
-@media (max-width:740px){
-  .guardians-grid{grid-template-columns:1fr}
-}
-.g-card{
-  background:rgba(16,26,31,.86);
-  border:1px solid var(--line);
-  border-top:3px solid var(--bronze);
-  border-radius:12px;
-  padding:14px;
+.port-tablet{
+  position:relative;
+  padding:10px 12px 10px;
+  border-radius:3px;
+  background:
+    linear-gradient(180deg,rgba(26,35,36,.84),rgba(14,20,21,.94)),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/240px;
+  background-blend-mode:multiply;
+  border:1.5px solid rgba(168,125,62,.48);
+  box-shadow:inset 0 1px 0 rgba(255,228,176,.14), inset 0 -10px 18px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.42);
   display:flex;
   flex-direction:column;
-  gap:10px;
-  transition:border-color .16s ease,box-shadow .16s ease;
+  gap:7px;
+  transition:border-color .18s ease,box-shadow .18s ease;
 }
-.g-card.active-card{
+.port-tablet.active{
   border-color:var(--bronze-hi);
-  box-shadow:0 0 0 1px rgba(240,190,110,.35),0 10px 24px rgba(0,0,0,.35);
+  box-shadow:inset 0 1px 0 rgba(255,235,190,.28), 0 0 16px rgba(201,141,60,.22), 0 8px 18px rgba(0,0,0,.5);
 }
-.g-card h3{font-size:19px;color:var(--bronze-hi);display:flex;align-items:center;justify-content:space-between;gap:6px}
-.g-quote{
+.port-tablet.solved-win{border-color:#7bc4b2;box-shadow:0 0 22px rgba(123,196,178,.28)}
+.pt-head{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  border-bottom:1px solid rgba(201,141,60,.22);padding-bottom:4px;
+}
+.pt-head h3{font-family:Marcellus,Georgia,serif;font-size:15.5px;color:#f2dfba;letter-spacing:.04em}
+.pt-badge{font-size:11.5px;color:#b8ad99;font-style:italic}
+.pt-quotes{display:flex;flex-direction:column;gap:5px;margin:0}
+.pt-quote{
   margin:0;
-  padding:9px 11px;
-  border-radius:8px;
-  background:rgba(242,231,211,.07);
-  border-left:2px solid rgba(217,152,67,.5);
-  font-size:15px;
-  color:#f3ebd9;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:16px;
+  line-height:1.28;
+  color:#f4ead5;
+  padding-left:9px;
+  border-left:2px solid rgba(201,141,60,.42);
 }
-.scratch-row{display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.07)}
-.scratch-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.seg button{
-  min-height:36px;
-  padding:4px 4px;
-  font-size:13px;
-  border-radius:7px;
-  background:rgba(255,255,255,.03);
-  color:var(--mut);
+.pt-quote b{color:#e6bc70;font-family:Marcellus,Georgia,serif;font-size:12px;margin-right:4px}
+.pt-seals{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin-top:auto;
+  padding-top:4px;
 }
-.seg button.on-truth{background:rgba(123,196,178,.22);border-color:var(--teal);color:#d7f7ee;font-weight:700}
-.seg button.on-mix{background:rgba(217,152,67,.22);border-color:var(--bronze-hi);color:#ffe4b2;font-weight:700}
-.seg button.on-lie{background:rgba(224,109,83,.22);border-color:var(--warn);color:#ffd5cb;font-weight:700}
-.seg button.on-chamber{background:rgba(240,190,110,.22);border-color:var(--bronze-hi);color:#fff2d4;font-weight:700}
-.arch-hit{cursor:pointer}
-.arch-hit:hover rect{stroke:var(--bronze-hi);stroke-opacity:.85}
+.pt-seal-btn{
+  min-height:46px;
+  padding:5px 7px;
+  border-radius:4px;
+  background:
+    linear-gradient(180deg,rgba(46,37,24,.78),rgba(20,17,13,.94)),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/180px;
+  background-blend-mode:multiply;
+  border:1.5px solid rgba(196,146,72,.52);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.62), 0 1px 0 rgba(255,228,176,.16);
+  display:flex;
+  align-items:center;
+  gap:7px;
+  text-align:left;
+}
+.pt-seal-btn .sl-med{
+  flex:0 0 26px;
+  width:26px;height:26px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+  color:#e8c783;
+  background:radial-gradient(circle at 35% 30%,#3b2d1b,#18120a);
+  border:1.5px solid rgba(218,165,86,.62);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.65), 0 1px 3px rgba(0,0,0,.5);
+}
+.pt-seal-btn .sl-txt{display:flex;flex-direction:column;min-width:0}
+.pt-seal-btn .sl-k{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:#b2a48c;line-height:1.1}
+.pt-seal-btn .sl-v{font-family:Marcellus,Georgia,serif;font-size:13px;color:#efe2c7;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-seal-btn.st-verdade{border-color:#7bc4b2}
+.pt-seal-btn.st-verdade .sl-med{background:radial-gradient(circle at 35% 30%,#5fa896,#1d473e);border-color:#b2efe0;color:#fff}
+.pt-seal-btn.st-verdade .sl-v{color:#b9f0e2}
+.pt-seal-btn.st-misto{border-color:#e8b35a}
+.pt-seal-btn.st-misto .sl-med{background:radial-gradient(circle at 35% 30%,#d49a3f,#634010);border-color:#ffe4a8;color:#fff9e6}
+.pt-seal-btn.st-misto .sl-v{color:#ffe1a4}
+.pt-seal-btn.st-mentira{border-color:#cf5540}
+.pt-seal-btn.st-mentira .sl-med{background:radial-gradient(circle at 35% 30%,#c24330,#5e140a);border-color:#f4a28f;color:#fff2ec}
+.pt-seal-btn.st-mentira .sl-v{color:#ffd0c4}
+.pt-seal-btn.st-chave{border-color:#f0c678}
+.pt-seal-btn.st-chave .sl-med{background:radial-gradient(circle at 35% 30%,#e6b454,#784c12);border-color:#fff0c4;color:#241404}
+.pt-seal-btn.st-chave .sl-v{color:#fff0c4}
+.pt-seal-btn.st-vazio{border-color:#93a3a1}
+.pt-seal-btn.st-vazio .sl-med{background:radial-gradient(circle at 35% 30%,#6b7c7a,#2b3536);border-color:#c6d4d2;color:#eef6f5}
+.pt-seal-btn.st-armadilha{border-color:#c9503b}
+.pt-seal-btn.st-armadilha .sl-med{background:radial-gradient(circle at 35% 30%,#b83c2a,#561309);border-color:#f29d8b;color:#fff0eb}
+.pt-seal-btn.st-armadilha .sl-v{color:#ffc9bc}
+.pt-knocker{
+  position:relative;
+  min-height:42px;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:14.5px;
+  letter-spacing:.07em;
+  color:#fff3da;
+  background:
+    linear-gradient(180deg,rgba(196,138,56,.9) 0%,rgba(128,78,22,.95) 55%,rgba(80,46,11,.98) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/180px;
+  background-blend-mode:multiply;
+  border:1.5px solid #ecc071;
+  border-radius:4px;
+  text-shadow:0 1px 2px rgba(24,12,2,.85);
+  box-shadow:inset 0 1px 0 rgba(255,238,196,.45), 0 4px 10px rgba(0,0,0,.48);
+}
+.pt-knocker:hover:not(:disabled){border-color:#fff0c4;color:#fff}
+@media (max-width:680px){
+  #view-porteiros .stage-wrap svg{max-height:240px}
+  .port-plinth{padding:8px 9px 10px}
+  .port-mobile-tabs{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+    margin-bottom:8px;
+  }
+  .port-mobile-tabs button{
+    min-height:38px;
+    padding:4px;
+    font-family:Marcellus,Georgia,serif;
+    font-size:13px;
+  }
+  .port-mobile-tabs button.active{
+    border-color:var(--bronze-hi);
+    color:#fff2d4;
+    background:linear-gradient(180deg,rgba(156,102,36,.42),rgba(48,30,12,.85));
+  }
+  .port-tablets{grid-template-columns:1fr}
+  .port-tablet:not(.mobile-show){display:none}
+}
 
-/* Puzzle 5: Astrolabe / Cipher specific */
+/* Puzzle V Diegetic Tabletop Layout */
 .cipher-layout{
   display:grid;
-  gap:16px;
-  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:18px;
+  grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
   align-items:start;
 }
-@media (max-width:780px){
+@media (max-width:800px){
   .cipher-layout{grid-template-columns:1fr}
 }
-.parchment-note{
-  background:linear-gradient(180deg,#f5ebd8,#e9d9bc);
-  color:var(--parchment-ink);
-  border:2px solid #9f6f32;
-  border-radius:12px;
-  padding:16px;
-  box-shadow:inset 0 0 28px rgba(112,72,22,.16),0 10px 24px rgba(0,0,0,.3);
+
+/* Torn-Edge Parchment Folio (Puzzle V — textured aged paper) */
+.folio-parchment{
+  position:relative;
+  padding:20px 18px 18px;
+  color:#271b0e;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(255,250,235,.68), transparent 55%),
+    radial-gradient(ellipse at 86% 90%, rgba(128,82,30,.28), transparent 54%),
+    radial-gradient(ellipse at 74% 22%, rgba(160,115,58,.15), transparent 45%),
+    linear-gradient(172deg,rgba(241,228,201,.93) 0%,rgba(229,210,175,.93) 54%,rgba(214,188,144,.94) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/340px;
+  background-blend-mode:normal,normal,normal,normal,multiply;
+  border:1px solid rgba(118,76,28,.55);
+  box-shadow:
+    inset 0 0 42px rgba(92,54,14,.32),
+    0 14px 30px rgba(0,0,0,.5);
+  clip-path:polygon(
+    0% 1.2%, 3% 0.2%, 14% 0.8%, 29% 0%, 46% 0.7%, 67% 0.1%, 85% 0.9%, 96% 0.2%, 100% 1.4%,
+    99.3% 14%, 100% 31%, 99.1% 52%, 100% 74%, 99.2% 91%, 100% 98.8%,
+    95% 100%, 82% 99.1%, 63% 100%, 44% 99.2%, 24% 100%, 9% 99.1%, 0.6% 99.8%,
+    0% 88%, 0.8% 69%, 0% 47%, 0.9% 25%
+  );
 }
-.parchment-note h3{font-size:20px;color:#4f2e08;margin-bottom:8px;border-bottom:1px solid rgba(90,55,15,.22);padding-bottom:6px}
-.parchment-note p{margin:8px 0;font-size:15px;line-height:1.5}
-.seal-strip{
+.folio-parchment h3{
+  font-family:Marcellus,Georgia,serif;
+  font-size:21px;
+  color:#482908;
+  border-bottom:1px solid rgba(72,41,8,.28);
+  padding-bottom:6px;
+  margin-bottom:10px;
+}
+.folio-rule{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:18px;
+  line-height:1.42;
+  margin:8px 0;
+  color:#2b1d0f;
+}
+.folio-rule strong{font-weight:700;color:#4a2605}
+.folio-sub{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-style:italic;
+  font-size:15.5px;
+  color:#5c3d1b;
+  margin:12px 0 8px;
+}
+
+/* Wax Seals Row + 5-Drum Bronze Cryptex Lock (Puzzle V) */
+.wax-seals-row{
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
   gap:6px;
-  margin:14px 0;
+  margin:8px 0 12px;
 }
-.seal-btn{
+.wax-seal-btn{
   min-height:66px;
-  padding:6px 4px;
-  border-radius:10px;
-  background:#231b12;
-  border:1.5px solid #9c6a2c;
-  color:#f4e3c1;
+  padding:5px 2px;
+  border:none;
+  background:transparent;
+  box-shadow:none;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:3px;
+  gap:2px;
+  position:relative;
 }
-.seal-btn:hover{background:#342617;border-color:var(--bronze-hi)}
-.seal-btn.active{background:#4d3313;border-color:#ffdb93;box-shadow:0 0 0 2px rgba(156,106,44,.45)}
-.seal-btn .tag{font-size:11px;color:#d6b98b;line-height:1}
-.seal-btn .val{font-family:Marcellus,Georgia,serif;font-size:17px;color:#ffdf9c}
-.dial-controls{
+.wax-seal-btn:hover{filter:brightness(1.12);box-shadow:none}
+.wax-disc{
+  width:48px;
+  height:48px;
+  border-radius:47% 53% 49% 51% / 52% 48% 52% 48%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 34% 28%,#b94230 0%,#7e1f14 68%,#4e110a 100%);
+  border:2px solid #c9814b;
+  box-shadow:0 4px 8px rgba(48,14,6,.45), inset 0 2px 4px rgba(255,212,168,.32), inset 0 -3px 5px rgba(32,6,3,.55);
+  transition:transform .14s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.wax-seal-btn.active .wax-disc{
+  transform:scale(1.09);
+  border-color:#ffe09c;
+  background:radial-gradient(circle at 34% 28%,#d8583f 0%,#982919 68%,#5d150b 100%);
+  box-shadow:0 0 0 3px rgba(176,112,32,.48), 0 6px 12px rgba(48,14,6,.55);
+}
+.wax-lbl{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:13px;
+  font-weight:700;
+  color:#4c2d0b;
+  line-height:1.1;
+}
+
+/* Forged Antique Bronze Cryptex Casing (no flat black rectangle!) */
+.cryptex-housing{
+  position:relative;
+  margin-top:10px;
+  padding:12px 10px 12px;
+  border-radius:5px;
+  background:
+    linear-gradient(180deg,rgba(78,50,19,.86),rgba(46,29,11,.94)),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/240px;
+  background-blend-mode:multiply;
+  border:2px solid #8a5b22;
+  box-shadow:
+    inset 0 1px 0 rgba(255,232,182,.38),
+    inset 0 -3px 10px rgba(24,12,3,.65),
+    0 8px 18px rgba(58,34,10,.45);
+}
+.cryptex-housing::before,.cryptex-housing::after{
+  content:"";
+  position:absolute;
+  top:6px;
+  width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fae0a4,#7c4d17);
+  box-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+.cryptex-housing::before{left:7px}
+.cryptex-housing::after{right:7px}
+.cryptex-title{
+  text-align:center;
+  font-family:Marcellus,Georgia,serif;
+  font-size:12px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#f0cb83;
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+  margin-bottom:8px;
+}
+.cryptex-drums{
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  padding:5px;
+  border-radius:4px;
+  background:rgba(20,12,5,.58);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.7);
+}
+.drum-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.drum-arrow{
+  min-height:26px;
+  width:78%;
+  padding:0;
+  font-size:10px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#5e3d18,#34200a);
+  border:1px solid rgba(232,186,104,.45);
+  color:#f0cb83;
+  box-shadow:inset 0 1px 0 rgba(255,235,190,.25);
+}
+.drum-wheel{
+  width:100%;
+  padding:3px 0;
+  border-radius:4px;
+  text-align:center;
+  cursor:ns-resize;
+  background:
+    linear-gradient(180deg, #3c2409 0%, #a56e28 24%, #ecd08b 50%, #9b6521 76%, #341f07 100%);
+  border:1.5px solid #f0c678;
+  box-shadow:inset 0 6px 8px rgba(0,0,0,.52), inset 0 -6px 8px rgba(0,0,0,.58), 0 3px 6px rgba(0,0,0,.5);
+  user-select:none;
+  position:relative;
+}
+.drum-wheel.active-drum{box-shadow:0 0 0 2px #fff0c0, inset 0 6px 8px rgba(0,0,0,.48), inset 0 -6px 8px rgba(0,0,0,.54)}
+.drum-wheel .d-prev,.drum-wheel .d-next{
+  display:block;
+  font-family:Marcellus,Georgia,serif;
+  font-size:11px;
+  color:rgba(36,20,5,.54);
+  line-height:1.05;
+}
+.drum-wheel .d-cur{
+  display:block;
+  font-family:Marcellus,Georgia,serif;
+  font-size:21px;
+  font-weight:700;
+  color:#1f1103;
+  text-shadow:0 1px 0 rgba(255,236,192,.58);
+  line-height:1.22;
+}
+.cryptex-bolt-row{
+  display:flex;
   gap:8px;
   margin-top:10px;
 }
-.dial-box{
-  background:rgba(13,21,24,.7);
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:8px 10px;
-  display:flex;
-  flex-direction:column;
-  gap:6px;
-}
-.dial-box span{font-size:13px;color:var(--mut);text-align:center}
-.dial-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.answer-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
-.answer-form input{
+.cryptex-bolt-btn{
+  flex:1;
   min-height:46px;
-  border-radius:10px;
-  border:1.5px solid #8d5a1c;
-  background:#fffaf0;
-  color:#1f160c;
-  padding:0 12px;
-  font-weight:700;
+  font-family:Marcellus,Georgia,serif;
+  font-size:15.5px;
   letter-spacing:.08em;
-  text-transform:uppercase;
+  background:
+    linear-gradient(180deg,rgba(216,158,72,.92) 0%,rgba(146,91,27,.95) 55%,rgba(94,55,14,.98) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/200px;
+  background-blend-mode:multiply;
+  color:#fff4dc;
+  border:1.5px solid #f4cc80;
+  font-weight:400;
+  text-shadow:0 1px 3px rgba(24,12,2,.85);
+  box-shadow:inset 0 1px 0 rgba(255,238,198,.48), 0 4px 10px rgba(0,0,0,.48);
 }
-.answer-form button{
-  background:#2b1e10;
-  color:#f9e7c5;
-  border-color:#5a370d;
-  font-weight:700;
-  padding:0 16px;
-}
-.answer-form button:hover{background:#462f16}
 
-.ring-drag{cursor:grab}
-.ring-drag:active{cursor:grabbing}
+/* Astrolabe riveted brass nudge plates directly coupled beneath frame */
+.disc-nudge-bar{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:8px;
+}
+.nudge-pill{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding:6px 10px;
+  border-radius:4px;
+  background:
+    linear-gradient(180deg,rgba(62,43,21,.88),rgba(34,23,11,.94)),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/200px;
+  background-blend-mode:multiply;
+  border:1px solid rgba(218,165,86,.45);
+  box-shadow:inset 0 1px 0 rgba(255,228,176,.22), 0 3px 8px rgba(0,0,0,.4);
+}
+.nudge-pill span{font-family:Marcellus,Georgia,serif;font-size:13px;color:#ead9b8}
+.nudge-pill .nb{display:flex;gap:5px}
+.nudge-pill button{
+  min-height:36px;padding:4px 11px;font-size:15px;
+  background:linear-gradient(180deg,#4c3315,#281a0a);
+  border-color:rgba(224,174,94,.48);
+  color:#f5d594;
+}
+@media (max-width:440px){
+  .disc-nudge-bar{grid-template-columns:1fr}
+}
 
 @media (max-width:720px){
   header.top{position:static}
@@ -460,7 +773,8 @@ main{padding-top:20px}
 @media (max-width:440px){
   .wrap{padding:0 10px}
   .panel{padding:12px}
-  .controls button{font-size:14px;padding:8px 10px}
+  .folio-parchment{padding:14px 12px}
+  .wax-disc{width:42px;height:42px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -469,14 +783,64 @@ main{padding-top:20px}
 </head>
 <body>
 
+<!-- Shared Reusable SVG Material Filters & Painted Texture Patterns -->
+<svg id="shared-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <!-- Hand-painted hammered antique bronze pattern -->
+    <pattern id="pat-bronze" patternUnits="userSpaceOnUse" width="260" height="260">
+      <image href="./assets/puzzles-teste/tex-bronze-patina.jpg" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice"/>
+    </pattern>
+    <!-- Hand-painted oxidized verdigris & dark slate pattern -->
+    <pattern id="pat-verdigris" patternUnits="userSpaceOnUse" width="260" height="260">
+      <image href="./assets/puzzles-teste/tex-verdigris-slate.jpg" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice"/>
+    </pattern>
+    <!-- Subtle organic hand-inked reed-pen nib bleed -->
+    <filter id="f-ink-bleed" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- Directional warm-umbral cast shadow -->
+    <filter id="f-cast-shadow" x="-20%" y="-20%" width="145%" height="145%">
+      <feDropShadow dx="5" dy="8" stdDeviation="5" flood-color="#140c04" flood-opacity="0.52"/>
+    </filter>
+    <!-- Deeper lifted object shadow -->
+    <filter id="f-cast-shadow-deep" x="-25%" y="-25%" width="155%" height="155%">
+      <feDropShadow dx="9" dy="14" stdDeviation="9" flood-color="#0d0702" flood-opacity="0.62"/>
+    </filter>
+    <!-- 3D Bronze embossed bevel lighting -->
+    <filter id="f-bronze-bevel" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/>
+      <feSpecularLighting in="blur" surfaceScale="3.2" specularConstant="0.55" specularExponent="18" lighting-color="#ffebc0" result="spec">
+        <feDistantLight azimuth="225" elevation="46"/>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specMask"/>
+      <feComposite in="SourceGraphic" in2="specMask" operator="arithmetic" k1="0" k2="1" k3="0.65" k4="0"/>
+    </filter>
+    <!-- Carved stone recessed text bevel -->
+    <filter id="f-carved-stone" x="-8%" y="-8%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="0.5" flood-color="#0a0d0d" flood-opacity="0.85"/>
+    </filter>
+    <!-- Warm golden glow -->
+    <filter id="f-gold-glow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
 <header class="top">
   <div class="wrap">
     <div class="top-meta">
       <a href="./">← Voltar ao site da mesa</a>
-      <span class="badge-progress" id="prog-badge">0 / 5 resolvidos</span>
+      <div class="top-right">
+        <button id="btn-sound" type="button" class="btn-sound on" aria-pressed="true" title="Ativar ou silenciar efeitos sonoros táteis">♪ Som: Ligado</button>
+        <span class="badge-progress" id="prog-badge">0 / 5 resolvidos</span>
+      </div>
     </div>
-    <h1>Oficina de Puzzles</h1>
-    <p class="sub">Vitrine isolada com 5 mecânicas originais de teste — sem spoilers da campanha e sem gravar no banco ao vivo.</p>
+    <div class="top-title-row">
+      <h1>Oficina de Puzzles</h1>
+      <p class="sub">Vitrine de 5 artefatos interativos — sem spoilers da campanha e sem gravar no banco.</p>
+    </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
       <button role="tab" data-p="mapa" aria-selected="true"><span class="num">I</span> Mapa Rasgado</button>
       <button role="tab" data-p="balanca" aria-selected="false"><span class="num">II</span> Balança</button>
@@ -494,22 +858,22 @@ main{padding-top:20px}
     <div class="panel">
       <div class="panel-head">
         <div>
-          <span class="kicker">Puzzle I · Cartografia &amp; Orientação</span>
+          <span class="kicker">Artefato I · Cartografia &amp; Orientação</span>
           <h2 id="t-mapa">O Mapa Rasgado da Ilha</h2>
-          <p class="brief" id="mapa-brief">Primeiro monte os 9 pedaços rasgados (arraste para posicionar e toque para girar). Depois, leia o mapa montado e toque no marco onde está o esconderijo.</p>
+          <p class="brief" id="mapa-brief">Reconstrua os 9 fragmentos sobre a mesa de cartografia (arraste para encaixar, toque para girar). Depois, leia a rosa dos ventos e crave o selo de cera no marco correto.</p>
         </div>
         <span class="stat-pill" id="mapa-stat">Etapa 1/2 · 0/9 peças</span>
       </div>
 
       <div class="stage-wrap map-zoom-box" id="mapa-stage-box">
-        <svg id="mapa-svg" viewBox="0 0 900 1320" role="group" aria-label="Mesa de montagem do mapa rasgado"></svg>
+        <svg id="mapa-svg" viewBox="0 0 900 1200" role="group" aria-label="Mesa de cartografia com o mapa rasgado"></svg>
       </div>
 
       <div class="controls">
         <div class="controls-group">
-          <button id="mapa-fit" type="button">Encaixar 1 pedaço</button>
-          <button id="mapa-skip" type="button" class="btn-ghost">Ir direto à leitura</button>
-          <button id="mapa-zoom" type="button" hidden>Ampliar mapa</button>
+          <button id="mapa-fit" type="button">Encaixar 1 fragmento</button>
+          <button id="mapa-skip" type="button" class="btn-ghost">Pular para leitura</button>
+          <button id="mapa-zoom" type="button" hidden>Lupa (1,75×)</button>
         </div>
         <div class="controls-group">
           <button id="mapa-hint" type="button">Dica (0/3)</button>
@@ -517,7 +881,7 @@ main{padding-top:20px}
         </div>
       </div>
 
-      <div class="status info" id="mapa-status" role="status">Arraste um pedaço da bandeja para a mesa. Um toque rápido gira o pedaço em 90°.</div>
+      <div class="status info" id="mapa-status" role="status">Arraste um fragmento da borda de madeira para o leito do mapa. Um toque rápido gira em 90°.</div>
       <div class="hints" id="mapa-hints"></div>
       <div class="victory" id="mapa-victory" hidden></div>
     </div>
@@ -528,22 +892,21 @@ main{padding-top:20px}
     <div class="panel">
       <div class="panel-head">
         <div>
-          <span class="kicker">Puzzle II · Física &amp; Torque</span>
+          <span class="kicker">Artefato II · Física &amp; Torque</span>
           <h2 id="t-balanca">A Balança de Arquimedes</h2>
-          <p class="brief">Pendure os <strong>cinco pesos de bronze</strong> (um em cada gancho marcado) até nivelar exatamente o travessão. Os números gravados no braço indicam a distância em palmos até o pivô central.</p>
+          <p class="brief">Arraste (ou toque) os <strong>cinco pesos de bronze</strong> repousados sobre a pedra do altar e pendure um em cada gancho até a joia central do travessão alinhar no equilíbrio exato.</p>
         </div>
         <span class="stat-pill" id="bal-stat">Pesos: 0/5</span>
       </div>
 
       <div class="stage-wrap">
-        <svg id="bal-svg" viewBox="0 0 960 720" role="img" aria-label="Balança de bronze sobre altar de pedra"></svg>
+        <svg id="bal-svg" viewBox="0 0 960 720" role="group" aria-label="Balança de bronze sobre altar grego de calcário"></svg>
+        <canvas id="bal-canvas" class="stage-canvas" width="960" height="720"></canvas>
       </div>
-
-      <div class="tray" id="bal-tray" aria-label="Pesos disponíveis"></div>
 
       <div class="controls">
         <div class="controls-group">
-          <button id="bal-clear" type="button" class="btn-ghost">Retirar todos os pesos</button>
+          <button id="bal-clear" type="button" class="btn-ghost">Devolver pesos ao altar</button>
         </div>
         <div class="controls-group">
           <button id="bal-hint" type="button">Dica (0/3)</button>
@@ -551,7 +914,7 @@ main{padding-top:20px}
         </div>
       </div>
 
-      <div class="status info" id="bal-status" role="status">Toque num peso abaixo e depois toque num gancho da balança para pendurá-lo (ou toque em dois ganchos para trocar).</div>
+      <div class="status info" id="bal-status" role="status">Arraste um peso de bronze da base do altar para qualquer gancho, ou toque no peso e depois no gancho.</div>
       <div class="hints" id="bal-hints"></div>
       <div class="victory" id="bal-victory" hidden></div>
     </div>
@@ -562,20 +925,21 @@ main{padding-top:20px}
     <div class="panel">
       <div class="panel-head">
         <div>
-          <span class="kicker">Puzzle III · Óptica &amp; Reflexão</span>
+          <span class="kicker">Artefato III · Óptica &amp; Reflexão</span>
           <h2 id="t-espelhos">A Câmara dos Espelhos</h2>
-          <p class="brief">Um feixe solar entra pela fresta à esquerda. Gire os <strong>6 espelhos de bronze</strong> para acender os <strong>dois braseiros solares</strong> ao mesmo tempo. O <strong>cristal central</strong> divide qualquer feixe que o atravesse: metade segue reto e metade reflete em 90°.</p>
+          <p class="brief">Gire os <strong>6 espelhos de bronze</strong> para acender os <strong>dois braseiros solares</strong> ao mesmo tempo. O <strong>prisma central</strong> divide qualquer feixe que o atravesse: metade segue reto e metade reflete em 90°.</p>
         </div>
         <span class="stat-pill" id="esp-stat">Braseiros: 0/2 · Toques: 0</span>
       </div>
 
       <div class="stage-wrap">
         <svg id="esp-svg" viewBox="0 0 960 720" role="group" aria-label="Planta da Câmara dos Espelhos"></svg>
+        <canvas id="esp-canvas" class="stage-canvas" width="960" height="720" style="mix-blend-mode:screen"></canvas>
       </div>
 
       <div class="controls">
         <div class="controls-group">
-          <span style="font-size:14px;color:var(--mut)">Toque em qualquer espelho de bronze para alternar 45° (<code>/</code> ou <code>\</code>).</span>
+          <span style="font-size:14px;color:var(--mut)">Toque nos soquetes de bronze no chão para girar cada espelho em 90°.</span>
         </div>
         <div class="controls-group">
           <button id="esp-hint" type="button">Dica (0/3)</button>
@@ -583,7 +947,7 @@ main{padding-top:20px}
         </div>
       </div>
 
-      <div class="status info" id="esp-status" role="status">O feixe está bloqueado por um pilar. Toque nos espelhos para redirecionar a luz até o cristal divisor e os dois braseiros.</div>
+      <div class="status info" id="esp-status" role="status">O feixe solar entra pela fresta à esquerda, mas um pilar bloqueia o caminho. Gire os espelhos até o prisma central.</div>
       <div class="hints" id="esp-hints"></div>
       <div class="victory" id="esp-victory" hidden></div>
     </div>
@@ -594,22 +958,24 @@ main{padding-top:20px}
     <div class="panel">
       <div class="panel-head">
         <div>
-          <span class="kicker">Puzzle IV · Lógica Dedutiva</span>
+          <span class="kicker">Artefato IV · Lógica Dedutiva</span>
           <h2 id="t-porteiros">Os Três Porteiros de Pedra</h2>
-          <p class="brief">Atrás dos três arcos existem, sem repetir: a <strong>Chave de Bronze</strong>, uma câmara <strong>Vazia</strong> e uma <strong>Armadilha</strong>. Entre os três guardiões, exatamente <strong>um sempre diz a verdade</strong> (2 frases verdadeiras), <strong>um sempre mente</strong> (2 falsas) e <strong>um é misto</strong> (1 verdadeira e 1 falsa). Descubra qual arco guarda a Chave.</p>
+          <p class="brief">Atrás dos três arcos há, sem repetir: a <strong>Chave de Bronze</strong>, uma câmara <strong>Vazia</strong> e uma <strong>Armadilha</strong>. Um guardião diz sempre a <strong>Verdade</strong> (2 verdadeiras), um sempre <strong>Mente</strong> (2 falsas) e um é <strong>Misto</strong> (1 de cada). Marque seus selos nos pedestais e gire o fecho do arco certo.</p>
         </div>
         <span class="stat-pill" id="port-stat">Tentativas: 0</span>
       </div>
 
       <div class="stage-wrap">
-        <svg id="port-svg" viewBox="0 0 960 540" role="group" aria-label="Pórtico dos três guardiões: Coruja, Leão e Serpente"></svg>
+        <svg id="port-svg" viewBox="0 52 960 494" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Pórtico dos três guardiões: Coruja, Leão e Serpente"></svg>
       </div>
-
-      <div class="guardians-grid" id="port-cards"></div>
+      <div class="port-plinth" id="port-plinth">
+        <div class="port-mobile-tabs" id="port-mobile-tabs" role="tablist" aria-label="Escolher guardião"></div>
+        <div class="port-tablets" id="port-tablets"></div>
+      </div>
 
       <div class="controls">
         <div class="controls-group">
-          <button id="port-clear-notes" type="button" class="btn-ghost">Limpar anotações</button>
+          <button id="port-clear-notes" type="button" class="btn-ghost">Limpar selos dos pedestais</button>
         </div>
         <div class="controls-group">
           <button id="port-hint" type="button">Dica (0/3)</button>
@@ -617,7 +983,7 @@ main{padding-top:20px}
         </div>
       </div>
 
-      <div class="status info" id="port-status" role="status">Use os botões de rascunho nos cartões para testar suas hipóteses e, quando tiver certeza, abra o arco certo.</div>
+      <div class="status info" id="port-status" role="status">Toque nos soquetes redondos sobre os pedestais para marcar hipóteses e acione o fecho de bronze abaixo do arco escolhido.</div>
       <div class="hints" id="port-hints"></div>
       <div class="victory" id="port-victory" hidden></div>
     </div>
@@ -628,52 +994,55 @@ main{padding-top:20px}
     <div class="panel">
       <div class="panel-head">
         <div>
-          <span class="kicker">Puzzle V · Cifra Física Rotativa</span>
+          <span class="kicker">Artefato V · Cifra Física Rotativa</span>
           <h2 id="t-disco">O Astrolábio de Bronze</h2>
-          <p class="brief">Calibre os dois anéis móveis do astrolábio seguindo o bilhete do navegador. Depois, leia as cinco letras correspondentes no anel externo fixo para revelar a palavra-chave.</p>
+          <p class="brief">Gire os dois anéis móveis do astrolábio seguindo o pergaminho do navegador. Toque nos selos de cera para apontar a alidade de latão e componha a palavra-chave nos tambores do criptex de bronze.</p>
         </div>
-        <span class="stat-pill" id="disc-stat">Anel médio · Anel interno</span>
+        <span class="stat-pill" id="disc-stat">Sol → ? · IX sob ?</span>
       </div>
 
       <div class="cipher-layout">
         <div>
           <div class="stage-wrap">
-            <svg id="disc-svg" viewBox="0 0 800 800" role="group" aria-label="Astrolábio de bronze com três anéis concêntricos"></svg>
+            <svg id="disc-svg" viewBox="0 0 800 800" role="group" aria-label="Astrolábio de bronze com três anéis concêntricos e alidade giratória"></svg>
           </div>
-          <div class="dial-controls">
-            <div class="dial-box">
-              <span>Anel do Meio (Símbolos)</span>
-              <div class="dial-btns">
-                <button id="disc-m-ccw" type="button" aria-label="Girar anel do meio para esquerda">↺ -30°</button>
-                <button id="disc-m-cw" type="button" aria-label="Girar anel do meio para direita">+30° ↻</button>
+          <div class="disc-nudge-bar">
+            <div class="nudge-pill">
+              <span>Anel Símbolos</span>
+              <div class="nb">
+                <button id="disc-m-ccw" type="button" aria-label="Girar anel dos símbolos para esquerda">↺</button>
+                <button id="disc-m-cw" type="button" aria-label="Girar anel dos símbolos para direita">↻</button>
               </div>
             </div>
-            <div class="dial-box">
-              <span>Anel Interno (Horas I–XII)</span>
-              <div class="dial-btns">
-                <button id="disc-i-ccw" type="button" aria-label="Girar anel interno para esquerda">↺ -30°</button>
-                <button id="disc-i-cw" type="button" aria-label="Girar anel interno para direita">+30° ↻</button>
+            <div class="nudge-pill">
+              <span>Anel Horas (I–XII)</span>
+              <div class="nb">
+                <button id="disc-i-ccw" type="button" aria-label="Girar anel das horas para esquerda">↺</button>
+                <button id="disc-i-cw" type="button" aria-label="Girar anel das horas para direita">↻</button>
               </div>
             </div>
           </div>
         </div>
 
-        <aside class="parchment-note" aria-label="Bilhete cifrado do navegador">
-          <h3>Bilhete do Navegador</h3>
-          <p><strong>1. Calibração dos Símbolos:</strong><br>Na maré alta, o <strong>Sol</strong> (anel do meio) aponta exatamente para o lado <strong>oposto</strong> da letra <strong>M</strong>.</p>
-          <p><strong>2. Calibração das Horas:</strong><br>Com os símbolos em posição, alinhe o algarismo <strong>IX</strong> (anel interno) exatamente sob a <strong>Âncora</strong>.</p>
-          <p style="margin-top:12px"><strong>3. Mensagem selada</strong> <span style="font-size:13px;opacity:.8">(toque num selo para projetar a mira no disco):</span></p>
-          <div class="seal-strip" id="disc-seals"></div>
-          <form class="answer-form" id="disc-form">
-            <input id="disc-input" type="text" maxlength="12" placeholder="Palavra (5 letras)" autocomplete="off" aria-label="Palavra decifrada">
-            <button type="submit">Decifrar</button>
-          </form>
+        <aside class="folio-parchment" aria-label="Pergaminho do navegador e criptex de bronze">
+          <h3>Fólio do Navegador</h3>
+          <p class="folio-rule"><strong>I. Maré dos Símbolos:</strong> Na maré alta, o <strong>Sol</strong> (anel de azinhavre) aponta exatamente para o lado <strong>oposto</strong> à letra <strong>M</strong>.</p>
+          <p class="folio-rule"><strong>II. Relógio de Bronze:</strong> Com os símbolos firmes, alinhe a hora <strong>IX</strong> (anel interno) exatamente sob a <strong>Âncora</strong>.</p>
+          <p class="folio-sub">Toque nos cinco lacres de cera para girar a alidade até cada marca:</p>
+          <div class="wax-seals-row" id="disc-seals"></div>
+          <div class="cryptex-housing" aria-label="Criptex de 5 tambores de bronze">
+            <div class="cryptex-title">Tambores do Criptex</div>
+            <div class="cryptex-drums" id="disc-drums"></div>
+            <div class="cryptex-bolt-row">
+              <button id="disc-unlock" type="button" class="cryptex-bolt-btn">Destravar Fecho de Bronze</button>
+            </div>
+          </div>
         </aside>
       </div>
 
       <div class="controls">
         <div class="controls-group">
-          <span style="font-size:14px;color:var(--mut)">Você também pode girar os anéis arrastando-os diretamente no disco.</span>
+          <span style="font-size:14px;color:var(--mut)">Arraste diretamente os anéis do disco ou gire os tambores com toque, setas ou teclado.</span>
         </div>
         <div class="controls-group">
           <button id="disc-hint" type="button">Dica (0/3)</button>
@@ -681,7 +1050,7 @@ main{padding-top:20px}
         </div>
       </div>
 
-      <div class="status info" id="disc-status" role="status">Gire primeiro o anel dos símbolos e depois o anel das horas. Toque em qualquer um dos 5 selos para conferir a letra alinhada no anel externo.</div>
+      <div class="status info" id="disc-status" role="status">Calibre o anel de símbolos e o anel das horas. Depois, alinhe os 5 tambores do criptex e puxe o fecho de bronze.</div>
       <div class="hints" id="disc-hints"></div>
       <div class="victory" id="disc-victory" hidden></div>
     </div>
@@ -711,13 +1080,72 @@ main{padding-top:20px}
     return el;
   };
 
-  const STORE_KEY = "gmrpg-puzzles-teste-v1";
+  /* Procedural WebAudio Micro-Foley (zero external audio files) */
+  let audioCtx = null;
+  let soundOn = true;
+  const ensureAudio = () => {
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch { return null; }
+  };
+  const noiseBurst = (dur, freq, q, gainVal, type = "bandpass") => {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.4));
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const flt = ctx.createBiquadFilter(); flt.type = type; flt.frequency.value = freq; flt.Q.value = q;
+    const g = ctx.createGain(); g.gain.setValueAtTime(gainVal, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    src.connect(flt).connect(g).connect(ctx.destination);
+    src.start();
+  };
+  const tone = (freq, dur, gainVal, oscType = "sine", slideTo = null) => {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const o = ctx.createOscillator(); o.type = oscType;
+    o.frequency.setValueAtTime(freq, ctx.currentTime);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gainVal, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + dur + 0.02);
+  };
+
+  const foley = {
+    paperLift: () => noiseBurst(0.06, 1400, 1.2, 0.08),
+    paperSnap: () => { noiseBurst(0.05, 950, 1.5, 0.09); tone(165, 0.09, 0.07, "triangle", 110); },
+    bronzeClink: (p = 1) => { tone(520 * p, 0.16, 0.05, "sine"); tone(1180 * p, 0.12, 0.028, "triangle"); },
+    stoneThud: () => { tone(110, 0.12, 0.09, "sine", 58); noiseBurst(0.07, 320, 1.4, 0.07); },
+    stoneGrind: () => noiseBurst(0.09, 360, 1.8, 0.08),
+    crystalChime: () => { tone(880, 0.28, 0.04, "sine"); tone(1320, 0.24, 0.025, "sine"); },
+    fireWhoosh: () => noiseBurst(0.22, 420, 0.8, 0.09, "lowpass"),
+    waxStamp: () => { tone(130, 0.11, 0.09, "triangle", 72); noiseBurst(0.04, 650, 1.2, 0.05); },
+    ratchetClick: () => noiseBurst(0.018, 2500, 2.2, 0.08, "highpass"),
+    lockRelease: () => { tone(392, 0.24, 0.06, "triangle"); setTimeout(() => tone(523.25, 0.3, 0.06, "triangle"), 95); setTimeout(() => tone(659.25, 0.42, 0.07, "sine"), 190); }
+  };
+
+  $("btn-sound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    $("btn-sound").textContent = soundOn ? "♪ Som: Ligado" : "♪ Som: Mudo";
+    $("btn-sound").classList.toggle("on", soundOn);
+    $("btn-sound").setAttribute("aria-pressed", String(soundOn));
+    if (soundOn) foley.ratchetClick();
+  });
+
+  const STORE_KEY = "gmrpg-puzzles-teste-v2";
   let solved = {};
   try { solved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch {}
   const saveSolved = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(solved)); } catch {} };
 
   const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco"];
   const NAMES = { mapa: "Mapa Rasgado", balanca: "Balança", espelhos: "Espelhos", porteiros: "Porteiros", disco: "Astrolábio" };
+  let activeTab = "mapa";
+  const tabHooks = {};
 
   function updateProgressUI() {
     const count = ORDER.filter(k => solved[k]).length;
@@ -740,19 +1168,22 @@ main{padding-top:20px}
     solved[key] = true;
     saveSolved();
     updateProgressUI();
+    foley.lockRelease();
   }
 
   function showTab(key) {
     if (!ORDER.includes(key)) key = "mapa";
+    activeTab = key;
     document.querySelectorAll("#nav-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.p === key)));
     document.querySelectorAll(".puzzle-view").forEach(v => v.classList.toggle("on", v.id === "view-" + key));
     if (location.hash !== "#" + key) history.replaceState(null, "", "#" + key);
+    for (const [k, fn] of Object.entries(tabHooks)) {
+      try { fn(k === key); } catch {}
+    }
   }
 
-  document.querySelectorAll("#nav-tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.p)));
+  document.querySelectorAll("#nav-tabs button").forEach(b => b.addEventListener("click", () => { foley.ratchetClick(); showTab(b.dataset.p); }));
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1) || "mapa"));
-  showTab(location.hash.slice(1) || "mapa");
-  updateProgressUI();
 
   function setStatus(id, type, text) {
     const el = $(id);
@@ -765,8 +1196,7 @@ main{padding-top:20px}
     c.replaceChildren();
     list.slice(0, shownCount).forEach((txt, i) => {
       const box = h("div", { class: "hint-box" });
-      const b = h("b", {}, `Dica ${i + 1}: `);
-      box.append(b, document.createTextNode(txt));
+      box.append(h("b", {}, `Nota ${i + 1}:`), document.createTextNode(" " + txt));
       c.appendChild(box);
     });
     const btn = $(btnId);
@@ -781,1295 +1211,29 @@ main{padding-top:20px}
     box.append(h("h3", {}, title));
     bodyText.split("\n").forEach(line => box.append(h("p", {}, line)));
     const acts = h("div", { class: "v-actions" });
-    const nextIdx = (ORDER.indexOf(key) + 1) % ORDER.length;
-    const nextKey = ORDER[nextIdx];
-    const btnNext = h("button", { type: "button", class: "btn-next", onclick: () => { showTab(nextKey); window.scrollTo({ top: 0, behavior: "smooth" }); } }, `Próximo: ${NAMES[nextKey]} →`);
-    const btnReplay = h("button", { type: "button", onclick: onReplay }, "Jogar novamente");
-    acts.append(btnNext, btnReplay);
-    box.append(acts);
+    const nextKey = ORDER[(ORDER.indexOf(key) + 1) % ORDER.length];
+    acts.append(
+      h("button", { type: "button", class: "btn-next", onclick: () => { showTab(nextKey); window.scrollTo({ top: 0, behavior: "smooth" }); } }, `Próximo: ${NAMES[nextKey]} →`),
+      h("button", { type: "button", onclick: onReplay }, "Jogar novamente")
+    );
+    box.appendChild(acts);
   }
 
-  /* =========================================================================
-     PUZZLE I: O MAPA RASGADO DA ILHA
-     ========================================================================= */
-  (() => {
-    const HINTS = [
-      "Olhe com atenção para a rosa dos ventos no canto superior direito do mapa: ela não aponta o Norte para cima.",
-      "Na bússola do mapa, o Norte (N) aponta para a direita e o Leste (L) aponta para baixo.",
-      "Virando as costas para o Leste (baixo) a partir da Torre central, você caminha para cima — direto para o Poço."
-    ];
-    const LANDMARKS = [
-      { id: "poco",  name: "Poço",  x: 450, y: 245, ok: true },
-      { id: "farol", name: "Farol", x: 642, y: 450, ok: false, msg: "Você foi para o Norte da bússola (direita), não de costas para o Leste. Olhe a letra L na rosa dos ventos." },
-      { id: "altar", name: "Altar", x: 450, y: 655, ok: false, msg: "Esse é o Leste (nascente) da bússola do mapa — a pista pede para virar as costas para ele." },
-      { id: "cais",  name: "Cais",  x: 268, y: 450, ok: false, msg: "Você seguiu como se o Norte estivesse no alto. Observe para onde a rosa dos ventos no canto superior direito realmente aponta." }
-    ];
-
-    let state = { stage: 1, locked: [], hints: 0, tries: 0, done: false };
-    const svg = $("mapa-svg");
-
-    const prng = seed => { let a = seed; return () => (a = (a * 16807) % 2147483647) / 2147483647; };
-
-    function buildPieces(seed) {
-      const r = prng(seed), L = 300, segs = 9;
-      const jagged = (x1, y1, x2, y2) => {
-        const pts = [];
-        for (let k = 1; k < segs; k++) {
-          const f = k / segs, d = (r() - 0.5) * 44;
-          pts.push(x1 === x2 ? [x1 + d, y1 + (y2 - y1) * f] : [x1 + (x2 - x1) * f, y1 + d]);
-        }
-        return pts;
-      };
-      const hz = [], vt = [];
-      for (let y = 0; y <= 3; y++) for (let x = 0; x < 3; x++) hz.push(y % 3 ? jagged(x * L, y * L, (x + 1) * L, y * L) : []);
-      for (let y = 0; y < 3; y++) for (let x = 0; x <= 3; x++) vt.push(x % 3 ? jagged(x * L, y * L, x * L, (y + 1) * L) : []);
-      const out = [];
-      for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) {
-        const pts = [
-          [x * L, y * L], ...hz[y * 3 + x],
-          [(x + 1) * L, y * L], ...vt[y * 4 + x + 1],
-          [(x + 1) * L, (y + 1) * L], ...[...hz[(y + 1) * 3 + x]].reverse(),
-          [x * L, (y + 1) * L], ...[...vt[y * 4 + x]].reverse()
-        ];
-        out.push({ cx: x * L + 150, cy: y * L + 150, d: "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L") + "Z" });
-      }
-      return out;
-    }
-
-    function appendMapArtwork(parent) {
-      sv("image", { href: "./assets/puzzles-teste/mapa-ilha.jpg", x: 0, y: 0, width: 900, height: 900, preserveAspectRatio: "xMidYMid slice" }, parent);
-
-      const ink = "#3a2513";
-      const inkSoft = "#5b3b1e";
-      const paperHalo = "#f3e5c8";
-
-      const drawLabel = (x, y, txt) => {
-        const g = sv("g", {}, parent);
-        const t1 = sv("text", {
-          x, y, "text-anchor": "middle", "font-family": "Marcellus, Georgia, serif",
-          "font-size": "24", "font-weight": "700", fill: paperHalo, stroke: paperHalo,
-          "stroke-width": "6", "stroke-linejoin": "round", opacity: "0.9"
-        }, g);
-        t1.textContent = txt;
-        const t2 = sv("text", {
-          x, y, "text-anchor": "middle", "font-family": "Marcellus, Georgia, serif",
-          "font-size": "24", "font-weight": "700", fill: ink
-        }, g);
-        t2.textContent = txt;
-      };
-
-      // Central Tower (Torre) at (450, 450)
-      const gTower = sv("g", { transform: "translate(450 444)" }, parent);
-      sv("circle", { cx: 0, cy: 6, r: 34, fill: paperHalo, "fill-opacity": "0.52", stroke: inkSoft, "stroke-width": "1.5", "stroke-dasharray": "4 4" }, gTower);
-      sv("path", { d: "M-18 20 L-14 -16 L-18 -16 L-18 -26 L-10 -26 L-10 -20 L-4 -20 L-4 -26 L4 -26 L4 -20 L10 -20 L10 -26 L18 -26 L18 -16 L14 -16 L18 20 Z", fill: "#b88a55", stroke: ink, "stroke-width": "2.6", "stroke-linejoin": "round" }, gTower);
-      sv("path", { d: "M-5 20 L-5 5 A5 5 0 0 1 5 5 L5 20 Z", fill: ink }, gTower);
-      sv("line", { x1: -22, y1: 20, x2: 22, y2: 20, stroke: ink, "stroke-width": "2.8", "stroke-linecap": "round" }, gTower);
-      drawLabel(450, 492, "Torre");
-
-      // Top clearing: Poço (450, 245)
-      const gWell = sv("g", { transform: "translate(450 236)" }, parent);
-      sv("ellipse", { cx: 0, cy: 14, rx: 19, ry: 7, fill: "#8aa3a0", stroke: ink, "stroke-width": "2.4" }, gWell);
-      sv("path", { d: "M-19 14 L-19 25 A19 7 0 0 0 19 25 L19 14", fill: "#c6b08a", stroke: ink, "stroke-width": "2.4" }, gWell);
-      sv("path", { d: "M-15 11 L-15 -14 L0 -23 L15 -14 L15 11", fill: "none", stroke: ink, "stroke-width": "2.6", "stroke-linejoin": "round" }, gWell);
-      sv("path", { d: "M-20 -12 L0 -25 L20 -12 Z", fill: "#a45e33", stroke: ink, "stroke-width": "2.4", "stroke-linejoin": "round" }, gWell);
-      drawLabel(450, 286, "Poço");
-
-      // Right clearing: Farol (642, 450)
-      const gLight = sv("g", { transform: "translate(642 442)" }, parent);
-      sv("path", { d: "M-14 22 L-8 -12 L8 -12 L14 22 Z", fill: "#d6c39e", stroke: ink, "stroke-width": "2.4" }, gLight);
-      sv("rect", { x: -11, y: -22, width: 22, height: 10, rx: 2, fill: "#f2c15a", stroke: ink, "stroke-width": "2.2" }, gLight);
-      sv("path", { d: "M-13 -22 L0 -32 L13 -22 Z", fill: "#9e4b2b", stroke: ink, "stroke-width": "2.2" }, gLight);
-      sv("line", { x1: -22, y1: -18, x2: -15, y2: -17, stroke: "#b86b1a", "stroke-width": "2.2", "stroke-linecap": "round" }, gLight);
-      sv("line", { x1: 22, y1: -18, x2: 15, y2: -17, stroke: "#b86b1a", "stroke-width": "2.2", "stroke-linecap": "round" }, gLight);
-      drawLabel(642, 490, "Farol");
-
-      // Bottom clearing: Altar (450, 655)
-      const gAltar = sv("g", { transform: "translate(450 648)" }, parent);
-      sv("rect", { x: -22, y: 12, width: 44, height: 8, rx: 2, fill: "#c6b08a", stroke: ink, "stroke-width": "2.4" }, gAltar);
-      sv("rect", { x: -16, y: -6, width: 32, height: 18, fill: "#dfd0b2", stroke: ink, "stroke-width": "2.4" }, gAltar);
-      sv("rect", { x: -20, y: -12, width: 40, height: 6, rx: 1, fill: "#c6b08a", stroke: ink, "stroke-width": "2.4" }, gAltar);
-      sv("path", { d: "M0 -27 C5 -21 6 -16 0 -13 C-6 -16 -5 -21 0 -27 Z", fill: "#d96b27", stroke: ink, "stroke-width": "1.8" }, gAltar);
-      drawLabel(450, 696, "Altar");
-
-      // Left clearing: Cais (268, 450)
-      const gDock = sv("g", { transform: "translate(268 442)" }, parent);
-      sv("circle", { cx: 0, cy: -16, r: 5, fill: "none", stroke: ink, "stroke-width": "2.8" }, gDock);
-      sv("line", { x1: 0, y1: -11, x2: 0, y2: 18, stroke: ink, "stroke-width": "3", "stroke-linecap": "round" }, gDock);
-      sv("line", { x1: -12, y1: -4, x2: 12, y2: -4, stroke: ink, "stroke-width": "2.8", "stroke-linecap": "round" }, gDock);
-      sv("path", { d: "M-17 6 C-15 19 -6 22 0 22 C6 22 15 19 17 6", fill: "none", stroke: ink, "stroke-width": "3", "stroke-linecap": "round" }, gDock);
-      drawLabel(268, 490, "Cais");
-
-      // Top-Right Sea: ROTATED Compass Rose (N = RIGHT / 3 o'clock, L = DOWN, S = LEFT, O = UP)
-      const gComp = sv("g", { transform: "translate(768 134)" }, parent);
-      sv("circle", { cx: 0, cy: 0, r: 78, fill: paperHalo, "fill-opacity": "0.52", stroke: ink, "stroke-width": "2.2" }, gComp);
-      sv("circle", { cx: 0, cy: 0, r: 68, fill: "none", stroke: inkSoft, "stroke-width": "1.2", "stroke-dasharray": "3 4" }, gComp);
-      // Diagonal minor star
-      for (let a = 45; a < 360; a += 90) {
-        sv("path", { d: "M0 -42 L9 0 L0 42 L-9 0 Z", fill: "#c6a26c", stroke: ink, "stroke-width": "1.5", transform: `rotate(${a})` }, gComp);
-      }
-      // Cardinal star (N points RIGHT = +90deg clockwise from up!)
-      // Right pointer (N) highlighted in crimson/bronze
-      sv("path", { d: "M0 0 L54 0 L0 -12 Z", fill: "#9e3322", stroke: ink, "stroke-width": "1.6" }, gComp);
-      sv("path", { d: "M0 0 L54 0 L0 12 Z", fill: "#d65a3c", stroke: ink, "stroke-width": "1.6" }, gComp);
-      // Left (S), Down (L), Up (O)
-      sv("path", { d: "M0 0 L-50 0 L0 11 Z", fill: ink, stroke: ink, "stroke-width": "1.5" }, gComp);
-      sv("path", { d: "M0 0 L-50 0 L0 -11 Z", fill: "#f2e5cb", stroke: ink, "stroke-width": "1.5" }, gComp);
-      sv("path", { d: "M0 0 L0 50 L-11 0 Z", fill: ink, stroke: ink, "stroke-width": "1.5" }, gComp);
-      sv("path", { d: "M0 0 L0 50 L11 0 Z", fill: "#f2e5cb", stroke: ink, "stroke-width": "1.5" }, gComp);
-      sv("path", { d: "M0 0 L0 -50 L11 0 Z", fill: ink, stroke: ink, "stroke-width": "1.5" }, gComp);
-      sv("path", { d: "M0 0 L0 -50 L-11 0 Z", fill: "#f2e5cb", stroke: ink, "stroke-width": "1.5" }, gComp);
-      sv("circle", { cx: 0, cy: 0, r: 7, fill: "#d99843", stroke: ink, "stroke-width": "2" }, gComp);
-
-      const compText = (x, y, ch, col) => {
-        const t = sv("text", { x, y, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Marcellus, Georgia, serif", "font-size": "22", "font-weight": "700", fill: col || ink }, gComp);
-        t.textContent = ch;
-      };
-      compText(66, 0, "N", "#8e2416");
-      compText(0, 64, "L");
-      compText(-64, 0, "S");
-      compText(0, -64, "O");
-
-      // Bottom Sea Strip: Crisp engraved riddle banner
-      const gScroll = sv("g", { transform: "translate(450 842)" }, parent);
-      sv("rect", { x: -395, y: -34, width: 790, height: 68, rx: 10, fill: paperHalo, "fill-opacity": "0.84", stroke: inkSoft, "stroke-width": "2" }, gScroll);
-      const l1 = sv("text", { x: 0, y: -7, "text-anchor": "middle", "font-family": "Marcellus, Georgia, serif", "font-size": "21", fill: ink }, gScroll);
-      l1.textContent = "“O sol nasce a Leste na rosa do mapa.”";
-      const l2 = sv("text", { x: 0, y: 20, "text-anchor": "middle", "font-family": "Alegreya Sans, sans-serif", "font-size": "20", "font-weight": "700", fill: "#5e2b10" }, gScroll);
-      l2.textContent = "Da Torre, vire as costas para o nascente e siga até o marco.";
-    }
-
-    let activeDrag = null;
-    function renderMapa() {
-      svg.replaceChildren();
-      $("mapa-zoom").hidden = state.stage === 1;
-      $("mapa-fit").hidden = state.stage === 2;
-      $("mapa-skip").hidden = state.stage === 2;
-      $("mapa-stage-box").classList.remove("zoomed");
-      $("mapa-zoom").textContent = "Ampliar mapa";
-
-      if (state.stage === 1) {
-        svg.setAttribute("viewBox", "0 0 900 1320");
-        $("mapa-stat").textContent = `Etapa 1/2 · ${state.locked.length}/9 peças`;
-        const pieces = buildPieces(13);
-        const defs = sv("defs", {}, svg);
-        const sym = sv("g", { id: "mapa-art-master" }, defs);
-        appendMapArtwork(sym);
-        pieces.forEach((p, idx) => {
-          const cp = sv("clipPath", { id: "mp-clip-" + idx }, defs);
-          sv("path", { d: p.d }, cp);
-        });
-
-        // Assembly board frame
-        sv("rect", { x: 4, y: 4, width: 892, height: 892, rx: 14, fill: "#16242a", stroke: "#4c3b26", "stroke-width": "4" }, svg);
-        // Subtle 3x3 guide lines on board
-        for (let k = 1; k < 3; k++) {
-          sv("line", { x1: k * 300, y1: 12, x2: k * 300, y2: 888, stroke: "rgba(218,165,86,0.14)", "stroke-width": "2", "stroke-dasharray": "8 10" }, svg);
-          sv("line", { x1: 12, y1: k * 300, x2: 888, y2: k * 300, stroke: "rgba(218,165,86,0.14)", "stroke-width": "2", "stroke-dasharray": "8 10" }, svg);
-        }
-        // Tray area below board
-        sv("rect", { x: 8, y: 920, width: 884, height: 390, rx: 14, fill: "rgba(12,20,24,0.82)", stroke: "rgba(218,165,86,0.22)", "stroke-width": "2" }, svg);
-
-        const r = prng(419);
-        const order = pieces.map((_, k) => k);
-        for (let i = order.length - 1; i > 0; i--) {
-          const j = Math.floor(r() * (i + 1));
-          [order[i], order[j]] = [order[j], order[i]];
-        }
-
-        const tiles = order.map((k, n) => {
-          const p = pieces[k];
-          const ok = state.locked.includes(k);
-          const col = n % 5, row = Math.floor(n / 5);
-          const tx = row === 0 ? 98 + col * 176 : 186 + col * 176;
-          const ty = 1022 + row * 188;
-          const rot = ok ? 0 : (1 + Math.floor(r() * 3)) % 4;
-          const g = sv("g", { class: "map-piece" + (ok ? " locked" : ""), tabindex: ok ? "-1" : "0", role: "button" });
-          const inner = sv("g", {}, g);
-          sv("use", { href: "#mapa-art-master", "clip-path": `url(#mp-clip-${k})` }, inner);
-          sv("path", { d: p.d, fill: "transparent", stroke: "#2d1d0e", "stroke-width": "3.5", "stroke-opacity": "0.65" }, inner);
-          return { k, p, x: ok ? p.cx : tx, y: ok ? p.cy : ty, r: rot, scale: ok ? 1 : 0.54, ok, g, inner };
-        });
-
-        const place = t => {
-          if (t.ok) {
-            t.x = t.p.cx; t.y = t.p.cy; t.scale = 1; t.r = 0;
-            t.g.classList.add("locked");
-            t.g.removeAttribute("tabindex");
-          }
-          t.inner.setAttribute("transform", `translate(${t.x} ${t.y}) rotate(${t.r * 90}) scale(${t.scale}) translate(${-t.p.cx} ${-t.p.cy})`);
-          t.g.setAttribute("aria-label", t.ok ? "Pedaço encaixado" : `Pedaço solto, girado ${t.r * 90} graus`);
-        };
-
-        const checkDone = () => {
-          $("mapa-stat").textContent = `Etapa 1/2 · ${state.locked.length}/9 peças`;
-          if (tiles.every(t => t.ok)) {
-            setStatus("mapa-status", "ok", "Mapa reconstruído! Agora observe os detalhes e toque no marco onde está o esconderijo.");
-            setTimeout(() => { state.stage = 2; renderMapa(); }, 650);
-          }
-        };
-
-        const lockTile = t => {
-          if (t.ok) return;
-          t.ok = true;
-          if (!state.locked.includes(t.k)) state.locked.push(t.k);
-          place(t);
-          const firstFree = svg.querySelector(".map-piece:not(.locked)");
-          if (firstFree) svg.insertBefore(t.g, firstFree);
-          checkDone();
-        };
-
-        const testSnap = t => {
-          if (t.r % 4 === 0 && Math.hypot(t.x - t.p.cx, t.y - t.p.cy) < 78) lockTile(t);
-        };
-
-        tiles.filter(t => t.ok).concat(tiles.filter(t => !t.ok)).forEach(t => { place(t); svg.appendChild(t.g); });
-
-        const toSvg = e => {
-          const b = svg.getBoundingClientRect();
-          return [(e.clientX - b.left) * 900 / b.width, (e.clientY - b.top) * 1320 / b.height];
-        };
-
-        tiles.forEach(t => {
-          t.g.addEventListener("pointerdown", e => {
-            if (t.ok || activeDrag) return;
-            e.preventDefault();
-            const [px, py] = toSvg(e);
-            activeDrag = { t, id: e.pointerId, dx: t.x - px, dy: t.y - py, x0: px, y0: py, moved: false };
-            svg.appendChild(t.g);
-          });
-          t.g.addEventListener("keydown", e => {
-            if (t.ok) return;
-            const mv = { ArrowLeft: [-35, 0], ArrowRight: [35, 0], ArrowUp: [0, -35], ArrowDown: [0, 35] }[e.key];
-            if (e.key === "Enter" || e.key === " ") t.r = (t.r + 1) % 4;
-            else if (mv) { t.x += mv[0]; t.y += mv[1]; t.scale = t.y < 900 ? 1 : 0.54; }
-            else return;
-            e.preventDefault();
-            place(t);
-            testSnap(t);
-          });
-        });
-
-        const onMove = e => {
-          if (!activeDrag || e.pointerId !== activeDrag.id) return;
-          const [px, py] = toSvg(e);
-          if (!activeDrag.moved && Math.hypot(px - activeDrag.x0, py - activeDrag.y0) < 16) return;
-          activeDrag.moved = true;
-          activeDrag.t.scale = 1;
-          activeDrag.t.x = Math.max(40, Math.min(860, px + activeDrag.dx));
-          activeDrag.t.y = Math.max(40, Math.min(1280, py + activeDrag.dy));
-          place(activeDrag.t);
-        };
-        const onUp = e => {
-          if (!activeDrag || e.pointerId !== activeDrag.id) return;
-          const t = activeDrag.t;
-          if (!activeDrag.moved) t.r = (t.r + 1) % 4;
-          else if (t.y > 925) t.scale = 0.54;
-          activeDrag = null;
-          place(t);
-          testSnap(t);
-        };
-        if (window.__mapaMove) {
-          window.removeEventListener("pointermove", window.__mapaMove);
-          window.removeEventListener("pointerup", window.__mapaUp);
-          window.removeEventListener("pointercancel", window.__mapaUp);
-        }
-        window.__mapaMove = onMove;
-        window.__mapaUp = onUp;
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", onUp);
-        window.addEventListener("pointercancel", onUp);
-
-        $("mapa-fit").onclick = () => {
-          const next = tiles.find(t => !t.ok);
-          if (next) lockTile(next);
-        };
-      } else {
-        // Stage 2: Assembled map with clickable landmarks
-        svg.setAttribute("viewBox", "0 0 900 900");
-        $("mapa-stat").textContent = state.done ? "Resolvido ✓" : "Etapa 2/2 · Escolha o marco";
-        appendMapArtwork(svg);
-
-        LANDMARKS.forEach(lm => {
-          const g = sv("g", { class: "map-hotspot", tabindex: "0", role: "button", "aria-label": `Escolher ${lm.name}` }, svg);
-          const col = state.done && lm.ok ? "#2e8f75" : "#d99843";
-          sv("circle", { class: "ring", cx: lm.x, cy: lm.y, r: 54, fill: col, "fill-opacity": state.done && lm.ok ? "0.28" : "0.08", stroke: col, "stroke-width": state.done && lm.ok ? "5" : "3", "stroke-dasharray": state.done && lm.ok ? "none" : "8 6" }, g);
-          const pick = () => {
-            if (state.done) return;
-            state.tries++;
-            if (lm.ok) {
-              state.done = true;
-              markSolved("mapa");
-              setStatus("mapa-status", "ok", "Exato! De costas para o Leste (baixo na rosa dos ventos), o caminho a partir da Torre leva direto ao Poço.");
-              renderMapa();
-              renderVictory("mapa-victory", "mapa", "Esconderijo encontrado no Poço!",
-                "Na rosa dos ventos do mapa, o Norte aponta para a direita e o Leste para baixo. Virando as costas para o Leste a partir da Torre central, você caminha para o alto do pergaminho — direto até o Poço.",
-                resetMapa);
-            } else {
-              setStatus("mapa-status", "warn", lm.msg);
-            }
-          };
-          g.addEventListener("click", pick);
-          g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
-        });
-      }
-      renderHints("mapa-hints", "mapa-hint", HINTS, state.hints);
-    }
-
-    function resetMapa() {
-      state = { stage: 1, locked: [], hints: 0, tries: 0, done: false };
-      $("mapa-victory").hidden = true;
-      setStatus("mapa-status", "info", "Arraste um pedaço da bandeja para a mesa. Um toque rápido gira o pedaço em 90°.");
-      renderMapa();
-    }
-
-    $("mapa-skip").addEventListener("click", () => {
-      state.locked = [0,1,2,3,4,5,6,7,8];
-      state.stage = 2;
-      setStatus("mapa-status", "info", "Mapa montado. Leia a inscrição embaixo, confira a rosa dos ventos e toque no marco correto.");
-      renderMapa();
-    });
-    $("mapa-zoom").addEventListener("click", () => {
-      const box = $("mapa-stage-box");
-      const z = box.classList.toggle("zoomed");
-      $("mapa-zoom").textContent = z ? "Reduzir mapa" : "Ampliar mapa";
-    });
-    $("mapa-hint").addEventListener("click", () => {
-      if (state.hints < HINTS.length) { state.hints++; renderHints("mapa-hints", "mapa-hint", HINTS, state.hints); }
-    });
-    $("mapa-reset").addEventListener("click", resetMapa);
-    renderMapa();
-  })();
-
-  /* =========================================================================
-     PUZZLE II: A BALANÇA DE ARQUIMEDES (TORQUE ÚNICO VERIFICADO)
-     hooks = [-4, -2, -1, +2, +3], weights = [2, 3, 4, 7, 11]
-     Unique solution: {-4:2, -2:4, -1:11, +2:3, +3:7} -> 27 == 27
-     ========================================================================= */
-  (() => {
-    const HOOKS = [-4, -2, -1, 2, 3];
-    const WEIGHTS = [2, 3, 4, 7, 11];
-    const HINTS = [
-      "O equilíbrio depende do torque: soma de (peso × distância) à esquerda deve igualar a soma de (peso × distância) à direita.",
-      "Teste os extremos: se o peso de 11 kg ficar na ponta esquerda (-4 ou -2), o lado esquerdo passa de 30 e o direito nunca alcança. O peso de 11 kg precisa ficar bem perto do pivô (distância 1 à esquerda).",
-      "Com 11 kg em -1, restam 2, 3, 4 e 7 kg. Coloque o 7 kg na ponta direita (+3) e o 3 kg em +2 (total direito = 27) — à esquerda, 2 kg em -4 e 4 kg em -2 fecham exatamente 27."
-    ];
-
-    let placed = {}; // hook -> weight
-    let selectedWeight = null;
-    let selectedHook = null;
-    let hints = 0;
-    let done = false;
-    let curAngle = 0;
-    let targetAngle = 0;
-    let animId = null;
-
-    const svg = $("bal-svg");
-
-    function computeTorque() {
-      let left = 0, right = 0, count = 0;
-      for (const hPos of HOOKS) {
-        const w = placed[hPos];
-        if (w != null) {
-          count++;
-          if (hPos < 0) left += Math.abs(hPos) * w;
-          else right += hPos * w;
-        }
-      }
-      return { left, right, net: right - left, count };
-    }
-
-    function buildStaticBalSvg() {
-      svg.replaceChildren();
-      const defs = sv("defs", {}, svg);
-      const lgBronze = sv("linearGradient", { id: "g-bronze", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
-      sv("stop", { offset: "0%", "stop-color": "#f3c878" }, lgBronze);
-      sv("stop", { offset: "50%", "stop-color": "#b8792d" }, lgBronze);
-      sv("stop", { offset: "100%", "stop-color": "#6f4412" }, lgBronze);
-
-      const lgDark = sv("linearGradient", { id: "g-bdark", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
-      sv("stop", { offset: "0%", "stop-color": "#5d3e1c" }, lgDark);
-      sv("stop", { offset: "100%", "stop-color": "#2b1b0a" }, lgDark);
-
-      // Background illustration
-      sv("image", { href: "./assets/puzzles-teste/camara-balanca.jpg", x: 0, y: 0, width: 960, height: 720, preserveAspectRatio: "xMidYMid slice" }, svg);
-      // Soft vignette behind scale for crisp contrast
-      sv("ellipse", { cx: 480, cy: 330, rx: 380, ry: 215, fill: "#131b1e", "fill-opacity": "0.18" }, svg);
-
-      // Stone-mounted bronze fulcrum stand (rests cleanly on painted altar top at y=506)
-      const stand = sv("g", {}, svg);
-      // Shadow on altar top
-      sv("ellipse", { cx: 480, cy: 508, rx: 112, ry: 15, fill: "#1d1409", "fill-opacity": "0.42" }, stand);
-      // Base plinth
-      sv("path", { d: "M386 506 L402 480 L558 480 L574 506 Z", fill: "url(#g-bronze)", stroke: "#2e1c09", "stroke-width": "3" }, stand);
-      sv("rect", { x: 422, y: 468, width: 116, height: 14, rx: 4, fill: "#8c571c", stroke: "#2e1c09", "stroke-width": "2.5" }, stand);
-      // Central tapered column
-      sv("path", { d: "M454 468 L466 286 L494 286 L506 468 Z", fill: "url(#g-bronze)", stroke: "#2e1c09", "stroke-width": "3" }, stand);
-      // Fluting lines
-      sv("line", { x1: 472, y1: 300, x2: 466, y2: 460, stroke: "#4a2c0a", "stroke-width": "2", opacity: "0.5" }, stand);
-      sv("line", { x1: 488, y1: 300, x2: 494, y2: 460, stroke: "#4a2c0a", "stroke-width": "2", opacity: "0.5" }, stand);
-
-      // Brass equilibrium arc above pivot
-      const dial = sv("g", { transform: "translate(480 286)" }, svg);
-      sv("path", { d: "M-58 -36 A68 68 0 0 1 58 -36", fill: "none", stroke: "#5c3912", "stroke-width": "7", "stroke-linecap": "round" }, dial);
-      sv("path", { d: "M-58 -36 A68 68 0 0 1 58 -36", fill: "none", stroke: "#f0c26b", "stroke-width": "3", "stroke-linecap": "round" }, dial);
-      // Center zero notch
-      sv("polygon", { points: "0,-78 -7,-92 7,-92", fill: "#7bc4b2", stroke: "#1b2e2a", "stroke-width": "2", id: "bal-zero-mark" }, dial);
-
-      // Rotating beam assembly (centered at pivot 480, 286)
-      const beamG = sv("g", { id: "bal-beam", transform: "translate(480 286) rotate(0)" }, svg);
-      // Pointer needle pointing straight up from beam
-      sv("polygon", { points: "0,-74 -5,-12 5,-12", fill: "#f7d084", stroke: "#321f09", "stroke-width": "2", id: "bal-needle" }, beamG);
-      // Main graduated beam (-4..+4 -> x = -336..+336, 84px per unit)
-      sv("path", { d: "M-364 -10 L364 -10 L356 12 L-356 12 Z", fill: "url(#g-bronze)", stroke: "#2b1907", "stroke-width": "3", "stroke-linejoin": "round" }, beamG);
-      // Ruler ticks for -4..+4
-      for (let d = -4; d <= 4; d++) {
-        if (d === 0) continue;
-        const x = d * 84;
-        const active = HOOKS.includes(d);
-        sv("line", { x1: x, y1: -10, x2: x, y2: active ? 12 : 2, stroke: active ? "#231405" : "rgba(35,20,5,0.45)", "stroke-width": active ? "3" : "1.8" }, beamG);
-        if (active) {
-          const lb = sv("text", { x, y: -18, "text-anchor": "middle", "font-family": "Marcellus, Georgia, serif", "font-size": "22", "font-weight": "700", fill: "#2b1a07", stroke: "#f6e8cb", "stroke-width": "4", "paint-order": "stroke" }, beamG);
-          lb.textContent = String(Math.abs(d));
-        }
-      }
-      // Left / Right subtle markers on beam ends
-      const lTxt = sv("text", { x: -372, y: 2, "text-anchor": "end", "dominant-baseline": "central", "font-family": "Alegreya Sans, sans-serif", "font-size": "15", "font-weight": "700", fill: "#432a0f" }, beamG);
-      lTxt.textContent = "ESQ";
-      const rTxt = sv("text", { x: 372, y: 2, "text-anchor": "start", "dominant-baseline": "central", "font-family": "Alegreya Sans, sans-serif", "font-size": "15", "font-weight": "700", fill: "#432a0f" }, beamG);
-      rTxt.textContent = "DIR";
-
-      // Interactive hooks container
-      sv("g", { id: "bal-hooks" }, beamG);
-
-      // Pivot brass medallion cap
-      sv("circle", { cx: 480, cy: 286, r: 22, fill: "url(#g-bronze)", stroke: "#2b1907", "stroke-width": "3" }, svg);
-      sv("circle", { cx: 480, cy: 286, r: 9, fill: "#2b1907" }, svg);
-
-      // Subtle tilt banner at top of SVG
-      const hud = sv("g", { transform: "translate(480 42)" }, svg);
-      sv("rect", { x: -165, y: -22, width: 330, height: 42, rx: 21, fill: "rgba(18,28,33,0.88)", stroke: "rgba(218,165,86,0.55)", "stroke-width": "2" }, hud);
-      const hudTxt = sv("text", { id: "bal-hud", x: 0, y: 1, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Alegreya Sans, sans-serif", "font-size": "18", "font-weight": "700", fill: "#f2dfba" }, hud);
-      hudTxt.textContent = "Pendure os 5 pesos nos ganchos";
-    }
-
-    function renderHooksAndTray() {
-      const hooksG = $("bal-hooks");
-      hooksG.replaceChildren();
-
-      HOOKS.forEach(d => {
-        const x = d * 84;
-        const w = placed[d];
-        const isSel = selectedHook === d;
-        const g = sv("g", { class: "hook-hit", transform: `translate(${x} 12)`, tabindex: "0", role: "button", "aria-label": w ? `Gancho ${d}, com peso de ${w} kg` : `Gancho ${d}, vazio` }, hooksG);
-
-        // Generous invisible touch target
-        sv("rect", { x: -38, y: -24, width: 76, height: 150, fill: "transparent" }, g);
-
-        // Brass hook eyelet
-        sv("circle", { class: "hook-ring", cx: 0, cy: 10, r: 11, fill: isSel ? "#f5c56b" : "#3a250d", stroke: isSel ? "#fff" : "#f0be6e", "stroke-width": "2.6" }, g);
-
-        // Counter-rotated vertical hanging assembly so gravity always pulls straight down
-        const hang = sv("g", { class: "bal-hang", "data-hook": d, transform: `translate(0 18) rotate(${-curAngle})` }, g);
-        if (w != null) {
-          // Chain
-          sv("line", { x1: 0, y1: 0, x2: 0, y2: 36, stroke: "#3b2711", "stroke-width": "4" }, hang);
-          sv("line", { x1: 0, y1: 0, x2: 0, y2: 36, stroke: "#e4b363", "stroke-width": "2", "stroke-dasharray": "5 3" }, hang);
-          // Bell weight scaled gently by mass
-          const scale = 0.85 + (w / 11) * 0.36;
-          const bw = 46 * scale, bh = 50 * scale;
-          sv("path", {
-            d: `M${-bw * 0.36} 36 L${bw * 0.36} 36 L${bw * 0.5} ${36 + bh} L${-bw * 0.5} ${36 + bh} Z`,
-            fill: isSel ? "#f2be66" : "url(#g-bdark)",
-            stroke: isSel ? "#fff" : "#e8b35a",
-            "stroke-width": "2.6",
-            "stroke-linejoin": "round"
-          }, hang);
-          sv("circle", { cx: 0, cy: 34, r: 7, fill: "none", stroke: "#e8b35a", "stroke-width": "2.6" }, hang);
-          const wt = sv("text", { x: 0, y: 36 + bh * 0.62, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Marcellus, Georgia, serif", "font-size": "21", "font-weight": "700", fill: isSel ? "#1b1104" : "#f9e6c0" }, hang);
-          wt.textContent = `${w}`;
-        } else {
-          // Empty ghost hook ring
-          sv("line", { x1: 0, y1: 0, x2: 0, y2: 24, stroke: "rgba(240,190,110,0.45)", "stroke-width": "2", "stroke-dasharray": "4 4" }, hang);
-          sv("circle", { cx: 0, cy: 38, r: 18, fill: isSel ? "rgba(240,190,110,0.3)" : "rgba(20,30,36,0.52)", stroke: "#e8b35a", "stroke-width": "2", "stroke-dasharray": "5 4" }, hang);
-          const plus = sv("text", { x: 0, y: 39, "text-anchor": "middle", "dominant-baseline": "central", "font-size": "20", fill: "#f0be6e" }, hang);
-          plus.textContent = "+";
-        }
-
-        const clickHook = () => {
-          if (done) return;
-          if (selectedWeight != null) {
-            // Remove selectedWeight if already on another hook
-            for (const k of HOOKS) if (placed[k] === selectedWeight) delete placed[k];
-            placed[d] = selectedWeight;
-            selectedWeight = null;
-            selectedHook = null;
-            evaluateBal();
-          } else if (selectedHook != null) {
-            if (selectedHook === d) {
-              // Tapping same occupied hook returns weight to tray
-              delete placed[d];
-              selectedHook = null;
-              evaluateBal();
-            } else {
-              // Swap weights between selectedHook and d
-              const tmp = placed[d];
-              if (placed[selectedHook] != null) placed[d] = placed[selectedHook]; else delete placed[d];
-              if (tmp != null) placed[selectedHook] = tmp; else delete placed[selectedHook];
-              selectedHook = null;
-              evaluateBal();
-            }
-          } else {
-            if (placed[d] != null) {
-              selectedHook = d;
-              renderHooksAndTray();
-              setStatus("bal-status", "info", `Peso de ${placed[d]} kg selecionado no gancho ${d}. Toque em outro gancho para trocar, ou toque nele de novo para devolver à bandeja.`);
-            } else {
-              setStatus("bal-status", "info", "Selecione primeiro um peso de bronze na bandeja abaixo.");
-            }
-          }
-        };
-        g.addEventListener("click", clickHook);
-        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); clickHook(); } });
-      });
-
-      // Render tray
-      const tray = $("bal-tray");
-      tray.replaceChildren(h("span", { class: "tray-label" }, "Pesos de bronze (toque em um peso e depois no gancho desejado):"));
-      const usedWeights = new Set(Object.values(placed));
-      WEIGHTS.forEach(w => {
-        const isUsed = usedWeights.has(w);
-        const btn = h("button", {
-          type: "button",
-          class: "weight-btn" + (selectedWeight === w ? " selected" : "") + (isUsed ? " placed" : ""),
-          onclick: () => {
-            if (done) return;
-            selectedHook = null;
-            selectedWeight = (selectedWeight === w) ? null : w;
-            renderHooksAndTray();
-            if (selectedWeight != null) setStatus("bal-status", "info", `Peso de ${w} kg pronto. Toque em qualquer gancho da balança para pendurá-lo.`);
-          }
-        }, `${w} kg`);
-        tray.appendChild(btn);
-      });
-    }
-
-    function animateBeam() {
-      const diff = targetAngle - curAngle;
-      if (Math.abs(diff) < 0.06) {
-        curAngle = targetAngle;
-        animId = null;
-      } else {
-        curAngle += diff * 0.16;
-        animId = requestAnimationFrame(animateBeam);
-      }
-      const beam = $("bal-beam");
-      if (beam) beam.setAttribute("transform", `translate(480 286) rotate(${curAngle.toFixed(2)})`);
-      svg.querySelectorAll(".bal-hang").forEach(el => {
-        el.setAttribute("transform", `translate(0 18) rotate(${(-curAngle).toFixed(2)})`);
-      });
-    }
-
-    function evaluateBal() {
-      const { left, right, net, count } = computeTorque();
-      $("bal-stat").textContent = done ? "Equilibrada ✓" : `Pesos: ${count}/5`;
-      targetAngle = count === 0 ? 0 : Math.max(-16, Math.min(16, net * 0.72));
-      if (!animId) animId = requestAnimationFrame(animateBeam);
-
-      const hud = $("bal-hud");
-      const needle = $("bal-needle");
-      if (count === 0) {
-        hud.textContent = "Pendure os 5 pesos nos ganchos";
-        needle.setAttribute("fill", "#f7d084");
-        setStatus("bal-status", "info", "Toque num peso abaixo e depois num gancho da balança.");
-      } else if (count < 5) {
-        hud.textContent = net === 0 ? "Nivelada (faltam pesos)" : (net < 0 ? "← Pendendo à esquerda" : "Pendendo à direita →");
-        needle.setAttribute("fill", net === 0 ? "#7bc4b2" : "#f7d084");
-        setStatus("bal-status", "info", `Faltam ${5 - count} peso(s) para pendurar. Todos os cinco precisam estar na balança.`);
-      } else if (net === 0) {
-        done = true;
-        markSolved("balanca");
-        hud.textContent = "⚖ Equilíbrio perfeito!";
-        needle.setAttribute("fill", "#7bc4b2");
-        setStatus("bal-status", "ok", "Equilíbrio exato! O mecanismo do altar destrava com um clique metálico.");
-        renderVictory("bal-victory", "balanca", "Balança em equilíbrio perfeito!",
-          "Torque esquerdo: (4 × 2) + (2 × 4) + (1 × 11) = 8 + 8 + 11 = 27.\nTorque direito: (2 × 3) + (3 × 7) = 6 + 21 = 27.\nEsta é a única combinação entre todas as 120 permutações possíveis que zera o torque líquido.",
-          resetBal);
-      } else {
-        hud.textContent = net < 0 ? "← Lado esquerdo mais pesado" : "Lado direito mais pesado →";
-        needle.setAttribute("fill", "#e06d53");
-        const intensity = Math.abs(net) <= 4 ? "muito perto" : (Math.abs(net) <= 10 ? "um pouco" : "muito");
-        setStatus("bal-status", "warn", `A balança ainda pende ${intensity} para a ${net < 0 ? "esquerda" : "direita"}. Troque dois pesos de lugar para igualar os torques.`);
-      }
-      renderHooksAndTray();
-    }
-
-    function resetBal() {
-      placed = {};
-      selectedWeight = null;
-      selectedHook = null;
-      hints = 0;
-      done = false;
-      $("bal-victory").hidden = true;
-      renderHints("bal-hints", "bal-hint", HINTS, 0);
-      evaluateBal();
-    }
-
-    $("bal-clear").addEventListener("click", () => { if (!done) { placed = {}; selectedWeight = null; selectedHook = null; evaluateBal(); } });
-    $("bal-hint").addEventListener("click", () => { if (hints < HINTS.length) { hints++; renderHints("bal-hints", "bal-hint", HINTS, hints); } });
-    $("bal-reset").addEventListener("click", resetBal);
-
-    buildStaticBalSvg();
-    renderHints("bal-hints", "bal-hint", HINTS, 0);
-    evaluateBal();
-  })();
-
-  /* =========================================================================
-     PUZZLE III: A CÂMARA DOS ESPELHOS (ÓPTICA 7x5 COM DIVISOR DE FEIXE)
-     Unique solution verified by Python across all 64 states!
-     ========================================================================= */
-  (() => {
-    const W = 7, H = 5;
-    const X0 = 92, Y0 = 80, CW = (960 - 184) / W, CH = (720 - 160) / H;
-    const cx = x => X0 + (x + 0.5) * CW;
-    const cy = y => Y0 + (y + 0.5) * CH;
-
-    const PILLARS = new Set(["2,2", "1,0", "4,1", "4,3", "6,2", "0,4"]);
-    const SPLITTER = { x: 3, y: 2, type: "/" };
-    const TARGETS = [{ x: 5, y: 1 }, { x: 5, y: 4 }];
-    const TARGET_SET = new Set(TARGETS.map(t => `${t.x},${t.y}`));
-    const MIRROR_COORDS = [[1, 2], [1, 4], [3, 4], [3, 0], [5, 0], [5, 2]];
-    const INIT_STATE = { "1,2": "/", "1,4": "/", "3,4": "\\", "3,0": "\\", "5,0": "/", "5,2": "/" };
-
-    const HINTS = [
-      "O primeiro espelho (coluna 2, linha do meio) precisa desviar o feixe para baixo — para cima há um pilar bloqueando.",
-      "Contorne por baixo até o espelho da coluna central inferior e suba reto para atingir o cristal divisor no centro da sala.",
-      "O cristal no centro envia um feixe para cima (use os espelhos do topo para descer no braseiro superior) e outro para a direita (use o espelho da direita para descer no braseiro inferior)."
-    ];
-
-    let mirrors = { ...INIT_STATE };
-    let moves = 0, hints = 0, done = false;
-    const svg = $("esp-svg");
-
-    function reflect(dx, dy, t) {
-      return t === "/" ? [-dy, -dx] : [dy, dx];
-    }
-
-    function trace() {
-      const queue = [{ x: 0, y: 2, dx: 1, dy: 0, fromWall: true }];
-      const visited = new Set();
-      const hits = new Set();
-      const lines = [];
-      let splitLit = false;
-
-      while (queue.length) {
-        let { x, y, dx, dy, fromWall } = queue.shift();
-        let px = fromWall ? X0 - 34 : cx(x - dx);
-        let py = fromWall ? cy(y) : cy(y - dy);
-
-        while (true) {
-          const st = `${x},${y},${dx},${dy}`;
-          if (visited.has(st)) break;
-          visited.add(st);
-
-          if (x < 0 || x >= W || y < 0 || y >= H) {
-            const ex = dx > 0 ? X0 + W * CW : (dx < 0 ? X0 : px);
-            const ey = dy > 0 ? Y0 + H * CH : (dy < 0 ? Y0 : py);
-            lines.push([px, py, ex, ey]);
-            break;
-          }
-          const key = `${x},${y}`;
-          if (PILLARS.has(key)) {
-            const ex = cx(x) - dx * (CW * 0.34);
-            const ey = cy(y) - dy * (CH * 0.34);
-            lines.push([px, py, ex, ey]);
-            break;
-          }
-          const nx = cx(x), ny = cy(y);
-          lines.push([px, py, nx, ny]);
-          px = nx; py = ny;
-
-          if (TARGET_SET.has(key)) {
-            hits.add(key);
-            break;
-          }
-          if (x === SPLITTER.x && y === SPLITTER.y) {
-            splitLit = true;
-            const [rdx, rdy] = reflect(dx, dy, SPLITTER.type);
-            queue.push({ x: x + rdx, y: y + rdy, dx: rdx, dy: rdy, fromWall: false });
-            // continue straight
-          } else if (mirrors[key]) {
-            [dx, dy] = reflect(dx, dy, mirrors[key]);
-          }
-          x += dx;
-          y += dy;
-        }
-      }
-      return { hits, lines, splitLit };
-    }
-
-    function renderEspelhos() {
-      const { hits, lines, splitLit } = trace();
-      svg.replaceChildren();
-
-      const defs = sv("defs", {}, svg);
-      const rgFire = sv("radialGradient", { id: "g-brazier-lit" }, defs);
-      sv("stop", { offset: "0%", "stop-color": "#fff8d6" }, rgFire);
-      sv("stop", { offset: "45%", "stop-color": "#f4ad36" }, rgFire);
-      sv("stop", { offset: "100%", "stop-color": "rgba(244,173,54,0)" }, rgFire);
-
-      sv("image", { href: "./assets/puzzles-teste/camara-espelhos.jpg", x: 0, y: 0, width: 960, height: 720, preserveAspectRatio: "xMidYMid slice" }, svg);
-
-      // Subtle architectural floor grid lines
-      const gridG = sv("g", { opacity: "0.22" }, svg);
-      for (let i = 0; i <= W; i++) sv("line", { x1: X0 + i * CW, y1: Y0, x2: X0 + i * CW, y2: Y0 + H * CH, stroke: "#d99843", "stroke-width": "1" }, gridG);
-      for (let j = 0; j <= H; j++) sv("line", { x1: X0, y1: Y0 + j * CH, x2: X0 + W * CW, y2: Y0 + j * CH, stroke: "#d99843", "stroke-width": "1" }, gridG);
-
-      // Sun Emitter in left sandstone wall at row 2
-      const emY = cy(2);
-      sv("rect", { x: X0 - 44, y: emY - 24, width: 44, height: 48, rx: 6, fill: "#3e2a12", stroke: "#f0be6e", "stroke-width": "2.5" }, svg);
-      sv("circle", { cx: X0 - 12, cy: emY, r: 12, fill: "#fff2be", stroke: "#f2ae3d", "stroke-width": "3" }, svg);
-
-      // Light beams (glow -> core -> animated pulse)
-      const beamG = sv("g", {}, svg);
-      lines.forEach(([x1, y1, x2, y2]) => sv("line", { class: "beam-glow", x1, y1, x2, y2 }, beamG));
-      lines.forEach(([x1, y1, x2, y2]) => sv("line", { class: "beam-core", x1, y1, x2, y2 }, beamG));
-      lines.forEach(([x1, y1, x2, y2]) => sv("line", { class: "beam-pulse", x1, y1, x2, y2 }, beamG));
-
-      // Pillars (obstacles)
-      PILLARS.forEach(k => {
-        const [x, y] = k.split(",").map(Number);
-        const g = sv("g", { transform: `translate(${cx(x)} ${cy(y)})` }, svg);
-        sv("circle", { cx: 4, cy: 6, r: 34, fill: "rgba(0,0,0,0.48)" }, g);
-        sv("rect", { x: -34, y: -34, width: 68, height: 68, rx: 8, fill: "#b6a284", stroke: "#3b2c1a", "stroke-width": "3" }, g);
-        sv("circle", { cx: 0, cy: 0, r: 24, fill: "#d5c4a6", stroke: "#5c472d", "stroke-width": "2.5" }, g);
-        sv("circle", { cx: 0, cy: 0, r: 12, fill: "#a49072", stroke: "#5c472d", "stroke-width": "1.5" }, g);
-      });
-
-      // Fixed Beam Splitter at (3, 2)
-      const spG = sv("g", { transform: `translate(${cx(SPLITTER.x)} ${cy(SPLITTER.y)})` }, svg);
-      if (splitLit) sv("circle", { cx: 0, cy: 0, r: 44, fill: "rgba(123,196,178,0.28)" }, spG);
-      sv("polygon", { points: "0,-34 30,-17 30,17 0,34 -30,17 -30,-17", fill: splitLit ? "rgba(165,240,224,0.34)" : "rgba(123,196,178,0.18)", stroke: "#8fe3d0", "stroke-width": "2.8" }, spG);
-      // Internal '/' semi-silvered facet
-      sv("line", { x1: -22, y1: 22, x2: 22, y2: -22, stroke: "#e4fff9", "stroke-width": "4.5", "stroke-linecap": "round" }, spG);
-      sv("line", { x1: -22, y1: 22, x2: 22, y2: -22, stroke: "#48a693", "stroke-width": "2", "stroke-dasharray": "6 5" }, spG);
-
-      // Target Solar Braziers
-      TARGETS.forEach(t => {
-        const key = `${t.x},${t.y}`;
-        const lit = hits.has(key);
-        const g = sv("g", { transform: `translate(${cx(t.x)} ${cy(t.y)})` }, svg);
-        if (lit) sv("circle", { cx: 0, cy: 0, r: 48, fill: "url(#g-brazier-lit)" }, g);
-        sv("circle", { cx: 0, cy: 0, r: 30, fill: lit ? "#5c3410" : "#22292c", stroke: lit ? "#ffe39b" : "#8d6735", "stroke-width": "3.5" }, g);
-        sv("circle", { cx: 0, cy: 0, r: 19, fill: lit ? "#ffcf5c" : "#151b1d", stroke: lit ? "#fff6d6" : "#5d4628", "stroke-width": "2" }, g);
-        if (lit) {
-          sv("path", { d: "M0 -13 C7 -5 8 5 0 11 C-8 5 -7 -5 0 -13 Z", fill: "#fff9e0" }, g);
-        } else {
-          sv("circle", { cx: 0, cy: 0, r: 5, fill: "#695131" }, g);
-        }
-      });
-
-      // Rotatable Bronze Mirrors
-      MIRROR_COORDS.forEach(([x, y]) => {
-        const key = `${x},${y}`;
-        const t = mirrors[key];
-        const ang = t === "/" ? -45 : 45;
-        const g = sv("g", {
-          class: "mirror-node",
-          transform: `translate(${cx(x)} ${cy(y)})`,
-          tabindex: "0",
-          role: "button",
-          "aria-label": `Espelho na coluna ${x + 1}, linha ${y + 1}, orientado ${t === "/" ? "diagonal para cima" : "diagonal para baixo"}`
-        }, svg);
-
-        sv("circle", { class: "mirror-base", cx: 0, cy: 0, r: 36, fill: "rgba(25,38,44,0.72)", stroke: "rgba(218,165,86,0.55)", "stroke-width": "2" }, g);
-        const bar = sv("g", { transform: `rotate(${ang})` }, g);
-        // Bronze backing + silver mirror face
-        sv("rect", { x: -32, y: -6, width: 64, height: 12, rx: 5, fill: "#8f5d1e", stroke: "#291807", "stroke-width": "2" }, bar);
-        sv("rect", { x: -29, y: -3, width: 58, height: 6, rx: 3, fill: "#e6f2f5" }, bar);
-        sv("circle", { cx: 0, cy: 0, r: 6, fill: "#f0be6e", stroke: "#2b1907", "stroke-width": "2" }, bar);
-
-        const flip = () => {
-          if (done) return;
-          mirrors[key] = mirrors[key] === "/" ? "\\" : "/";
-          moves++;
-          renderEspelhos();
-        };
-        g.addEventListener("click", flip);
-        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
-      });
-
-      $("esp-stat").textContent = done ? `Resolvido em ${moves} toques ✓` : `Braseiros: ${hits.size}/2 · Toques: ${moves}`;
-
-      if (!done && hits.size === 2) {
-        done = true;
-        markSolved("espelhos");
-        setStatus("esp-status", "ok", `Os dois braseiros solares acenderam ao mesmo tempo em ${moves} toques!`);
-        renderVictory("esp-victory", "espelhos", "Câmara iluminada por completo!",
-          `Você alinhou todos os 6 espelhos em ${moves} toque(s), fazendo o feixe solar alcançar o cristal divisor no centro e acender simultaneamente os dois braseiros. Esta é a única configuração válida entre as 64 possíveis.`,
-          resetEspelhos);
-      } else if (!done) {
-        if (hits.size === 1) setStatus("esp-status", "info", "Um braseiro já acendeu! Ajuste os espelhos restantes para acender o segundo ao mesmo tempo.");
-        else if (splitLit) setStatus("esp-status", "info", "A luz chegou ao cristal divisor e se abriu em dois feixes! Agora guie cada ramo até seu braseiro.");
-        else setStatus("esp-status", "info", "Toque nos espelhos de bronze para desviar o feixe ao redor dos pilares até o cristal central.");
-      }
-    }
-
-    function resetEspelhos() {
-      mirrors = { ...INIT_STATE };
-      moves = 0; hints = 0; done = false;
-      $("esp-victory").hidden = true;
-      renderHints("esp-hints", "esp-hint", HINTS, 0);
-      renderEspelhos();
-    }
-
-    $("esp-hint").addEventListener("click", () => { if (hints < HINTS.length) { hints++; renderHints("esp-hints", "esp-hint", HINTS, hints); } });
-    $("esp-reset").addEventListener("click", resetEspelhos);
-    renderHints("esp-hints", "esp-hint", HINTS, 0);
-    renderEspelhos();
-  })();
-
-  /* =========================================================================
-     PUZZLE IV: OS TRÊS PORTEIROS DE PEDRA (SET 1 — UNIQUE SOLUTION VERIFIED)
-     Roles: Coruja = Misto, Leao = Mentira, Serpente = Verdade
-     Chambers: Coruja = Vazio, Leao = Armadilha, Serpente = Chave
-     ========================================================================= */
-  (() => {
-    const GUARDIANS = [
-      {
-        id: "coruja", name: "I. A Coruja", openLabel: "Abrir arco da Coruja", archX: 168,
-        q1: "“A Chave está atrás de mim.”",
-        q2: "“O Leão sempre mente.”",
-        result: "vazio",
-        failMsg: "O arco da Coruja se abre revelando apenas uma câmara vazia de pedra fria. Sem a Chave — reavalie as frases!"
-      },
-      {
-        id: "leao", name: "II. O Leão", openLabel: "Abrir arco do Leão", archX: 480,
-        q1: "“A Serpente guarda a Armadilha.”",
-        q2: "“Eu não guardo a Armadilha.”",
-        result: "armadilha",
-        failMsg: "Uma nuvem de fumaça acre escapa do arco do Leão (Armadilha!). Você recua a tempo — tente deduzir o papel dele primeiro."
-      },
-      {
-        id: "serpente", name: "III. A Serpente", openLabel: "Abrir arco da Serpente", archX: 792,
-        q1: "“O arco da Coruja está vazio.”",
-        q2: "“A Coruja não diz sempre a verdade.”",
-        result: "chave"
-      }
-    ];
-
-    const HINTS = [
-      "Comece testando o Leão. Se o Leão sempre dissesse a verdade, a Serpente teria a Armadilha — mas veja que a frase 2 da Serpente seria verdadeira, impedindo qualquer um de ser o mentiroso.",
-      "Teste também o Leão como Misto: com a Coruja vazia (se a Serpente diz a verdade), a Armadilha teria de estar ou no Leão (2 falsas) ou na Serpente (2 verdadeiras). Logo o Leão só pode ser quem sempre mente!",
-      "Se o Leão sempre mente, sua frase 2 ('Eu não guardo a Armadilha') é falsa — então o Leão guarda a Armadilha. Isso torna verdadeira a frase 2 da Coruja, deixando a Serpente como a guardiã da Verdade (Coruja = Vazio, Serpente = Chave)."
-    ];
-
-    let notes = { coruja: { role: "", ch: "" }, leao: { role: "", ch: "" }, serpente: { role: "", ch: "" } };
-    let hovered = null, tries = 0, hints = 0, done = false;
-    const svg = $("port-svg");
-
-    function renderPorticoSvg() {
-      svg.replaceChildren();
-      sv("image", { href: "./assets/puzzles-teste/portico-guardioes.jpg", x: 0, y: 0, width: 960, height: 540, preserveAspectRatio: "xMidYMid slice" }, svg);
-
-      GUARDIANS.forEach(g => {
-        const isHi = hovered === g.id || (done && g.id === "serpente");
-        const grp = sv("g", { class: "arch-hit", tabindex: "0", role: "button", "aria-label": `Destacar ${g.name}` }, svg);
-        sv("rect", {
-          x: g.archX - 135, y: 24, width: 270, height: 486, rx: 14,
-          fill: isHi ? "rgba(240,190,110,0.12)" : "transparent",
-          stroke: done && g.id === "serpente" ? "#7bc4b2" : "#f0be6e",
-          "stroke-width": isHi ? "3.5" : "2",
-          "stroke-opacity": isHi ? "0.95" : "0"
-        }, grp);
-
-        // Engraved stone nameplate on lower parapet directly under each bust
-        const ny = 472;
-        sv("rect", { x: g.archX - 110, y: ny - 24, width: 220, height: 46, rx: 8, fill: "rgba(15,24,29,0.86)", stroke: isHi ? "#f0be6e" : "rgba(218,165,86,0.48)", "stroke-width": "2" }, grp);
-        const nt = sv("text", { x: g.archX, y: ny - 3, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Marcellus, Georgia, serif", "font-size": "20", fill: "#f4e5c8" }, grp);
-        nt.textContent = g.name;
-
-        // Show player's scratchpad tags right on the parapet
-        const n = notes[g.id];
-        const tagStr = [n.role, n.ch].filter(Boolean).join(" · ");
-        if (tagStr) {
-          const st = sv("text", { x: g.archX, y: ny + 15, "text-anchor": "middle", "font-family": "Alegreya Sans, sans-serif", "font-size": "13", "font-weight": "700", fill: "#7bc4b2" }, grp);
-          st.textContent = tagStr;
-        }
-
-        grp.addEventListener("mouseenter", () => { hovered = g.id; highlightCards(); renderPorticoSvg(); });
-        grp.addEventListener("mouseleave", () => { hovered = null; highlightCards(); renderPorticoSvg(); });
-        grp.addEventListener("click", () => { hovered = g.id; highlightCards(); renderPorticoSvg(); });
-      });
-    }
-
-    function highlightCards() {
-      document.querySelectorAll("#port-cards .g-card").forEach(c => c.classList.toggle("active-card", c.dataset.g === hovered));
-    }
-
-    function tryOpenArch(g) {
-      if (done) return;
-      tries++;
-      $("port-stat").textContent = `Tentativas: ${tries}`;
-      if (g.result === "chave") {
-        done = true;
-        markSolved("porteiros");
-        notes = {
-          coruja: { role: "Misto", ch: "Vazio" },
-          leao: { role: "Mentira", ch: "Armadilha" },
-          serpente: { role: "Verdade", ch: "Chave" }
-        };
-        $("port-stat").textContent = `Resolvido ✓`;
-        setStatus("port-status", "ok", "O arco da Serpente se abre sem ruído: a Chave de Bronze repousa sobre o pedestal!");
-        renderPortCards();
-        renderPorticoSvg();
-        renderVictory("port-victory", "porteiros", "Dedução perfeita — A Chave está com a Serpente!",
-          "• Leão = Mentira (2 falsas) → guarda a Armadilha.\n• Coruja = Misto (frase 1 falsa, frase 2 verdadeira) → guarda a câmara Vazia.\n• Serpente = Verdade (2 verdadeiras) → guarda a Chave de Bronze.",
-          resetPorteiros);
-      } else {
-        setStatus("port-status", "warn", g.failMsg);
-      }
-    }
-
-    function renderPortCards() {
-      const wrap = $("port-cards");
-      wrap.replaceChildren();
-      GUARDIANS.forEach(g => {
-        const card = h("article", { class: "g-card" + (hovered === g.id ? " active-card" : ""), "data-g": g.id });
-        card.addEventListener("mouseenter", () => { hovered = g.id; highlightCards(); renderPorticoSvg(); });
-        card.addEventListener("mouseleave", () => { hovered = null; highlightCards(); renderPorticoSvg(); });
-
-        card.append(
-          h("h3", {}, g.name),
-          h("p", { class: "g-quote" }, `1. ${g.q1}`),
-          h("p", { class: "g-quote" }, `2. ${g.q2}`)
-        );
-
-        // Scratchpad role toggles
-        const rRow = h("div", { class: "scratch-row" });
-        rRow.append(h("span", { class: "scratch-label" }, "Rascunho — Natureza:"));
-        const rSeg = h("div", { class: "seg" });
-        [["Verdade", "on-truth"], ["Misto", "on-mix"], ["Mentira", "on-lie"]].forEach(([lbl, cls]) => {
-          rSeg.append(h("button", {
-            type: "button",
-            class: notes[g.id].role === lbl ? cls : "",
-            onclick: () => { if (done) return; notes[g.id].role = notes[g.id].role === lbl ? "" : lbl; renderPortCards(); renderPorticoSvg(); }
-          }, lbl));
-        });
-        rRow.append(rSeg);
-
-        // Scratchpad chamber toggles
-        const cRow = h("div", { class: "scratch-row" });
-        cRow.append(h("span", { class: "scratch-label" }, "Rascunho — Câmara:"));
-        const cSeg = h("div", { class: "seg" });
-        ["Chave", "Vazio", "Armadilha"].forEach(lbl => {
-          cSeg.append(h("button", {
-            type: "button",
-            class: notes[g.id].ch === lbl ? "on-chamber" : "",
-            onclick: () => { if (done) return; notes[g.id].ch = notes[g.id].ch === lbl ? "" : lbl; renderPortCards(); renderPorticoSvg(); }
-          }, lbl));
-        });
-        cRow.append(cSeg);
-
-        const openBtn = h("button", {
-          type: "button",
-          class: "btn-primary",
-          style: "margin-top:auto",
-          onclick: () => tryOpenArch(g)
-        }, g.openLabel);
-        if (done) openBtn.disabled = true;
-
-        card.append(rRow, cRow, openBtn);
-        wrap.appendChild(card);
-      });
-    }
-
-    function resetPorteiros() {
-      notes = { coruja: { role: "", ch: "" }, leao: { role: "", ch: "" }, serpente: { role: "", ch: "" } };
-      hovered = null; tries = 0; hints = 0; done = false;
-      $("port-victory").hidden = true;
-      $("port-stat").textContent = "Tentativas: 0";
-      setStatus("port-status", "info", "Use os botões de rascunho nos cartões para testar suas hipóteses e, quando tiver certeza, abra o arco certo.");
-      renderHints("port-hints", "port-hint", HINTS, 0);
-      renderPortCards();
-      renderPorticoSvg();
-    }
-
-    $("port-clear-notes").addEventListener("click", () => {
-      if (done) return;
-      notes = { coruja: { role: "", ch: "" }, leao: { role: "", ch: "" }, serpente: { role: "", ch: "" } };
-      renderPortCards();
-      renderPorticoSvg();
-    });
-    $("port-hint").addEventListener("click", () => { if (hints < HINTS.length) { hints++; renderHints("port-hints", "port-hint", HINTS, hints); } });
-    $("port-reset").addEventListener("click", resetPorteiros);
-    renderHints("port-hints", "port-hint", HINTS, 0);
-    renderPortCards();
-    renderPorticoSvg();
-  })();
-
-  /* =========================================================================
-     PUZZLE V: O ASTROLÁBIO DE BRONZE (3 ANÉIS CONCÊNTRICOS — VERIFICADO)
-     Calibrated unique state: rotM = 11, rotI = 8 -> decodes "NORTE"
-     ========================================================================= */
-  (() => {
-    const OUTER = ["A", "C", "E", "I", "L", "M", "N", "O", "R", "S", "T", "V"];
-    const MID = [
-      { id: "Sol",     d: "M0 -11 L0 -15 M0 11 L0 15 M-11 0 L-15 0 M11 0 L15 0 M-8 -8 L-11 -11 M8 -8 L11 -11 M-8 8 L-11 11 M8 8 L11 11 M0 -7 A7 7 0 1 0 0.1 -7 Z" },
-      { id: "Lua",     d: "M4 -12 A12 12 0 1 0 4 12 A9 9 0 1 1 4 -12 Z" },
-      { id: "Onda",    d: "M-13 2 Q-7 -6 0 2 T13 2 M-13 9 Q-7 1 0 9 T13 9" },
-      { id: "Lança",   d: "M0 -15 L5 -4 L2 -4 L2 14 L-2 14 L-2 -4 L-5 -4 Z" },
-      { id: "Coruja",  d: "M-9 -10 L-4 -6 L4 -6 L9 -10 L10 3 C10 10 5 13 0 13 C-5 13 -10 10 -10 3 Z M-4 -1 A2 2 0 1 0 -3.9 -1 M4 -1 A2 2 0 1 0 4.1 -1" },
-      { id: "Âncora",  d: "M0 -12 A3 3 0 1 0 0.1 -12 M0 -9 L0 12 M-8 -3 L8 -3 M-11 4 C-9 12 -4 14 0 14 C4 14 9 12 11 4" },
-      { id: "Monte",   d: "M-14 11 L-3 -10 L3 1 L7 -5 L14 11 Z" },
-      { id: "Chama",   d: "M0 -14 C8 -6 10 5 0 13 C-10 5 -8 -6 0 -14 Z M0 -3 C3 1 3 6 0 9 C-3 6 -3 1 0 -3 Z" },
-      { id: "Olho",    d: "M-14 0 Q0 -11 14 0 Q0 11 -14 0 Z M0 -4 A4 4 0 1 0 0.1 -4 Z" },
-      { id: "Espiral", d: "M0 0 C3 0 4 -3 2 -5 C-2 -8 -7 -4 -6 2 C-5 9 4 12 10 6 C14 1 12 -9 4 -12" },
-      { id: "Folha",   d: "M-10 11 C-10 -4 2 -12 12 -12 C12 -2 4 10 -10 11 Z M-10 11 L6 -6" },
-      { id: "Estrela", d: "M0 -14 L3.5 -4 L14 -4 L5.5 2.5 L8.5 13 L0 6.5 L-8.5 13 L-5.5 2.5 L-14 -4 L-3.5 -4 Z" }
-    ];
-    const INNER = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
-    const SEALS = [
-      { kind: "mid", val: "Chama",   label: "Símbolo" },
-      { kind: "in",  val: "XII",     label: "Hora" },
-      { kind: "mid", val: "Espiral", label: "Símbolo" },
-      { kind: "in",  val: "III",     label: "Hora" },
-      { kind: "mid", val: "Lança",   label: "Símbolo" }
-    ];
-
-    const HINTS = [
-      "A letra M fica na posição de 5 horas no anel externo. O lado exatamente oposto a ela no relógio é a posição de 11 horas — onde está a letra V. Gire o anel do meio até o Sol ficar sob o V.",
-      "Com o Sol sob o V, a Âncora fica alinhada com a letra L (4 horas). Gire o anel interno até o algarismo IX ficar exatamente sob a Âncora.",
-      "Com ambos os anéis calibrados, toque nos cinco selos do bilhete (Chama, XII, Espiral, III, Lança) e leia as letras externas na ordem: N – O – R – T – E."
-    ];
-
-    let rotM = 3, rotI = 1, activeSeal = 0, hints = 0, done = false;
-    const svg = $("disc-svg");
-    const CX = 400, CY = 400;
-
-    const mod12 = n => ((n % 12) + 12) % 12;
-    const sectorAngle = idx => idx * 30; // 0 = 12 o'clock
-
-    function polar(r, deg) {
-      const rad = (deg - 90) * Math.PI / 180;
-      return [CX + r * Math.cos(rad), CY + r * Math.sin(rad)];
-    }
-
-    function sealOuterIndex(seal) {
-      if (seal.kind === "mid") {
-        const k = MID.findIndex(m => m.id === seal.val);
-        return mod12(k + rotM);
-      } else {
-        const k = INNER.indexOf(seal.val);
-        return mod12(k + rotI);
-      }
-    }
-
-    function renderSeals() {
-      const strip = $("disc-seals");
-      strip.replaceChildren();
-      SEALS.forEach((s, idx) => {
-        const btn = h("button", {
-          type: "button",
-          class: "seal-btn" + (activeSeal === idx ? " active" : ""),
-          onclick: () => { activeSeal = idx; renderSeals(); renderDisc(); }
-        });
-        if (s.kind === "mid") {
-          const item = MID.find(m => m.id === s.val);
-          const ic = sv("svg", { viewBox: "-18 -18 36 36", width: "26", height: "26" });
-          sv("path", { d: item.d, fill: "none", stroke: "#ffdf9c", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round" }, ic);
-          btn.append(ic, h("span", { class: "tag" }, s.val));
-        } else {
-          btn.append(h("span", { class: "val" }, s.val), h("span", { class: "tag" }, "Hora"));
-        }
-        strip.appendChild(btn);
-      });
-    }
-
-    function renderDisc() {
-      svg.replaceChildren();
-      const defs = sv("defs", {}, svg);
-      const rgOuter = sv("radialGradient", { id: "g-d-out" }, defs);
-      sv("stop", { offset: "72%", "stop-color": "#7b4e18" }, rgOuter);
-      sv("stop", { offset: "86%", "stop-color": "#ba8034" }, rgOuter);
-      sv("stop", { offset: "100%", "stop-color": "#5d390f" }, rgOuter);
-
-      const rgMid = sv("radialGradient", { id: "g-d-mid" }, defs);
-      sv("stop", { offset: "55%", "stop-color": "#263d3f" }, rgMid);
-      sv("stop", { offset: "88%", "stop-color": "#3c5d5c" }, rgMid);
-      sv("stop", { offset: "100%", "stop-color": "#1e3032" }, rgMid);
-
-      const rgIn = sv("radialGradient", { id: "g-d-in" }, defs);
-      sv("stop", { offset: "35%", "stop-color": "#6f4719" }, rgIn);
-      sv("stop", { offset: "82%", "stop-color": "#aa6f29" }, rgIn);
-      sv("stop", { offset: "100%", "stop-color": "#4f310f" }, rgIn);
-
-      sv("image", { href: "./assets/puzzles-teste/mesa-disco.jpg", x: 0, y: 0, width: 800, height: 800, preserveAspectRatio: "xMidYMid slice" }, svg);
-
-      // Drop shadow under astrolabe
-      sv("circle", { cx: CX + 6, cy: CY + 10, r: 344, fill: "rgba(0,0,0,0.52)" }, svg);
-
-      // 1. OUTER FIXED RING (r=278..342)
-      sv("circle", { cx: CX, cy: CY, r: 342, fill: "url(#g-d-out)", stroke: "#f3cb7c", "stroke-width": "3" }, svg);
-      sv("circle", { cx: CX, cy: CY, r: 278, fill: "#131e22", stroke: "#2c1b08", "stroke-width": "3" }, svg);
-
-      const selOuterIdx = sealOuterIndex(SEALS[activeSeal]);
-
-      for (let i = 0; i < 12; i++) {
-        const aDiv = i * 30 - 15;
-        const [x1, y1] = polar(278, aDiv);
-        const [x2, y2] = polar(342, aDiv);
-        sv("line", { x1, y1, x2, y2, stroke: "rgba(35,20,6,0.55)", "stroke-width": "2" }, svg);
-
-        const [lx, ly] = polar(310, i * 30);
-        if (i === selOuterIdx) {
-          sv("circle", { cx: lx, cy: ly, r: 21, fill: "rgba(255,232,163,0.28)", stroke: "#ffeaad", "stroke-width": "2.2" }, svg);
-        }
-        const t = sv("text", {
-          x: lx, y: ly + 1, "text-anchor": "middle", "dominant-baseline": "central",
-          "font-family": "Marcellus, Georgia, serif", "font-size": "32", "font-weight": "700",
-          fill: i === selOuterIdx ? "#fff9e6" : "#f8e4be",
-          stroke: "#261606", "stroke-width": "2.5", "paint-order": "stroke"
-        }, svg);
-        t.textContent = OUTER[i];
-      }
-
-      // 2. MIDDLE ROTATABLE RING (r=194..274)
-      const gMid = sv("g", { class: "ring-drag", "data-ring": "mid" }, svg);
-      sv("circle", { cx: CX, cy: CY, r: 274, fill: "url(#g-d-mid)", stroke: "#d99843", "stroke-width": "2.6" }, gMid);
-      sv("circle", { cx: CX, cy: CY, r: 194, fill: "#121d21", stroke: "#101b1e", "stroke-width": "3" }, gMid);
-
-      MID.forEach((m, k) => {
-        const slot = mod12(k + rotM);
-        const aDiv = slot * 30 - 15;
-        const [x1, y1] = polar(194, aDiv);
-        const [x2, y2] = polar(274, aDiv);
-        sv("line", { x1, y1, x2, y2, stroke: "rgba(218,165,86,0.28)", "stroke-width": "1.6" }, gMid);
-
-        const [sx, sy] = polar(234, slot * 30);
-        const isHi = SEALS[activeSeal].kind === "mid" && SEALS[activeSeal].val === m.id;
-        if (isHi) sv("circle", { cx: sx, cy: sy, r: 24, fill: "rgba(240,190,110,0.26)", stroke: "#ffdf9c", "stroke-width": "2.2" }, gMid);
-        const icG = sv("g", { transform: `translate(${sx} ${sy}) scale(1.15)` }, gMid);
-        sv("path", { d: m.d, fill: "none", stroke: isHi ? "#fff7da" : "#f0cb82", "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round" }, icG);
-      });
-
-      // 3. INNER ROTATABLE RING (r=106..190)
-      const gIn = sv("g", { class: "ring-drag", "data-ring": "in" }, svg);
-      sv("circle", { cx: CX, cy: CY, r: 190, fill: "url(#g-d-in)", stroke: "#f0be6e", "stroke-width": "2.6" }, gIn);
-      sv("circle", { cx: CX, cy: CY, r: 106, fill: "#18252a", stroke: "#2b1907", "stroke-width": "3" }, gIn);
-
-      INNER.forEach((num, k) => {
-        const slot = mod12(k + rotI);
-        const aDiv = slot * 30 - 15;
-        const [x1, y1] = polar(106, aDiv);
-        const [x2, y2] = polar(190, aDiv);
-        sv("line", { x1, y1, x2, y2, stroke: "rgba(35,20,6,0.45)", "stroke-width": "1.6" }, gIn);
-
-        const [nx, ny] = polar(148, slot * 30);
-        const isHi = SEALS[activeSeal].kind === "in" && SEALS[activeSeal].val === num;
-        if (isHi) sv("circle", { cx: nx, cy: ny, r: 22, fill: "rgba(255,240,196,0.28)", stroke: "#fff2c6", "stroke-width": "2.2" }, gIn);
-        const nt = sv("text", {
-          x: nx, y: ny + 1, "text-anchor": "middle", "dominant-baseline": "central",
-          "font-family": "Marcellus, Georgia, serif", "font-size": num.length > 3 ? "18" : "22", "font-weight": "700",
-          fill: isHi ? "#fff" : "#fbead0"
-        }, gIn);
-        nt.textContent = num;
-      });
-
-      // Sightline ray for the currently selected seal (subtle golden guide)
-      const sightDeg = sectorAngle(selOuterIdx);
-      const rStart = SEALS[activeSeal].kind === "mid" ? 210 : 122;
-      const [rx1, ry1] = polar(rStart, sightDeg);
-      const [rx2, ry2] = polar(344, sightDeg);
-      sv("line", { x1: rx1, y1: ry1, x2: rx2, y2: ry2, stroke: "#fff0ba", "stroke-width": "2.5", "stroke-dasharray": "6 6", opacity: "0.75", "pointer-events": "none" }, svg);
-
-      // Center ornamental bronze medallion
-      sv("circle", { cx: CX, cy: CY, r: 96, fill: "#132026", stroke: "#d99843", "stroke-width": "2.5" }, svg);
-      sv("circle", { cx: CX, cy: CY, r: 80, fill: "none", stroke: "rgba(218,165,86,0.35)", "stroke-width": "1.5", "stroke-dasharray": "4 6" }, svg);
-      const hubTop = sv("text", { x: CX, y: CY - 24, "text-anchor": "middle", "font-family": "Alegreya Sans, sans-serif", "font-size": "14", fill: "#9fb0ab" }, svg);
-      hubTop.textContent = "Selo selecionado";
-      const hubVal = sv("text", { x: CX, y: CY + 20, "text-anchor": "middle", "font-family": "Marcellus, Georgia, serif", "font-size": "40", "font-weight": "700", fill: "#ffdf9c" }, svg);
-      hubVal.textContent = OUTER[selOuterIdx];
-
-      const solUnder = OUTER[mod12(0 + rotM)];
-      const ixSlot = mod12(8 + rotI);
-      const symAboveIX = MID[mod12(ixSlot - rotM)].id;
-      $("disc-stat").textContent = done ? "Decifrado ✓" : `Sol → ${solUnder} · IX sob ${symAboveIX}`;
-
-      // Drag rotation on middle and inner rings
-      const attachDrag = (el, which) => {
-        el.addEventListener("pointerdown", e => {
-          if (done) return;
-          e.preventDefault();
-          const b = svg.getBoundingClientRect();
-          const angOf = ev => {
-            const px = (ev.clientX - b.left) * 800 / b.width - CX;
-            const py = (ev.clientY - b.top) * 800 / b.height - CY;
-            return Math.atan2(py, px) * 180 / Math.PI;
-          };
-          const startAng = angOf(e);
-          const startRot = which === "mid" ? rotM : rotI;
-          const move = ev => {
-            const delta = angOf(ev) - startAng;
-            const steps = Math.round(delta / 30);
-            const next = mod12(startRot + steps);
-            if (which === "mid" && next !== rotM) { rotM = next; renderDisc(); }
-            if (which === "in" && next !== rotI) { rotI = next; renderDisc(); }
-          };
-          const up = () => {
-            window.removeEventListener("pointermove", move);
-            window.removeEventListener("pointerup", up);
-            window.removeEventListener("pointercancel", up);
-          };
-          window.addEventListener("pointermove", move);
-          window.addEventListener("pointerup", up);
-          window.addEventListener("pointercancel", up);
-        });
-      };
-      attachDrag(gMid, "mid");
-      attachDrag(gIn, "in");
-    }
-
-    $("disc-m-ccw").addEventListener("click", () => { if (!done) { rotM = mod12(rotM - 1); renderDisc(); } });
-    $("disc-m-cw").addEventListener("click", () => { if (!done) { rotM = mod12(rotM + 1); renderDisc(); } });
-    $("disc-i-ccw").addEventListener("click", () => { if (!done) { rotI = mod12(rotI - 1); renderDisc(); } });
-    $("disc-i-cw").addEventListener("click", () => { if (!done) { rotI = mod12(rotI + 1); renderDisc(); } });
-
-    $("disc-form").addEventListener("submit", e => {
-      e.preventDefault();
-      if (done) return;
-      const val = $("disc-input").value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase();
-      if (!val) return;
-      if (val === "NORTE") {
-        done = true;
-        rotM = 11; rotI = 8;
-        markSolved("disco");
-        renderDisc();
-        setStatus("disc-status", "ok", "Palavra-chave correta: NORTE! Os anéis travam com precisão mecânica.");
-        renderVictory("disc-victory", "disco", "Mensagem decifrada: NORTE!",
-          "Calibrando o Sol no lado oposto de M (sob V) e alinhando a hora IX sob a Âncora (em L), os cinco selos revelam exatamente: Chama (N) · XII (O) · Espiral (R) · III (T) · Lança (E).",
-          resetDisc);
-      } else {
-        setStatus("disc-status", "warn", `"${val}" não destrava o selo. Confira as duas regras de calibração no bilhete e toque em cada selo para checar a letra no anel externo.`);
-      }
-    });
-
-    function resetDisc() {
-      rotM = 3; rotI = 1; activeSeal = 0; hints = 0; done = false;
-      $("disc-input").value = "";
-      $("disc-victory").hidden = true;
-      setStatus("disc-status", "info", "Gire primeiro o anel dos símbolos e depois o anel das horas. Toque em qualquer um dos 5 selos para conferir a letra alinhada no anel externo.");
-      renderHints("disc-hints", "disc-hint", HINTS, 0);
-      renderSeals();
-      renderDisc();
-    }
-
-    $("disc-hint").addEventListener("click", () => { if (hints < HINTS.length) { hints++; renderHints("disc-hints", "disc-hint", HINTS, hints); } });
-    $("disc-reset").addEventListener("click", resetDisc);
-    renderHints("disc-hints", "disc-hint", HINTS, 0);
-    renderSeals();
-    renderDisc();
-  })();
+  window.PUZZLE_CORE = {
+    NS, $, sv, h, foley,
+    markSolved, setStatus, renderHints, renderVictory, showTab,
+    isTabActive: key => activeTab === key,
+    registerTabHook: (key, fn) => { tabHooks[key] = fn; fn(activeTab === key); }
+  };
+
+  showTab(location.hash.slice(1) || "mapa");
+  updateProgressUI();
 })();
 </script>
+<script defer src="./assets/puzzles-teste/p1-mapa.js"></script>
+<script defer src="./assets/puzzles-teste/p2-balanca.js"></script>
+<script defer src="./assets/puzzles-teste/p3-espelhos.js"></script>
+<script defer src="./assets/puzzles-teste/p4-porteiros.js"></script>
+<script defer src="./assets/puzzles-teste/p5-astrolabio.js"></script>
 </body>
 </html>
