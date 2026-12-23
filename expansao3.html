@@ -43,10 +43,10 @@ const BOM=["A presença","A surpresa","A luta","A escolha","O mistério","O luga
 const MOT=["Pesado demais","Leve demais","Previsível","Sem graça","Não faz sentido","Faltou escolha minha"];
 const URLB="https://bfommmrznwqhxnkpfjla.supabase.co/rest/v1/gmrpg_docs",KEY="sb_publishable_U3KwXKnyb92OQyEjYwSBHA_qs9nfImW",H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},CAM="sync/expansao-3",LK="gmrpg-expansao-3";
 const $=s=>document.getElementById(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-let V={},i=0,r,sujo=false,tm=0,ocup=false,denovo=false;
+let V={},i=0,r,sujo=false,tm=0,ocup=false,denovo=false,falta=false;
 try{V=JSON.parse(localStorage.getItem(LK))||{}}catch(e){}
 const local=()=>{try{localStorage.setItem(LK,JSON.stringify(V))}catch(e){}},junta=o=>{for(const k in o||{})if(!V[k]||(o[k].t||0)>(V[k].t||0))V[k]=o[k]};
-async function ler(){const x=await fetch(URLB+"?select=data&path=eq."+encodeURIComponent(CAM),{headers:H,cache:"no-store"});if(!x.ok)throw 0;const d=await x.json();junta(d[0]&&d[0].data.votos)}
+async function ler(){const x=await fetch(URLB+"?select=data&path=eq."+encodeURIComponent(CAM),{headers:H,cache:"no-store"});if(!x.ok)throw 0;const d=await x.json(),W=d[0]&&d[0].data.votos||{};falta=Object.keys(V).some(k=>!W[k]||(W[k].t||0)<(V[k].t||0));junta(W)}
 async function salvar(){if(ocup){denovo=true;return}ocup=true;
  try{await ler();local();const x=await fetch(URLB+"?on_conflict=path",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{path:CAM,data:{v:1,at:new Date().toISOString(),votos:V}}])});if(!x.ok)throw 0;$("st").textContent="Respostas salvas para o Mestre"}
  catch(e){$("st").textContent="Sem conexão: guardado neste aparelho, envio de novo em 15 s";clearTimeout(tm);tm=setTimeout(salvar,15000)}
@@ -96,7 +96,9 @@ function fim(){guarda();const f=$("fim"),L=D.filter(d=>V[d.id]&&V[d.id].n!=null)
  f.replaceChildren(...P)}
 document.querySelectorAll(".v button").forEach(b=>b.onclick=()=>{r.n=+b.dataset.v;r.m=[];sujo=true;pinta()});
 $("ob").oninput=()=>{r.o=$("ob").value;sujo=true};$("prox").onclick=()=>{guarda();i<D.length-1?mostra(i+1):fim()};$("volta").onclick=()=>{guarda();mostra(i-1)};$("ver").onclick=fim;
-addEventListener("pagehide",guarda);addEventListener("visibilitychange",()=>{if(document.hidden)guarda()});
+const sai=()=>{guarda();if(!Object.keys(V).length)return;fetch(URLB+"?on_conflict=path",{method:"POST",keepalive:true,headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{path:CAM,data:{v:1,at:new Date().toISOString(),votos:V}}])}).catch(()=>{})};
+const confere=()=>ler().then(()=>{local();if(falta)salvar()});
+addEventListener("pagehide",sai);addEventListener("visibilitychange",()=>{if(document.hidden)sai();else confere().catch(()=>{})});addEventListener("online",()=>confere().catch(()=>{}));
 const comeco=()=>{const k=D.findIndex(d=>!V[d.id]||V[d.id].n==null);k<0?fim():mostra(k)};comeco();
-const n0=Object.keys(V).length;ler().then(()=>{local();if(Object.keys(V).length>n0&&!sujo&&r.n==null)comeco()}).catch(()=>{});
+const n0=Object.keys(V).length;confere().then(()=>{if(Object.keys(V).length>n0&&!sujo&&r.n==null)comeco()}).catch(()=>{});
 </script></body></html>
