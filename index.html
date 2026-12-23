@@ -239,7 +239,7 @@ main{padding:24px 0 60px}
   <div class="card"><h2>Cenário</h2><p id="scen" class="empty">Nenhum cenário em andamento.</p><p id="music"></p></div>
  </div>
  <div class="card" id="trc" data-s="off" data-m="p"><div class="tr-np" aria-live="polite"><div class="tr-ic" id="tr-ic"></div><div><div class="tr-k" id="tr-k"><span class="tr-chip">Em silêncio</span></div><div class="tr-l" id="tr-l">Trilha sonora</div><div class="tr-n" id="tr-n"></div><div class="tr-at" id="tr-at"></div></div><div class="tr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
- <div class="tr-b"><a class="tr-go" id="tr-go" href="https://fabricio1974.github.io/OneShotPandora/musicrpg/#mestre-icaro" target="_blank" rel="noopener">▶ Abrir Trilha do Mestre</a>
+ <div class="tr-b"><button type="button" class="tr-go" id="tr-liga" style="width:100%;border:0;cursor:pointer">▶ Ligar a música aqui</button><p class="tr-n" id="tr-som" style="color:var(--mut);margin:10px 0 0"></p><a id="tr-go" href="https://fabricio1974.github.io/OneShotPandora/musicrpg/#mestre-icaro" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:14px">Abrir o Music RPG completo em outra aba</a>
  <p class="tr-tip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>A música toca na aba do Music RPG, e o volume se ajusta lá. Este painel não toca som: só mostra o que o Mestre escolheu, e muda sozinho quando ele troca a cena.</span></p>
  <details><summary>Ouvir um cenário por conta própria (Calma e Combate)</summary><div class="tr" id="trilha"></div></details></div></div>
  <div class="card" id="combate" style="margin-top:16px;scroll-margin-top:56px"><h2 id="ctitle">Combate</h2><div id="cg" hidden><div class="cg-h" id="cg-h"></div><div id="cg-tm"></div><div class="cg-s" id="cg-s" aria-label="Ordem de iniciativa"></div></div><p class="mut" id="cround"></p><div id="foes" class="grid"></div><div id="grid"></div><p class="mut" id="cpos"></p></div>
@@ -1305,16 +1305,34 @@ function render(){
  $("tr-n").textContent=[d.faixa?`♫ ${d.faixa}`:"",d.nota||""].filter(Boolean).join(" — ");
  const a=ago(d.at);$("tr-at").textContent=a?`Mudou ${a}`:"";
  $("mnt").textContent=s==="off"?"—":(s==="low"?modo+" ·baixo":modo);
- mn.setAttribute("aria-label",s==="off"?"Trilha: em silêncio":`Trilha: ${nome||"tocando"}, modo ${modo}. Abrir painel da trilha`);
+ mn.setAttribute("aria-label",s==="off"?"Trilha: em silêncio":`Trilha: ${nome||"tocando"}, modo ${modo}. Ligar ou mostrar o player`);
  mn.title=s==="off"?"Trilha em silêncio":`${nome} · ${modo}${d.nota?" — "+d.nota:""}`;
 }
-mn.onclick=()=>{const b=document.querySelector('#tabs button[data-v=agora]');if(b&&b.getAttribute("aria-selected")!=="true")b.click();
+/* ----- player dentro do próprio site: o Music RPG roda numa janelinha, sem precisar de outra aba ----- */
+const LSM="gmrpg-musica-on";let dock=null,aberto=false;const guarda=v=>{try{localStorage.setItem(LSM,v?"1":"0")}catch(e){}};
+function mostra(v){aberto=v;if(dock)Object.assign(dock.style,v?{opacity:1,pointerEvents:"auto",transform:"none"}:{opacity:0,pointerEvents:"none",transform:"translateY(-8px)"})}
+function ligaMus(ver){if(!dock){dock=document.createElement("div");dock.id="mus-dock";dock.style.cssText="position:fixed;top:62px;right:12px;width:min(350px,calc(100vw - 24px));height:124px;z-index:900;border-radius:14px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.45);border:1px solid rgba(224,178,122,.6);background:#12252e;transition:opacity .2s,transform .2s";
+  const f=document.createElement("iframe");f.title="Trilha do Mestre";f.allow="autoplay; encrypted-media; screen-wake-lock";f.src=base+"#mestre-icaro";f.style.cssText="width:100%;height:100%;border:0;display:block";dock.append(f);document.body.append(dock)}
+ guarda(true);mostra(ver);pintaLiga()}
+function desligaMus(){if(dock){dock.remove();dock=null}aberto=false;guarda(false);pintaLiga()}
+function pintaLiga(){const b=$("tr-liga");if(b)b.textContent=dock?(aberto?"Esconder o player":"Mostrar o player"):"▶ Ligar a música aqui"}
+$("tr-liga").onclick=()=>dock?(mostra(!aberto),pintaLiga()):ligaMus(true);
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.musicrpg==="desligou")desligaMus()});
+/* estava ligada da última vez: o primeiro toque em qualquer lugar da página religa (o navegador exige um toque) */
+try{if(localStorage.getItem(LSM)==="1"){const t=e=>{removeEventListener("pointerup",t,true);if(!dock&&!(e.target.closest&&e.target.closest("#tr-liga,#mn")))ligaMus(false)};addEventListener("pointerup",t,true)}}catch(e){}
+/* o que o player respondeu: se está tocando mesmo */
+function som(d){const e=$("tr-som");if(!e)return;const v=d&&Date.now()-Date.parse(d.at||0)<150000;
+ e.textContent=!v||!d.on?"A música está desligada neste momento.":d.bloqueado?"O navegador bloqueou o som: abra o player e toque no botão.":d.tocando?"Tocando: "+(d.faixa||"música"):"O player está ligado, mas pausado."}
+setInterval(()=>som(ultSom),20000);let ultSom=null;
+mn.onclick=()=>{if(dock){mostra(!aberto);pintaLiga()}else ligaMus(true)};
+const irTrilha=()=>{const b=document.querySelector('#tabs button[data-v=agora]');if(b&&b.getAttribute("aria-selected")!=="true")b.click();
  requestAnimationFrame(()=>card.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"}))};
 setInterval(()=>{if(cur&&!document.hidden){const a=ago(cur.at);$("tr-at").textContent=a?`Mudou ${a}`:""}},60000);
 render();
 (async()=>{const db=await window.claude?.use?.("db");if(!db)return;
  __S(db).doc("music/now").onSnapshot(s=>{try{cur=s.exists?s.data():null;render()}catch(e){console.warn("trilha",e)}});
- __S(db).doc("music/scenes").onSnapshot(s=>{try{if(s.exists){const d=s.data();if(/^https:\/\//.test(d.base||""))base=d.base;list=Array.isArray(d.list)?d.list:[]}render()}catch(e){console.warn("trilha",e)}})})();
+ __S(db).doc("music/scenes").onSnapshot(s=>{try{if(s.exists){const d=s.data();if(/^https:\/\//.test(d.base||""))base=d.base;list=Array.isArray(d.list)?d.list:[]}render()}catch(e){console.warn("trilha",e)}});
+ __S(db).doc("sync/musica").onSnapshot(s=>{ultSom=s.exists?s.data():null;som(ultSom)})})();
 }
 </script>
 

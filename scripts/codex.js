@@ -181,7 +181,7 @@
 
   /* 4. Ícones game-icons nos cabeçalhos dos cards principais + Botão da Trilha */
   const trGo = document.getElementById("tr-go");
-  if (trGo) trGo.innerHTML = GI("music") + "<span>Abrir Trilha do Mestre</span>";
+  /* o botão da trilha é escrito em index.html */
 
   const scen = document.getElementById("scen");
   const scnCard = scen && scen.closest(".card");
