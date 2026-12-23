@@ -1,0 +1,1826 @@
+[
+{
+"id": "bandido-01",
+"tipo": "bandido",
+"img": "./assets/camp/93553484f4c4bfcf83dadcc42c0d948b.jpg",
+"desc": "capuz e lenço vermelho, escudo, facão",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-02",
+"tipo": "bandido",
+"img": "./assets/camp/06243f5794919d7f7168d54812aee316.jpg",
+"desc": "chapéu preto, capa e espada",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-03",
+"tipo": "bandido",
+"img": "./assets/camp/dff5c16756f21921dcff4345ed10143e.jpg",
+"desc": "cabelo comprido, gola de pele, chefe",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-04",
+"tipo": "bandido",
+"img": "./assets/camp/df65fc9b8855e02e9e3f6f86bd69d4ee.jpg",
+"desc": "careca de colete, punhos juntos",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-05",
+"tipo": "bandido",
+"img": "./assets/camp/18b7466a0773c38ddba034a7d3039a56.jpg",
+"desc": "barbudo desgrenhado, faca",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-06",
+"tipo": "bandido",
+"img": "./assets/camp/c4e242a32e2c7af5998cebbc44123bc2.jpg",
+"desc": "agachado, duas facas, tranças",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-07",
+"tipo": "bandido",
+"img": "./assets/camp/2079c1b998c94dce4790890482ef4e9c.jpg",
+"desc": "colete preto, lenço vermelho no braço",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-08",
+"tipo": "bandido",
+"img": "./assets/camp/551a22e6252b1fc56f0be3eafd660457.jpg",
+"desc": "capuz vermelho, couraça, espada",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-09",
+"tipo": "bandido",
+"img": "./assets/camp/60c6d7f154bf94ce91d8f611fe8334bf.jpg",
+"desc": "grandalhão de peito nu, cimitarra no ombro",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-10",
+"tipo": "bandido",
+"img": "./assets/camp/3ca64fb0c00877edb81985e3e39a0f88.jpg",
+"desc": "mascarado de facas gêmeas",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-11",
+"tipo": "bandido",
+"img": "./assets/camp/ed93040febdc7cdbe4aaa07ec8bb2730.jpg",
+"desc": "agachado, capuz, lâmina verde",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-12",
+"tipo": "bandido",
+"img": "./assets/camp/2fec2c6ee21c507f7e5aeedc99d86ebb.jpg",
+"desc": "careca, lança e escudo redondo",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-13",
+"tipo": "bandido",
+"img": "./assets/camp/9a0b6cc04eadd0d35705f4e1951e6e04.jpg",
+"desc": "tapa-olho, sem camisa",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-14",
+"tipo": "bandido",
+"img": "./assets/camp/d594d4a2f3356258d4ae5d43abb563a8.jpg",
+"desc": "capuz cinza, adaga longa",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-15",
+"tipo": "bandido",
+"img": "./assets/camp/07f009e33bea18dfd201746a38956349.jpg",
+"desc": "capuz verde, magro, facas",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-16",
+"tipo": "bandido",
+"img": "./assets/camp/4c21aac0fe95ba2a803462638f1d16e3.jpg",
+"desc": "retrato, venda no olho, cansado",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-17",
+"tipo": "bandido",
+"img": "./assets/camp/f6ea95deecb49a9f16f5e175dda721df.jpg",
+"desc": "gordo de capa, moeda na mão",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-18",
+"tipo": "bandido",
+"img": "./assets/camp/76e8027204a221db4e83d75e4c1df032.jpg",
+"desc": "negro de cota escura, espada curta",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-19",
+"tipo": "bandido",
+"img": "./assets/camp/4f519e830ecdf2ffadbfe6d63d6cf12e.jpg",
+"desc": "loiro, taco de madeira",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-20",
+"tipo": "bandido",
+"img": "./assets/camp/9bc61cdaf35fa1eb8a22ba1b10f8c75c.jpg",
+"desc": "retrato, barba ruiva, encostado no muro",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-21",
+"tipo": "bandido",
+"img": "./assets/camp/9db7eb23e4ac91956469d67095e5a3fe.jpg",
+"desc": "lenço vermelho na cabeça, espadão",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-22",
+"tipo": "bandido",
+"img": "./assets/camp/319acd3d0cd9224dbeadc5efa9a97867.jpg",
+"desc": "corcunda, cutelo",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-23",
+"tipo": "bandido",
+"img": "./assets/camp/05b96bb22124f96c59eea64dfcc2edc7.jpg",
+"desc": "mascarado, clava de pregos",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-24",
+"tipo": "bandido",
+"img": "./assets/camp/62df646aafe167d531151c0e182e5161.jpg",
+"desc": "garrafa na mão, sorriso",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-25",
+"tipo": "bandido",
+"img": "./assets/camp/2c3dce21a31747983b500eeac6cc66ee.jpg",
+"desc": "fortão ruivo, mãos enfaixadas",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-26",
+"tipo": "bandido",
+"img": "./assets/camp/e64be14d7fdcbc21ec8a64aee730f3e8.jpg",
+"desc": "rapaz adulto, colete aberto, sabre",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-27",
+"tipo": "bandido",
+"img": "./assets/camp/4820cfc449f7e2fdad9a1814e8bd43ff.jpg",
+"desc": "ajoelhado, capa vinho",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-28",
+"tipo": "bandido",
+"img": "./assets/camp/5e714ec6f21ab17cf3a8dfaa17d127f0.jpg",
+"desc": "retrato, brutamontes, sem camisa",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-29",
+"tipo": "bandido",
+"img": "./assets/camp/eccef8910f89e05b596419d1b2a0de72.jpg",
+"desc": "encapuzado marrom, espera",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandido-30",
+"tipo": "bandido",
+"img": "./assets/camp/4ad29fdc3c09d226cd70355e83b50283.jpg",
+"desc": "porrete enorme, risada",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-01",
+"tipo": "guarda",
+"img": "./assets/camp/a8c2dc90d982458796db6a23b96e140f.jpg",
+"desc": "lanceiro simples",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-02",
+"tipo": "guarda",
+"img": "./assets/camp/278b8d1581382c745c59bf5f17d0293a.jpg",
+"desc": "elmo largo, na rua da vila",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-03",
+"tipo": "guarda",
+"img": "./assets/camp/681327ff36a2a31b247bd5757b26839c.jpg",
+"desc": "lança, escudo vermelho",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-04",
+"tipo": "guarda",
+"img": "./assets/camp/00ae30d17431227083571d9661cc374b.jpg",
+"desc": "gordo de guarda, espada no ombro",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-05",
+"tipo": "guarda",
+"img": "./assets/camp/0ff4f22817675c0b2ede690816db6563.jpg",
+"desc": "lanceiro de azul",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-06",
+"tipo": "guarda",
+"img": "./assets/camp/264e89e43bec60a41e97542ba4c27f46.jpg",
+"desc": "chapéu de aba, escudo de madeira",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-07",
+"tipo": "guarda",
+"img": "./assets/camp/4ef3cd86933deb28c7738cc9bee4ef3d.jpg",
+"desc": "capitão, armadura verde e ouro",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-08",
+"tipo": "guarda",
+"img": "./assets/camp/48590179d47003d9825d366f070ea4ee.jpg",
+"desc": "arqueiro de azul",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-09",
+"tipo": "guarda",
+"img": "./assets/camp/81b040867d2fbd12434a482c2d394dc1.jpg",
+"desc": "escudo grande, colina verde",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-10",
+"tipo": "guarda",
+"img": "./assets/camp/fe3177394f3396822b90b4908fab8310.jpg",
+"desc": "alabardeiro de vermelho e branco",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-11",
+"tipo": "guarda",
+"img": "./assets/camp/6bd444f09584153b076d731ec6a7bd73.jpg",
+"desc": "ronda da noite, lanterna, capa azul",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-12",
+"tipo": "guarda",
+"img": "./assets/camp/1911379788ccf01ed4e20bfbcc19e354.jpg",
+"desc": "retrato, sentinela na muralha",
+"wide": false,
+"usada": null
+},
+{
+"id": "guarda-13",
+"tipo": "guarda",
+"img": "./assets/camp/5b3967aba5f3cbb41f7a388feccf4eb0.jpg",
+"desc": "ronda da noite, lanterna erguida, capa verde",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-01",
+"tipo": "marinheiro",
+"img": "./assets/camp/1abedc143f1b0fce485ca05cc240d067.jpg",
+"desc": "no convés, casaco vermelho",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-02",
+"tipo": "marinheiro",
+"img": "./assets/camp/f3d62c020b3b4bccf24f455fa4e49315.jpg",
+"desc": "capitão de casaco azul e ouro",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-03",
+"tipo": "marinheiro",
+"img": "./assets/camp/300bfc99f378c70c9f1ee1fc3e14659f.jpg",
+"desc": "arpoador velho, muitos arpões",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-04",
+"tipo": "marinheiro",
+"img": "./assets/camp/0606cd124411711f70e27eb108465814.jpg",
+"desc": "na praia, camisa rosa, tranquilo",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-05",
+"tipo": "marinheiro",
+"img": "./assets/camp/1c347352da8973c329d9f97064bd1fe2.jpg",
+"desc": "no mastro, espada erguida",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-06",
+"tipo": "marinheiro",
+"img": "./assets/camp/dec181d6960aa848fb8caf216f25f8da.jpg",
+"desc": "sentado em barril, chapéu de pluma",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-07",
+"tipo": "marinheiro",
+"img": "./assets/camp/a6840a484045f1cd1560c1469dedc587.jpg",
+"desc": "casacão marrom, trabuco",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-08",
+"tipo": "marinheiro",
+"img": "./assets/camp/e61058e6174b86cca8bbc51e97ed8814.jpg",
+"desc": "arpão e corda, noite",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-09",
+"tipo": "marinheiro",
+"img": "./assets/camp/2b6b1e1fa94d0ad5883283488229f9f1.jpg",
+"desc": "loiro, gancho e corda",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-10",
+"tipo": "marinheiro",
+"img": "./assets/camp/f6763208565bb9375330d09c633845bb.jpg",
+"desc": "estivador com caixa no ombro",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-11",
+"tipo": "marinheiro",
+"img": "./assets/camp/239133c6701da94c6f9cfe2cb6dac3a4.jpg",
+"desc": "negro de colete vinho",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-12",
+"tipo": "marinheiro",
+"img": "./assets/camp/624983f28c0b9fc8241d2688c080b54b.jpg",
+"desc": "náufrago, cabelo ruivo comprido",
+"wide": false,
+"usada": null
+},
+{
+"id": "marinheiro-13",
+"tipo": "marinheiro",
+"img": "./assets/camp/dd74779fc3468e6542eed8f8239eebff.jpg",
+"desc": "velho negro de cabelo branco, colares",
+"wide": false,
+"usada": null
+},
+{
+"id": "mercenario-01",
+"tipo": "mercenario",
+"img": "./assets/camp/03d539e2c544eed9b88b55f0a480dbb8.jpg",
+"desc": "careca de armadura, manto vermelho",
+"wide": false,
+"usada": null
+},
+{
+"id": "mercenario-02",
+"tipo": "mercenario",
+"img": "./assets/camp/941cc30fb5d5c38e2b3e6e282b5d090a.jpg",
+"desc": "retrato, boina, armadura gasta",
+"wide": false,
+"usada": null
+},
+{
+"id": "mercenario-03",
+"tipo": "mercenario",
+"img": "./assets/camp/4ff0e975d7da8807dcd57d1da366187e.jpg",
+"desc": "gordo bondoso, avental de couro",
+"wide": false,
+"usada": null
+},
+{
+"id": "mercenario-04",
+"tipo": "mercenario",
+"img": "./assets/camp/36a67e5042e03d0caf344489b1feedfd.jpg",
+"desc": "fidalgo pesado, sentado",
+"wide": false,
+"usada": null
+},
+{
+"id": "mercenario-05",
+"tipo": "mercenario",
+"img": "./assets/camp/1656c98be4c3b8272b1b9015f4b6672f.jpg",
+"desc": "veterano de muitas bolsas, machadinha",
+"wide": false,
+"usada": null
+},
+{
+"id": "mercenario-06",
+"tipo": "mercenario",
+"img": "./assets/camp/d01c65e889cb458f103a335bb8f7188f.jpg",
+"desc": "caçador com cachorro",
+"wide": false,
+"usada": null
+},
+{
+"id": "mercenario-07",
+"tipo": "mercenario",
+"img": "./assets/camp/7aa1a1d953992021e01cb7bf1a5a7d9f.jpg",
+"desc": "espadão azul, colete aberto",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-01",
+"tipo": "aldeao",
+"img": "./assets/camp/d1a2e0d2e429d989b6a4892d016804f1.jpg",
+"desc": "rapaz ruivo com cajado",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-02",
+"tipo": "aldeao",
+"img": "./assets/camp/b7ee48fee1482cf0c27aa57a8aec21fa.jpg",
+"desc": "rapaz de lenço azul",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-03",
+"tipo": "aldeao",
+"img": "./assets/camp/4ddeaf37a07e34fbabbc020ae6f362e0.jpg",
+"desc": "homem com leitão",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-04",
+"tipo": "aldeao",
+"img": "./assets/camp/26b9176656f561ead2ca01c8b64c68c3.jpg",
+"desc": "mulher loira com balde",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-05",
+"tipo": "aldeao",
+"img": "./assets/camp/164640909796237b932233310652fd6c.jpg",
+"desc": "mulher com ancinho",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-06",
+"tipo": "aldeao",
+"img": "./assets/camp/d51f5b06fff3ce5a99d65162f471d86f.jpg",
+"desc": "velho com forcado",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-07",
+"tipo": "aldeao",
+"img": "./assets/camp/ec42dc9ea46f205f62c630fa8652de92.jpg",
+"desc": "mulher com verduras",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-08",
+"tipo": "aldeao",
+"img": "./assets/camp/2f679fd55f94dbf6e53362948b805945.jpg",
+"desc": "mulher de vestido vinho",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-09",
+"tipo": "aldeao",
+"img": "./assets/camp/9fb9777f0efb0aeab51de9030204fefd.jpg",
+"desc": "velho gordo de bengala",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-10",
+"tipo": "aldeao",
+"img": "./assets/camp/ff1fdd6df320ab0649487d874ef61e91.jpg",
+"desc": "viajante magro, colete",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-11",
+"tipo": "aldeao",
+"img": "./assets/camp/2eaa695cb0e5a8bae0267a11bc556017.jpg",
+"desc": "homem com foice",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-12",
+"tipo": "aldeao",
+"img": "./assets/camp/ee4214254694f1772d10c047ec749d8e.jpg",
+"desc": "velha com cesto de uvas",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-13",
+"tipo": "aldeao",
+"img": "./assets/camp/d23ce5087c59592e27a186baff143c22.jpg",
+"desc": "mulher varrendo",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-14",
+"tipo": "aldeao",
+"img": "./assets/camp/a9c7bcfc3d046020b8d29e6321437941.jpg",
+"desc": "família de três, com medo",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-15",
+"tipo": "aldeao",
+"img": "./assets/camp/d4eeac27e253e21b7c11a74fea735e30.jpg",
+"desc": "velho ceifando ao sol",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-16",
+"tipo": "aldeao",
+"img": "./assets/camp/4f9d550ae2ac67f021e95fd90062d482.jpg",
+"desc": "mulher com cesto na cabeça",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-17",
+"tipo": "aldeao",
+"img": "./assets/camp/8092a56c5176e7f4def323ca62cb9e52.jpg",
+"desc": "mulher de avental, preocupada",
+"wide": false,
+"usada": null
+},
+{
+"id": "aldeao-18",
+"tipo": "aldeao",
+"img": "./assets/camp/54bcf075763f9e4ac04b601dd9e08b57.jpg",
+"desc": "homem de capuz com cajado",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-01",
+"tipo": "comercio",
+"img": "./assets/camp/df9e9a5fd97599cb9b695a45f0c97d2e.jpg",
+"desc": "açougueiro sorridente, avental vermelho",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-02",
+"tipo": "comercio",
+"img": "./assets/camp/36e69f5d4642f10e29662222eb121c1d.jpg",
+"desc": "taverneiro de capuz, copo na mão",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-03",
+"tipo": "comercio",
+"img": "./assets/camp/3aeab4489fbb6b89e5c8e30ce3649f6c.jpg",
+"desc": "taverneiro negro enxugando caneca",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-04",
+"tipo": "comercio",
+"img": "./assets/camp/f8c7fe9a16322396fb2e9f856a93de91.jpg",
+"desc": "gorducho com duas canecas",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-05",
+"tipo": "comercio",
+"img": "./assets/camp/1444f1ad4b14f1ea5d4421004d682eab.jpg",
+"desc": "dono de taverna, forno aceso",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-06",
+"tipo": "comercio",
+"img": "./assets/camp/1c435393888fc510b155d9afc1640c1d.jpg",
+"desc": "velho careca de colete",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-07",
+"tipo": "comercio",
+"img": "./assets/camp/09032bb0519fff03d6f4b512618584c6.jpg",
+"desc": "velho de bigode e boina",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-08",
+"tipo": "comercio",
+"img": "./assets/camp/4a5948038f1e8b09d0a4bdbeaa2a1620.jpg",
+"desc": "barbudo com caneca de metal",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-09",
+"tipo": "comercio",
+"img": "./assets/camp/2aca00a055ad047075135e740e5ac97a.jpg",
+"desc": "no balcão, à noite",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-10",
+"tipo": "comercio",
+"img": "./assets/camp/ee44cd0eac5f4ec67a674cc99db8d66a.jpg",
+"desc": "careca com barril no ombro",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-11",
+"tipo": "comercio",
+"img": "./assets/camp/d8ee6e7d0b5490abe2b1530ed9706112.jpg",
+"desc": "rico de casaco de pele, cachimbo",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-12",
+"tipo": "comercio",
+"img": "./assets/camp/1f04eb8afa03f15752b9337e46995212.jpg",
+"desc": "loiro bebendo, encrenca",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-13",
+"tipo": "comercio",
+"img": "./assets/camp/04fb26cc31abcfb38929795a008c8bcc.jpg",
+"desc": "dona de taverna, vestido azul",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-14",
+"tipo": "comercio",
+"img": "./assets/camp/3e4c0148497fa5cb3a5d3aa47bbc1384.jpg",
+"desc": "agiota de peles, olhar duro",
+"wide": false,
+"usada": null
+},
+{
+"id": "comercio-15",
+"tipo": "comercio",
+"img": "./assets/camp/03a37cc88afb7c3ece4b981bca0d2bce.jpg",
+"desc": "boticário de capuz, planta na mão",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-01",
+"tipo": "bandida",
+"img": "./assets/camp/cd4be81c4523f7899700e5f63dd8ae23.jpg",
+"desc": "tranças, braços cruzados, muro claro",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-02",
+"tipo": "bandida",
+"img": "./assets/camp/f281430f89d4e21640f89ab4b1c1072c.jpg",
+"desc": "loira, duas machadinhas",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-03",
+"tipo": "bandida",
+"img": "./assets/camp/514a0be48dfe55e6cd62f9fbb858d522.jpg",
+"desc": "casaco cinza, túnica vinho",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-04",
+"tipo": "bandida",
+"img": "./assets/camp/9f2b387be4b4f4a68eb758bbd33386c2.jpg",
+"desc": "lenço amarelo, deserto",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-05",
+"tipo": "bandida",
+"img": "./assets/camp/afecfc57bc2629ff98c30e872b67fb49.jpg",
+"desc": "lanterna, casaco comprido",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-06",
+"tipo": "bandida",
+"img": "./assets/camp/f078424fd225ed436b3f5ce70201992c.jpg",
+"desc": "cabelo raspado, besta no ombro",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-07",
+"tipo": "bandida",
+"img": "./assets/camp/985082d0fa3a480d3b348b5c38047552.jpg",
+"desc": "ruiva de capa cinza",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-08",
+"tipo": "bandida",
+"img": "./assets/camp/cf458f1b9a57939abde35eb1b3fa154a.jpg",
+"desc": "capuz verde, braçadeiras",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-09",
+"tipo": "bandida",
+"img": "./assets/camp/734ca1c740b366bc46042ba8b112916c.jpg",
+"desc": "capa roxa, gazua na mão",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-10",
+"tipo": "bandida",
+"img": "./assets/camp/352ac8f01a1cfebb48ac120e0594571a.jpg",
+"desc": "espada no ombro, couro gasto",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-11",
+"tipo": "bandida",
+"img": "./assets/camp/35d2e056b9b9783b998857265268ff0a.jpg",
+"desc": "cicatriz, faca, sorriso",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-12",
+"tipo": "bandida",
+"img": "./assets/camp/812833e2d91533c05bce1e330f22e44a.jpg",
+"desc": "duas espadas, colete marrom",
+"wide": false,
+"usada": null
+},
+{
+"id": "bandida-13",
+"tipo": "bandida",
+"img": "./assets/camp/6226ab810c6a1d746e767187e443890c.jpg",
+"desc": "cabelo curto rosa, capa vermelha",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-01",
+"tipo": "cultista",
+"img": "./assets/camp/fce1817ea45d57b5d2f016fafbdaa48a.jpg",
+"desc": "manto vermelho, vento",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-02",
+"tipo": "cultista",
+"img": "./assets/camp/c2816a78fa7e87d7dbeca4b5f7b961ac.jpg",
+"desc": "manto branco, sem rosto",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-03",
+"tipo": "cultista",
+"img": "./assets/camp/7262ef4ced35e74d0c06d32d265a2554.jpg",
+"desc": "máscara, mãos juntas",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-04",
+"tipo": "cultista",
+"img": "./assets/camp/99970ddba5bcf927ebaacfe5a93df00a.jpg",
+"desc": "manto laranja, bastão",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-05",
+"tipo": "cultista",
+"img": "./assets/camp/e4b8ad8f14501f2e394936e80c007f18.jpg",
+"desc": "pernas de pau, cajado",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-06",
+"tipo": "cultista",
+"img": "./assets/camp/f93bcf27861963b7ce8111d6e053b08e.jpg",
+"desc": "mulher de braços erguidos",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-07",
+"tipo": "cultista",
+"img": "./assets/camp/cc65725e59817bdfd6011992816a5454.jpg",
+"desc": "mago de vermelho com fumaça",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-08",
+"tipo": "cultista",
+"img": "./assets/camp/5026d09db0625e60765fb72cf6b9a9b9.jpg",
+"desc": "rosto branco, manto carmim",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-09",
+"tipo": "cultista",
+"img": "./assets/camp/e153058eef9653f1d77c906aa28dc140.jpg",
+"desc": "andarilho de véu preto e lança",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-10",
+"tipo": "cultista",
+"img": "./assets/camp/1d55fe80262fd9f2e430c66073aeeffc.jpg",
+"desc": "capuz preto rasgado, espada",
+"wide": false,
+"usada": null
+},
+{
+"id": "cultista-11",
+"tipo": "cultista",
+"img": "./assets/camp/8c9103ea84bdc3a7690caeae50e908aa.jpg",
+"desc": "pregador de braços abertos",
+"wide": false,
+"usada": null
+},
+{
+"id": "fera-01",
+"tipo": "fera",
+"img": "./assets/camp/1cc5d5a4986b58d14f846b34daea6563.jpg",
+"desc": "homem-javali em pé",
+"wide": false,
+"usada": null
+},
+{
+"id": "fera-02",
+"tipo": "fera",
+"img": "./assets/camp/172f640b11d59b74fca35e66b0e367e3.jpg",
+"desc": "fera de gelo com cauda de ferrão",
+"wide": false,
+"usada": null
+},
+{
+"id": "fera-03",
+"tipo": "fera",
+"img": "./assets/camp/fa8d9bef21ce8d557194a9234b80c55e.jpg",
+"desc": "javali-urso no mato",
+"wide": true,
+"usada": null
+},
+{
+"id": "fera-04",
+"tipo": "fera",
+"img": "./assets/camp/35ad9fbb58d8217e354f0759ce4b8e95.jpg",
+"desc": "javali enorme na neve",
+"wide": true,
+"usada": null
+},
+{
+"id": "fera-05",
+"tipo": "fera",
+"img": "./assets/camp/a40e5c17d5c5bc6c75bd522d96f9a25d.jpg",
+"desc": "lobo negro ferido",
+"wide": false,
+"usada": null
+},
+{
+"id": "fera-06",
+"tipo": "fera",
+"img": "./assets/camp/9a014e66cfec56ae661d896571ad7ecc.jpg",
+"desc": "javali em corrida, pelo comprido",
+"wide": true,
+"usada": null
+},
+{
+"id": "fera-07",
+"tipo": "fera",
+"img": "./assets/camp/ce4aef05faa1e37278d34bf32287acf7.jpg",
+"desc": "lobo com crina de espinhos",
+"wide": true,
+"usada": null
+},
+{
+"id": "fera-08",
+"tipo": "fera",
+"img": "./assets/camp/2021e148e514cb08287e3c9074640a45.jpg",
+"desc": "lobo azul de placas",
+"wide": true,
+"usada": null
+},
+{
+"id": "fera-09",
+"tipo": "fera",
+"img": "./assets/camp/0597a321f211898feac5639e0f7adb78.jpg",
+"desc": "javali preto entre folhas",
+"wide": true,
+"usada": null
+},
+{
+"id": "fera-10",
+"tipo": "fera",
+"img": "./assets/camp/fa7e014ee263f76d578199b53b3acec9.jpg",
+"desc": "porco-do-mato saltando",
+"wide": true,
+"usada": null
+},
+{
+"id": "fera-11",
+"tipo": "fera",
+"img": "./assets/camp/780e95bf62c9b349bc1e5b4cf1f38189.jpg",
+"desc": "javali de olho vermelho, close",
+"wide": false,
+"usada": null
+},
+{
+"id": "fera-12",
+"tipo": "fera",
+"img": "./assets/camp/ced089a97ee070ebf8feb4299446c2b9.jpg",
+"desc": "cão-hiena sem pelo",
+"wide": true,
+"usada": null
+},
+{
+"id": "monstro-01",
+"tipo": "monstro",
+"img": "./assets/camp/ce10af6ab7bcbaf9933374bacf74cef1.jpg",
+"desc": "troll de cajado numa trilha",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-02",
+"tipo": "monstro",
+"img": "./assets/camp/bf378c22ef8c0b7dcb7fbdac57e43c2e.jpg",
+"desc": "troll embaixo da ponte",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-03",
+"tipo": "monstro",
+"img": "./assets/camp/0a659a789e38984ff1f4dc5a6aad05cf.jpg",
+"desc": "troll do pântano",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-04",
+"tipo": "monstro",
+"img": "./assets/camp/3dc03ec8c1b896cfbce43da50036bb7e.jpg",
+"desc": "gigante triste na floresta",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-05",
+"tipo": "monstro",
+"img": "./assets/camp/54036f79cdcb530ab148114e0b181914.jpg",
+"desc": "ogro de pelo e marreta",
+"wide": true,
+"usada": null
+},
+{
+"id": "monstro-06",
+"tipo": "monstro",
+"img": "./assets/camp/7079cf538aee2f2800d5c4fcb7727398.jpg",
+"desc": "ogro cinza parado",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-07",
+"tipo": "monstro",
+"img": "./assets/camp/9d8208d3404097c5f162ac9ff506b7f1.jpg",
+"desc": "troll de machado",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-08",
+"tipo": "monstro",
+"img": "./assets/camp/9ec8f5598a762cf5f08743579aab7eb7.jpg",
+"desc": "goblin velho de cajado",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-09",
+"tipo": "monstro",
+"img": "./assets/camp/61e0eaa792d542074db2caf36da0b327.jpg",
+"desc": "troll magro com tronco",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-10",
+"tipo": "monstro",
+"img": "./assets/camp/1d3cd52681f8e19206872d34dbc09138.jpg",
+"desc": "troll d'água, manguezal",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-11",
+"tipo": "monstro",
+"img": "./assets/camp/1efa46d6b513db84f544c42f2aa7968b.jpg",
+"desc": "ogro soldado, martelo",
+"wide": false,
+"usada": null
+},
+{
+"id": "monstro-12",
+"tipo": "monstro",
+"img": "./assets/camp/9b92521482f3c34814373cc4205b8c27.jpg",
+"desc": "gigante peludo sentado",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-01",
+"tipo": "morto",
+"img": "./assets/camp/ebe5ae4e398a246502ea6661c2372a16.jpg",
+"desc": "capitão afogado com âncora",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-02",
+"tipo": "morto",
+"img": "./assets/camp/0b6d1f4d994246b5f973d44efb2599cc.jpg",
+"desc": "fantasma de lampião",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-03",
+"tipo": "morto",
+"img": "./assets/camp/be62d8b5ee765048fd039f6278b9214c.jpg",
+"desc": "pirata fantasma de gancho",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-04",
+"tipo": "morto",
+"img": "./assets/camp/7aa0fc9597c098482884dd4d5197210f.jpg",
+"desc": "morto alto na névoa",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-05",
+"tipo": "morto",
+"img": "./assets/camp/738a2090c3395e0bb281921e19125967.jpg",
+"desc": "cavaleiro fantasma",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-06",
+"tipo": "morto",
+"img": "./assets/camp/b89cbd85a6bdc5376235551c5bb811d9.jpg",
+"desc": "mortalha de dentes",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-07",
+"tipo": "morto",
+"img": "./assets/camp/88b1702fc066af66dcb4bfaa0a081e0e.jpg",
+"desc": "soldado morto roxo",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-08",
+"tipo": "morto",
+"img": "./assets/camp/63a570236ec67d1d373e807c66836ec7.jpg",
+"desc": "esqueleto dançarino",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-09",
+"tipo": "morto",
+"img": "./assets/camp/c27f89bd76aa5f52b20495f34dfcd947.jpg",
+"desc": "elmo vazio, muitas espadas",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-10",
+"tipo": "morto",
+"img": "./assets/camp/bb3a60c5ac9e6164b5e7648a85d0eaca.jpg",
+"desc": "guerreiro queimado, espada",
+"wide": false,
+"usada": null
+},
+{
+"id": "morto-11",
+"tipo": "morto",
+"img": "./assets/camp/8aea2a67e697f8c9ed189d11fd89f387.jpg",
+"desc": "vulto de poeira",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-01",
+"tipo": "rua",
+"img": "./assets/camp/7f2bbb7cbfe743da150e52e4709efdd5.jpg",
+"desc": "beco azul, gente ao fundo",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-02",
+"tipo": "rua",
+"img": "./assets/camp/91307d337ec4333da12fb8d8d7481bee.jpg",
+"desc": "escadaria vermelha entre casas",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-03",
+"tipo": "rua",
+"img": "./assets/camp/0177187ed1c066d7554b2f4cea38e465.jpg",
+"desc": "rua com neve à noite",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-04",
+"tipo": "rua",
+"img": "./assets/camp/984e8f5cd88400c2d7c172efdd65ee7a.jpg",
+"desc": "ruela com lanternas, luz quente",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-05",
+"tipo": "rua",
+"img": "./assets/camp/36f9d8a4f7deb82daf10a9199eefd413.jpg",
+"desc": "arco antigo, placa pendurada",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-06",
+"tipo": "rua",
+"img": "./assets/camp/9be0bd2dcbfdc166c2518a48c7678e42.jpg",
+"desc": "telhados sob a lua",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-07",
+"tipo": "rua",
+"img": "./assets/camp/9a53b4cb52bc203a0085ce2f54fba320.jpg",
+"desc": "canal ao entardecer",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-08",
+"tipo": "rua",
+"img": "./assets/camp/ebfeeb63cc4105e14b7a2577bdcac803.jpg",
+"desc": "vila no porto, noite",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-09",
+"tipo": "rua",
+"img": "./assets/camp/fc85270be9ed9de5cb13a33930cc4ea7.jpg",
+"desc": "armazém escuro",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-10",
+"tipo": "rua",
+"img": "./assets/camp/99e60e340dbbe7f0547c3c2fe4a55772.jpg",
+"desc": "casa grande na beira d'água",
+"wide": true,
+"usada": null
+},
+{
+"id": "rua-11",
+"tipo": "rua",
+"img": "./assets/camp/eac27759e4566c79ad7d0e661f479f1a.jpg",
+"desc": "mansão torta, nuvens",
+"wide": false,
+"usada": null
+},
+{
+"id": "rua-12",
+"tipo": "rua",
+"img": "./assets/camp/2520faa5a652ef0594bca9c002a7654d.jpg",
+"desc": "depósito com lampião",
+"wide": true,
+"usada": null
+},
+{
+"id": "trilha-01",
+"tipo": "trilha",
+"img": "./assets/camp/21a0c585bb4a26a639e74ea3413b0cca.jpg",
+"desc": "trilha na beira do penhasco",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-02",
+"tipo": "trilha",
+"img": "./assets/camp/638705763c3ee3629c48698c6dd6e1df.jpg",
+"desc": "porta na rocha",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-03",
+"tipo": "trilha",
+"img": "./assets/camp/36320c5a01f50ed6d9b9159c5e6b84d6.jpg",
+"desc": "ruína verde com cachoeira",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-04",
+"tipo": "trilha",
+"img": "./assets/camp/60f80cfb7f1e7e402e157dd17240f966.jpg",
+"desc": "desfiladeiro claro",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-05",
+"tipo": "trilha",
+"img": "./assets/camp/ecc206ead44641488bcd023032f6af74.jpg",
+"desc": "templo tomado pelo mato",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-06",
+"tipo": "trilha",
+"img": "./assets/camp/ab24f9b947d71e81b0629407552d5b95.jpg",
+"desc": "escada na neve",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-07",
+"tipo": "trilha",
+"img": "./assets/camp/775655d174095a4d8972d774bd8084a7.jpg",
+"desc": "caminho de pedra ao sol",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-08",
+"tipo": "trilha",
+"img": "./assets/camp/dc6193248908762e9a39a1e7761d8b9f.jpg",
+"desc": "gruta na floresta",
+"wide": true,
+"usada": null
+},
+{
+"id": "trilha-09",
+"tipo": "trilha",
+"img": "./assets/camp/f0397ef7f406c7825cdb49922493455f.jpg",
+"desc": "arco de pedra no bosque",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-10",
+"tipo": "trilha",
+"img": "./assets/camp/a56105917ebb05faf76d24bbb643bc78.jpg",
+"desc": "gruta com lago, vista de dentro",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-11",
+"tipo": "trilha",
+"img": "./assets/camp/639b7ff7ac13c856a24bd2ad8d15f01e.jpg",
+"desc": "escadas com luz dourada",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-12",
+"tipo": "trilha",
+"img": "./assets/camp/f95ab3cef3155e5b6e69220f408e8ca2.jpg",
+"desc": "caverna com saída para o verde",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-13",
+"tipo": "trilha",
+"img": "./assets/camp/4604258720c16eb8e580da3b83c4c781.jpg",
+"desc": "caverna com fresta de luz",
+"wide": false,
+"usada": null
+},
+{
+"id": "trilha-14",
+"tipo": "trilha",
+"img": "./assets/camp/809b5194a35d8bce896ad32a61b59364.jpg",
+"desc": "serra nevada",
+"wide": true,
+"usada": null
+},
+{
+"id": "interior-01",
+"tipo": "interior",
+"img": "./assets/camp/35adb588d0fdbe546f1f311a07ef7826.jpg",
+"desc": "taverna pequena, vela na mesa",
+"wide": false,
+"usada": null
+},
+{
+"id": "interior-02",
+"tipo": "interior",
+"img": "./assets/camp/c91477590b74751c11be0fc5e08fe6b8.jpg",
+"desc": "taverna clara, balcão e mesas",
+"wide": true,
+"usada": null
+},
+{
+"id": "interior-03",
+"tipo": "interior",
+"img": "./assets/camp/17aba3d813a60f60c0e8b630d0916796.jpg",
+"desc": "taverna cheia à noite",
+"wide": false,
+"usada": null
+},
+{
+"id": "interior-04",
+"tipo": "interior",
+"img": "./assets/camp/e616cc51a9ca5707c577f57eb5fd3731.jpg",
+"desc": "adega com bancos altos",
+"wide": true,
+"usada": null
+},
+{
+"id": "interior-05",
+"tipo": "interior",
+"img": "./assets/camp/66e727f555979862d0b38d56c911bf6c.jpg",
+"desc": "balcão de madeira limpo",
+"wide": false,
+"usada": null
+},
+{
+"id": "interior-06",
+"tipo": "interior",
+"img": "./assets/camp/1fe4c403215d9edd0f2240f113e213c5.jpg",
+"desc": "taverna escura com chifres",
+"wide": false,
+"usada": null
+},
+{
+"id": "interior-07",
+"tipo": "interior",
+"img": "./assets/camp/09f301fbc33a9a8b430db8378df986f2.jpg",
+"desc": "refeitório vazio, luz do dia",
+"wide": true,
+"usada": null
+},
+{
+"id": "interior-08",
+"tipo": "interior",
+"img": "./assets/camp/fe66ff94a0e909c6e99614340e280ba4.jpg",
+"desc": "quarto escuro, janela azul",
+"wide": true,
+"usada": null
+},
+{
+"id": "interior-09",
+"tipo": "interior",
+"img": "./assets/camp/b318f59bed1022d9f9ae87e37ca6c9fd.jpg",
+"desc": "mesa posta à luz de vela",
+"wide": false,
+"usada": null
+},
+{
+"id": "interior-10",
+"tipo": "interior",
+"img": "./assets/camp/2561cf39a42408794918c7a61c0dc468.jpg",
+"desc": "oficina em desordem",
+"wide": true,
+"usada": null
+},
+{
+"id": "povo-raro-01",
+"tipo": "povo-raro",
+"img": "./assets/camp/70b0bd311d0fa9788ac27c013030e7a4.jpg",
+"desc": "homem-gato viajante",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-02",
+"tipo": "povo-raro",
+"img": "./assets/camp/e8052cf6a39e215ce12ad4983e877924.jpg",
+"desc": "garça andarilha com cestos",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-03",
+"tipo": "povo-raro",
+"img": "./assets/camp/55b42e7cc65428c8acd3db6c00bfe074.jpg",
+"desc": "gato de óculos, folha de outono",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-04",
+"tipo": "povo-raro",
+"img": "./assets/camp/0853cd5eb844fe98fee85074ffa60f7e.jpg",
+"desc": "mercador-pássaro com corvo",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-05",
+"tipo": "povo-raro",
+"img": "./assets/camp/087ed9635374ea8d547a33098fc928c8.jpg",
+"desc": "bardo de pele verde",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-06",
+"tipo": "povo-raro",
+"img": "./assets/camp/3084d808765bf5a2fd72c2ba34004a83.jpg",
+"desc": "velho sapo sob a aurora",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-07",
+"tipo": "povo-raro",
+"img": "./assets/camp/ee63b6dc7999beb7248f31be2385587d.jpg",
+"desc": "raposa de capa, deserto",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-08",
+"tipo": "povo-raro",
+"img": "./assets/camp/c6376622d9cefcd8c4c548bbb5a96d72.jpg",
+"desc": "raposa com lampião",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-09",
+"tipo": "povo-raro",
+"img": "./assets/camp/5f300c150acbef2d7c2af88d98ba7a8d.jpg",
+"desc": "rato espadachim na neve",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-10",
+"tipo": "povo-raro",
+"img": "./assets/camp/6825383c98c06f7a9746806d2275af53.jpg",
+"desc": "raposa mascate, carroça",
+"wide": false,
+"usada": null
+},
+{
+"id": "povo-raro-11",
+"tipo": "povo-raro",
+"img": "./assets/camp/fa2bf3878aa029d8d91d21a1398b415a.jpg",
+"desc": "gato ruivo pirata",
+"wide": false,
+"usada": null
+},
+{
+"id": "anciao-01",
+"tipo": "anciao",
+"img": "./assets/camp/e4ff03f1cfba3408f666808a3ecc9b2c.jpg",
+"desc": "velha com chá",
+"wide": true,
+"usada": null
+},
+{
+"id": "anciao-02",
+"tipo": "anciao",
+"img": "./assets/camp/60685f3c310e672799205a846c165df7.jpg",
+"desc": "velha elegante de bengala",
+"wide": false,
+"usada": null
+},
+{
+"id": "anciao-03",
+"tipo": "anciao",
+"img": "./assets/camp/75e25aed8d695997a020e9e91273af58.jpg",
+"desc": "velha de vermelho",
+"wide": false,
+"usada": null
+},
+{
+"id": "anciao-04",
+"tipo": "anciao",
+"img": "./assets/camp/3e6cba6e5ede4e7e79a7a4aa80a5a489.jpg",
+"desc": "velho das raízes",
+"wide": false,
+"usada": null
+},
+{
+"id": "musico-01",
+"tipo": "musico",
+"img": "./assets/camp/5ad43c740476d08010878630efe81bb6.jpg",
+"desc": "bardo de chapéu, voz alta",
+"wide": false,
+"usada": null
+},
+{
+"id": "musico-02",
+"tipo": "musico",
+"img": "./assets/camp/97a3af55cc55af15fb1b15650c81087b.jpg",
+"desc": "violinista de roxo",
+"wide": false,
+"usada": null
+},
+{
+"id": "musico-03",
+"tipo": "musico",
+"img": "./assets/camp/82c9e2fc3187eda2869d5fd36a9fc400.jpg",
+"desc": "alaudista de colete vermelho",
+"wide": false,
+"usada": null
+},
+{
+"id": "fogueira-01",
+"tipo": "fogueira",
+"img": "./assets/camp/7d9e52fb8997b64fb04a2c32a1dc08c4.jpg",
+"desc": "acampamento animado",
+"wide": true,
+"usada": null
+},
+{
+"id": "fogueira-02",
+"tipo": "fogueira",
+"img": "./assets/camp/67fc0d6d8a351dcda349d7351642246a.jpg",
+"desc": "fogueira com contador de histórias",
+"wide": false,
+"usada": null
+},
+{
+"id": "fogueira-03",
+"tipo": "fogueira",
+"img": "./assets/camp/bb270c0a42846f4b0873d704413a3047.jpg",
+"desc": "fogueira grande, céu azul",
+"wide": true,
+"usada": null
+},
+{
+"id": "fogueira-04",
+"tipo": "fogueira",
+"img": "./assets/camp/a4ef1433bbeff7f975dfdc7ea383e3ac.jpg",
+"desc": "fogueira de caça",
+"wide": false,
+"usada": null
+},
+{
+"id": "fogueira-05",
+"tipo": "fogueira",
+"img": "./assets/camp/16da380656143d6597f4732cb8002715.jpg",
+"desc": "fogueira longe, lua",
+"wide": true,
+"usada": null
+},
+{
+"id": "fogueira-06",
+"tipo": "fogueira",
+"img": "./assets/camp/798c3cec6daa445703339ebe68d18ec0.jpg",
+"desc": "três amigos no fogo",
+"wide": true,
+"usada": null
+},
+{
+"id": "fogueira-07",
+"tipo": "fogueira",
+"img": "./assets/camp/62ea28d4cd94bbcc7098f69e4ab2afb5.jpg",
+"desc": "roda de fogo vista de fora",
+"wide": false,
+"usada": null
+},
+{
+"id": "costa-01",
+"tipo": "costa",
+"img": "./assets/camp/e249f98b1b6524859f12380c72b29347.jpg",
+"desc": "arco de pedra e praia",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-02",
+"tipo": "costa",
+"img": "./assets/camp/67bed04dfe246f6ffa7626601dcfc408.jpg",
+"desc": "porto com veleiro",
+"wide": false,
+"usada": null
+},
+{
+"id": "costa-03",
+"tipo": "costa",
+"img": "./assets/camp/803126b044e85b3d4ec9c9523ba86c97.jpg",
+"desc": "enseada verde",
+"wide": false,
+"usada": null
+},
+{
+"id": "costa-04",
+"tipo": "costa",
+"img": "./assets/camp/301bdd9a460a55af40bad84d0a5337d2.jpg",
+"desc": "cidade em volta da baía",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-05",
+"tipo": "costa",
+"img": "./assets/camp/6f04de369b0a58231f69dd64a34e9b03.jpg",
+"desc": "canal com casas",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-06",
+"tipo": "costa",
+"img": "./assets/camp/63b9010b49816723cb6ea2a7422e8b71.jpg",
+"desc": "jardim sobre a baía",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-07",
+"tipo": "costa",
+"img": "./assets/camp/5254c59fbcd39781f5063b0506fe70ed.jpg",
+"desc": "escadaria do cais",
+"wide": false,
+"usada": null
+},
+{
+"id": "costa-08",
+"tipo": "costa",
+"img": "./assets/camp/76a025f71273cbc93d4c901036314f80.jpg",
+"desc": "vale até o mar",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-09",
+"tipo": "costa",
+"img": "./assets/camp/f74ce008bd9c9057475f97cf625d8c46.jpg",
+"desc": "praia com barracas",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-10",
+"tipo": "costa",
+"img": "./assets/camp/33f4af5354d69b243e3b4666a228a7a1.jpg",
+"desc": "castelo na costa",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-11",
+"tipo": "costa",
+"img": "./assets/camp/8c8ec73e40015e1b47ef72703162d8f0.jpg",
+"desc": "torre sobre a baía",
+"wide": true,
+"usada": null
+},
+{
+"id": "costa-12",
+"tipo": "costa",
+"img": "./assets/camp/e130715d3be10709cb84f469d9a04527.jpg",
+"desc": "praia larga, montanhas",
+"wide": true,
+"usada": null
+}
+]
