@@ -3,7 +3,7 @@
 
   const CORE = window.PUZZLE_CORE;
   if (!CORE) return;
-  const { NS, $, sv, h, foley, markSolved, setStatus, renderHints, renderVictory } = CORE;
+  const { NS, $, sv, h, foley, markSolved, setStatus, renderHints, renderVictory, registerConfigHook, getConfig, mulberry32, hashSeed } = CORE;
 
   const svg = $("port-svg");
   const tabletsBox = $("port-tablets");
@@ -11,10 +11,7 @@
   if (!svg || !tabletsBox || !mobileTabsBox) return;
 
   /* =========================================================================
-     MATHEMATICAL INVARIANTS — VERIFIED UNIQUE SOLUTION
-     Coruja   (left)   : Misto   / Vazio
-     Leão     (center) : Mentira / Armadilha
-     Serpente (right)  : Verdade / Chave  (WINNING ARCH)
+     GUARDIAN GEOMETRY + SEEDED LOGIC GENERATOR & EXACT 36-WORLD SOLVER
      ========================================================================= */
   const GUARDIANS = [
     {
@@ -35,10 +32,7 @@
       eyes: [[157, 266], [202, 266]],
       eyeGrad: "url(#port-eye-gold)",
       pedestalCx: 170,
-      quotes: [
-        { num: "1.", text: "“A Chave está atrás de mim.”" },
-        { num: "2.", text: "“O Leão sempre mente.”" }
-      ],
+      quotes: [],
       solution: { nature: "misto", chamber: "vazio" }
     },
     {
@@ -59,10 +53,7 @@
       eyes: [[460, 260], [503, 260]],
       eyeGrad: "url(#port-eye-gold)",
       pedestalCx: 476,
-      quotes: [
-        { num: "1.", text: "“A Serpente guarda a Armadilha.”" },
-        { num: "2.", text: "“Eu não guardo a Armadilha.”" }
-      ],
+      quotes: [],
       solution: { nature: "mentira", chamber: "armadilha" }
     },
     {
@@ -83,13 +74,157 @@
       eyes: [[768, 258], [805, 248]],
       eyeGrad: "url(#port-eye-verdigris)",
       pedestalCx: 790,
-      quotes: [
-        { num: "1.", text: "“O arco da Coruja está vazio.”" },
-        { num: "2.", text: "“A Coruja não diz sempre a verdade.”" }
-      ],
+      quotes: [],
       solution: { nature: "verdade", chamber: "chave" }
     }
   ];
+
+  const PERMS_3 = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+  const NATURES = ["verdade", "misto", "mentira"];
+  const CHAMBERS = ["chave", "vazio", "armadilha"];
+  const ALL_WORLDS = [];
+  for (const pn of PERMS_3) {
+    for (const pc of PERMS_3) {
+      ALL_WORLDS.push({
+        natures: [NATURES[pn[0]], NATURES[pn[1]], NATURES[pn[2]]],
+        chambers: [CHAMBERS[pc[0]], CHAMBERS[pc[1]], CHAMBERS[pc[2]]]
+      });
+    }
+  }
+
+  function buildStatementCatalog(speakerIdx) {
+    const props = [];
+    // Self chamber statements
+    props.push({ tag: "sc", neg: false, text: "“A Chave está atrás de mim.”", eval: w => w.chambers[speakerIdx] === "chave" });
+    props.push({ tag: "sc", neg: false, text: "“Meu arco está vazio.”", eval: w => w.chambers[speakerIdx] === "vazio" });
+    props.push({ tag: "sc", neg: true,  text: "“Eu não guardo a Armadilha.”", eval: w => w.chambers[speakerIdx] !== "armadilha" });
+    props.push({ tag: "sc", neg: true,  text: "“A Chave não está atrás de mim.”", eval: w => w.chambers[speakerIdx] !== "chave" });
+
+    for (let j = 0; j < 3; j++) {
+      if (j === speakerIdx) continue;
+      const g = GUARDIANS[j];
+      props.push({ tag: `oc${j}`, neg: false, text: `“${g.name} guarda a Chave.”`, eval: w => w.chambers[j] === "chave" });
+      props.push({ tag: `oc${j}`, neg: false, text: `“${g.name} guarda a Armadilha.”`, eval: w => w.chambers[j] === "armadilha" });
+      props.push({ tag: `oc${j}`, neg: false, text: `“O arco ${g.ofName} está vazio.”`, eval: w => w.chambers[j] === "vazio" });
+      props.push({ tag: `oc${j}`, neg: true,  text: `“${g.name} não guarda a Armadilha.”`, eval: w => w.chambers[j] !== "armadilha" });
+      props.push({ tag: `oc${j}`, neg: true,  text: `“${g.name} não guarda a Chave.”`, eval: w => w.chambers[j] !== "chave" });
+
+      props.push({ tag: `on${j}`, neg: false, text: `“${g.name} sempre diz a verdade.”`, eval: w => w.natures[j] === "verdade" });
+      props.push({ tag: `on${j}`, neg: false, text: `“${g.name} sempre mente.”`, eval: w => w.natures[j] === "mentira" });
+      props.push({ tag: `on${j}`, neg: false, text: `“${g.name} é misto.”`, eval: w => w.natures[j] === "misto" });
+      props.push({ tag: `on${j}`, neg: true,  text: `“${g.name} não diz sempre a verdade.”`, eval: w => w.natures[j] !== "verdade" });
+      props.push({ tag: `on${j}`, neg: true,  text: `“${g.name} não mente sempre.”`, eval: w => w.natures[j] !== "mentira" });
+    }
+    return props;
+  }
+
+  const CATALOG = [0, 1, 2].map(buildStatementCatalog);
+
+  function solvePorteiros(chosenQuotes) {
+    const matches = [];
+    for (const w of ALL_WORLDS) {
+      let ok = true;
+      for (let i = 0; i < 3; i++) {
+        const expected = w.natures[i] === "verdade" ? 2 : w.natures[i] === "misto" ? 1 : 0;
+        const tCount = (chosenQuotes[i][0].eval(w) ? 1 : 0) + (chosenQuotes[i][1].eval(w) ? 1 : 0);
+        if (tCount !== expected) { ok = false; break; }
+      }
+      if (ok) {
+        matches.push(w);
+        if (matches.length > 2) break;
+      }
+    }
+    return matches;
+  }
+
+  function generatePorteirosConfig(seed, nivel) {
+    const rng = mulberry32(hashSeed(seed, `porteiros:n${nivel}`));
+    const targetWorld = ALL_WORLDS[Math.floor(rng() * ALL_WORLDS.length)];
+    const pick = arr => arr[Math.floor(rng() * arr.length)];
+
+    const natLabel = { verdade: "Verdade (2 verdadeiras)", misto: "Misto (1 de cada)", mentira: "Mentira (2 falsas)" };
+    const chamLabel = { chave: "a Chave de Bronze", vazio: "a câmara Vazia", armadilha: "a Armadilha" };
+
+    for (let attempt = 0; attempt < 900; attempt++) {
+      const chosen = [];
+      let validBuild = true;
+
+      for (let i = 0; i < 3; i++) {
+        const nat = targetWorld.natures[i];
+        let pool = CATALOG[i];
+        if (nivel === 1) {
+          const simple = pool.filter(p => !p.neg || rng() < 0.35);
+          if (simple.length >= 4) pool = simple;
+        } else if (nivel === 3) {
+          const hard = pool.filter(p => p.neg || p.tag.startsWith("on") || rng() < 0.45);
+          if (hard.length >= 4) pool = hard;
+        }
+        const trues = pool.filter(p => p.eval(targetWorld));
+        const falses = pool.filter(p => !p.eval(targetWorld));
+
+        let q1 = null, q2 = null;
+        if (nat === "verdade") {
+          if (trues.length < 2) { validBuild = false; break; }
+          q1 = pick(trues);
+          const rest = trues.filter(p => p !== q1 && p.tag !== q1.tag);
+          if (!rest.length) { validBuild = false; break; }
+          q2 = pick(rest);
+        } else if (nat === "mentira") {
+          if (falses.length < 2) { validBuild = false; break; }
+          q1 = pick(falses);
+          const rest = falses.filter(p => p !== q1 && p.tag !== q1.tag);
+          if (!rest.length) { validBuild = false; break; }
+          q2 = pick(rest);
+        } else {
+          if (!trues.length || !falses.length) { validBuild = false; break; }
+          q1 = pick(trues);
+          const rest = falses.filter(p => p.tag !== q1.tag);
+          if (!rest.length) { validBuild = false; break; }
+          q2 = pick(rest);
+          if (rng() < 0.5) [q1, q2] = [q2, q1];
+        }
+        chosen.push([q1, q2]);
+      }
+
+      if (!validBuild) continue;
+      const sols = solvePorteiros(chosen);
+      if (sols.length === 1) {
+        const liarIdx = targetWorld.natures.indexOf("mentira");
+        const truthIdx = targetWorld.natures.indexOf("verdade");
+        const keyIdx = targetWorld.chambers.indexOf("chave");
+        const trapIdx = targetWorld.chambers.indexOf("armadilha");
+        const hints = [
+          `Comece testando ${GUARDIANS[liarIdx].name}: compare as duas declarações com as dos outros guardiões para ver qual hipótese gera contradição.`,
+          `A única combinação sem contradição coloca ${GUARDIANS[liarIdx].name} como Mentira (2 falsas) e ${GUARDIANS[truthIdx].name} como Verdade (2 verdadeiras).`,
+          `Logo, ${GUARDIANS[trapIdx].name} guarda ${chamLabel.armadilha}, e ${GUARDIANS[keyIdx].name} guarda ${chamLabel.chave} — abra o arco ${GUARDIANS[keyIdx].ofName}!`
+        ];
+        return { world: targetWorld, chosen, hints, natLabel, chamLabel };
+      }
+    }
+
+    // Deterministic fallback guaranteed unique (classic)
+    const fbWorld = { natures: ["misto", "mentira", "verdade"], chambers: ["vazio", "armadilha", "chave"] };
+    const findTxt = (i, sub) => CATALOG[i].find(p => p.text.includes(sub));
+    const fbChosen = [
+      [findTxt(0, "atrás de mim"), findTxt(0, "Leão sempre mente")],
+      [findTxt(1, "Serpente guarda a Armadilha"), findTxt(1, "não guardo a Armadilha")],
+      [findTxt(2, "Coruja está vazio"), findTxt(2, "Coruja não diz sempre")]
+    ];
+    return {
+      world: fbWorld,
+      chosen: fbChosen,
+      hints: [
+        "Examine O Leão: teste se ele poderia dizer a verdade ou ser misto — ambas as hipóteses geram contradição.",
+        "O Leão sempre mente e guarda a Armadilha; a Serpente diz sempre a verdade.",
+        "Portanto, a Coruja é Mista (câmara vazia) e a Chave de Bronze está atrás da Serpente."
+      ],
+      natLabel,
+      chamLabel
+    };
+  }
+
+  let activeCfg = { seed: 4821, nivel: 2, dica: 0 };
+  let HINTS = [];
 
   const NATURE_CYCLE = ["", "verdade", "misto", "mentira"];
   const CHAMBER_CYCLE = ["", "chave", "vazio", "armadilha"];
@@ -107,12 +242,6 @@
     vazio: { label: "Vazio", glyph: "○", cls: "st-vazio", aria: "Câmara Vazia" },
     armadilha: { label: "Armadilha", glyph: "☣", cls: "st-armadilha", aria: "Armadilha" }
   };
-
-  const HINTS = [
-    "Examine o Leão: “A Serpente guarda a Armadilha” e “Eu não guardo a Armadilha”. Teste o que acontece se o Leão disser sempre a Verdade ou se for Misto — ambas as hipóteses levam a uma contradição.",
-    "Se o Leão fosse Misto, ele não poderia guardar a Armadilha (senão mentiria duas vezes); a Coruja ficaria com a Armadilha e mentiria nas duas falas, mas a Serpente ainda diria que o arco da Coruja está vazio. Logo, o Leão sempre Mente e guarda a Armadilha!",
-    "Sabendo que o Leão sempre mente, a 2ª fala da Coruja (“O Leão sempre mente”) é verdadeira. Como a Serpente diz duas verdades, a Coruja é Mista (arco Vazio) e a Chave de Bronze está atrás da Serpente."
-  ];
 
   /* =========================================================================
      SCOPED ARTISAN SVG ANIMATIONS & KNOCKER ICON TRANSITIONS
@@ -509,38 +638,48 @@
       refs.archAuras[idx] = auraEl;
     });
 
-    // Arch 0 (Coruja / Vazio): Cold-wind dust shimmer
-    const mistClip = sv("g", { "clip-path": "url(#port-clip-arch-0)" }, archFxGroup);
+    // Dynamic arch FX positioned on whichever guardian holds Vazio / Armadilha / Chave
+    const emptyIdx = Math.max(0, GUARDIANS.findIndex(g => g.solution.chamber === "vazio"));
+    const trapIdx = Math.max(0, GUARDIANS.findIndex(g => g.solution.chamber === "armadilha"));
+    const keyIdx = Math.max(0, GUARDIANS.findIndex(g => g.solution.chamber === "chave"));
+    const dxEmpty = GUARDIANS[emptyIdx].archCx - 176;
+    const dxTrap = GUARDIANS[trapIdx].archCx - 480;
+    const dxKey = GUARDIANS[keyIdx].archCx - 784;
+
+    // Vazio arch: Cold-wind dust shimmer
+    const mistClip = sv("g", { "clip-path": `url(#port-clip-arch-${emptyIdx})` }, archFxGroup);
     const mistLayer = sv("g", { class: "port-mist-layer" }, mistClip);
+    const mistInner = sv("g", { transform: `translate(${dxEmpty}, 0)` }, mistLayer);
     sv("ellipse", {
       cx: 172, cy: 365, rx: 105, ry: 44,
       fill: "#d4e6e8", opacity: "0.38", filter: "url(#port-mist-blur)",
       class: "port-mist-ribbon"
-    }, mistLayer);
+    }, mistInner);
     sv("path", {
       d: "M 75,320 Q 150,290 225,318 T 290,295",
       fill: "none", stroke: "#dceef0", "stroke-width": "18", "stroke-linecap": "round",
       opacity: "0.42", filter: "url(#port-mist-blur)",
       class: "port-mist-ribbon r2"
-    }, mistLayer);
+    }, mistInner);
     sv("path", {
       d: "M 82,425 Q 165,395 255,415",
       fill: "none", stroke: "#c2d8dc", "stroke-width": "22", "stroke-linecap": "round",
       opacity: "0.34", filter: "url(#port-mist-blur)",
       class: "port-mist-ribbon r3"
-    }, mistLayer);
+    }, mistInner);
     [[116, 224, 1.8], [148, 355, 2.2], [194, 196, 1.6], [228, 330, 2.0], [134, 412, 1.7], [214, 278, 1.5], [164, 164, 1.9]].forEach(([dx, dy, dr], i) => {
       sv("circle", {
         cx: dx, cy: dy, r: dr, fill: "#eef8fa",
         class: "port-dust-mote",
         style: `animation-delay:${(i * 0.37).toFixed(2)}s`
-      }, mistLayer);
+      }, mistInner);
     });
     refs.mistLayer = mistLayer;
 
-    // Arch 1 (Leão / Armadilha): Billowing dark-crimson/ochre smoke plumes
-    const smokeClip = sv("g", { "clip-path": "url(#port-clip-arch-1)" }, archFxGroup);
+    // Armadilha arch: Billowing dark-crimson/ochre smoke plumes
+    const smokeClip = sv("g", { "clip-path": `url(#port-clip-arch-${trapIdx})` }, archFxGroup);
     const smokeLayer = sv("g", { class: "port-smoke-layer" }, smokeClip);
+    const smokeInner = sv("g", { transform: `translate(${dxTrap}, 0)` }, smokeLayer);
     [
       { cx: 432, cy: 405, r: 58, fill: "#4a110b", cls: "port-smoke-puff" },
       { cx: 522, cy: 392, r: 62, fill: "#691910", cls: "port-smoke-puff p2" },
@@ -553,7 +692,7 @@
         fill: p.fill, opacity: "0.78",
         filter: "url(#port-smoke-blur)",
         class: p.cls
-      }, smokeLayer);
+      }, smokeInner);
     });
     [[425, 420], [452, 440], [486, 430], [518, 415], [468, 395], [534, 438], [440, 385]].forEach(([ex, ey], i) => {
       sv("circle", {
@@ -561,19 +700,20 @@
         fill: i % 2 === 0 ? "#ff9b42" : "#ff5730",
         class: "port-trap-ember",
         style: `animation-delay:${(i * 0.24).toFixed(2)}s`
-      }, smokeLayer);
+      }, smokeInner);
     });
     refs.smokeLayer = smokeLayer;
 
-    // Arch 2 (Serpente / Chave): Golden dawn flood + Sculpted Chave de Bronze
-    const dawnClip = sv("g", { "clip-path": "url(#port-clip-arch-2)" }, archFxGroup);
+    // Chave arch: Golden dawn flood + Sculpted Chave de Bronze
+    const dawnClip = sv("g", { "clip-path": `url(#port-clip-arch-${keyIdx})` }, archFxGroup);
     const dawnLayer = sv("g", { class: "port-dawn-layer" }, dawnClip);
+    const dawnInner = sv("g", { transform: `translate(${dxKey}, 0)` }, dawnLayer);
     sv("rect", {
       x: 684, y: 110, width: 204, height: 426,
       fill: "url(#port-dawn-grad)",
       style: "mix-blend-mode:screen"
-    }, dawnLayer);
-    const raysG = sv("g", { class: "port-dawn-rays", style: "mix-blend-mode:screen" }, dawnLayer);
+    }, dawnInner);
+    const raysG = sv("g", { class: "port-dawn-rays", style: "mix-blend-mode:screen" }, dawnInner);
     [-34, -18, 0, 18, 34].forEach(deg => {
       sv("polygon", {
         points: "786,440 760,112 812,112",
@@ -589,13 +729,13 @@
         filter: "url(#f-gold-glow)",
         class: "port-gold-mote",
         style: `animation-delay:${(i * 0.38).toFixed(2)}s`
-      }, dawnLayer);
+      }, dawnInner);
     });
     refs.dawnLayer = dawnLayer;
 
-    // Sculpted Chave de Bronze rising into the golden arch crown
+    // Sculpted Chave de Bronze rising into the winning arch crown
     const keyWrap = sv("g", { class: "port-key-wrap" }, archFxGroup);
-    const keyFloat = sv("g", { class: "port-key-float", transform: "translate(784, 166)" }, keyWrap);
+    const keyFloat = sv("g", { class: "port-key-float", transform: `translate(${GUARDIANS[keyIdx].archCx}, 166)` }, keyWrap);
     sv("ellipse", {
       cx: 0, cy: 0, rx: 64, ry: 32,
       fill: "url(#port-eye-gold)", opacity: "0.52",
@@ -644,15 +784,17 @@
       refs.eyeDots[idx] = dots;
     });
 
-    refs.eyeGroups[1].addEventListener("animationend", e => {
-      if (e.animationName === "portCrimsonFlare") {
-        refs.eyeGroups[1].classList.remove("crimson");
-        refs.eyeDots[1].forEach(d => {
-          d.outer.setAttribute("fill", GUARDIANS[1].eyeGrad);
-          d.inner.setAttribute("fill", GUARDIANS[1].eyeGrad);
-        });
-        syncHighlights();
-      }
+    GUARDIANS.forEach((g, idx) => {
+      refs.eyeGroups[idx].addEventListener("animationend", e => {
+        if (e.animationName === "portCrimsonFlare") {
+          refs.eyeGroups[idx].classList.remove("crimson");
+          refs.eyeDots[idx].forEach(d => {
+            d.outer.setAttribute("fill", g.eyeGrad);
+            d.inner.setAttribute("fill", g.eyeGrad);
+          });
+          syncHighlights();
+        }
+      });
     });
     sceneRoot.addEventListener("animationend", e => {
       if (e.animationName === "portRecoilShake") sceneRoot.classList.remove("recoil");
@@ -972,10 +1114,11 @@
 
   function openArch(idx) {
     const g = GUARDIANS[idx];
+    const cham = g.solution.chamber;
 
-    if (state.solved && g.id === "serpente") {
+    if (state.solved && cham === "chave") {
       foley.crystalChime();
-      setStatus("port-status", "ok", "A Chave de Bronze já reluz sobre o pedestal da Serpente. Clique em Reiniciar para jogar novamente.");
+      setStatus("port-status", "ok", `A Chave de Bronze já reluz sobre o pedestal ${g.ofName}. Clique em Reiniciar para jogar novamente.`);
       return;
     }
 
@@ -984,27 +1127,27 @@
     }
     state.tried[g.id] = true;
 
-    if (g.id === "coruja") {
+    if (cham === "vazio") {
       foley.stoneGrind();
       restartLayerAnimations(refs.mistLayer);
       setStatus(
         "port-status",
         "info",
-        "O fecho da Coruja gira com um sopro frio de poeira. Atrás do arco há apenas uma câmara VAZIA — nenhuma armadilha, mas a chave não está aqui."
+        `O fecho ${g.ofName} gira com um sopro frio de poeira. Atrás do arco há apenas uma câmara VAZIA — nenhuma armadilha, mas a chave não está aqui.`
       );
-    } else if (g.id === "leao") {
+    } else if (cham === "armadilha") {
       foley.stoneThud();
       foley.fireWhoosh();
       restartLayerAnimations(refs.smokeLayer);
 
-      // Brief fierce crimson eye flare on Lion
-      refs.eyeDots[1].forEach(d => {
+      // Brief fierce crimson eye flare on the trapped guardian
+      refs.eyeDots[idx].forEach(d => {
         d.outer.setAttribute("fill", "url(#port-eye-crimson)");
         d.inner.setAttribute("fill", "url(#port-eye-crimson)");
       });
-      refs.eyeGroups[1].classList.remove("crimson");
-      void refs.eyeGroups[1].getBoundingClientRect();
-      refs.eyeGroups[1].classList.add("crimson");
+      refs.eyeGroups[idx].classList.remove("crimson");
+      void refs.eyeGroups[idx].getBoundingClientRect();
+      refs.eyeGroups[idx].classList.add("crimson");
 
       // Subtle recoil tremor
       refs.sceneRoot.classList.remove("recoil");
@@ -1014,9 +1157,9 @@
       setStatus(
         "port-status",
         "warn",
-        "Um mecanismo dispara atrás do Leão! Nuvens de fumaça rubra sobem do pedestal — é a ARMADILHA. Recue e reexamine as duas falas do Leão."
+        `Um mecanismo dispara atrás ${g.ofName}! Nuvens de fumaça rubra sobem do pedestal — é a ARMADILHA. Recue e reexamine as declarações.`
       );
-    } else if (g.id === "serpente") {
+    } else if (cham === "chave") {
       state.solved = true;
 
       // Auto-stamp all 6 deduction seals to the verified unique solution
@@ -1034,16 +1177,22 @@
       setStatus(
         "port-status",
         "ok",
-        "A luz dourada da aurora inunda o arco da Serpente! A Chave de Bronze ergue-se sobre o pedestal — dedução perfeita."
+        `A luz dourada da aurora inunda o arco ${g.ofName}! A Chave de Bronze ergue-se sobre o pedestal — dedução perfeita.`
       );
+
+      const summary = GUARDIANS.map(gr => {
+        const nm = NATURE_META[gr.solution.nature].label;
+        const cm = CHAMBER_META[gr.solution.chamber].label;
+        return `${gr.name}: ${nm} (${cm})`;
+      }).join(" · ");
 
       renderVictory(
         "port-victory",
         "porteiros",
         "A Chave de Bronze é Sua!",
         [
-          "Você abriu o arco da Serpente e escapou da armadilha do Leão sem ceder à dúvida.",
-          "Dedução completa: O Leão sempre Mente (2 falsas) e guarda a Armadilha; a Coruja é Mista (1ª falsa, 2ª verdadeira) e guarda a câmara Vazia; a Serpente diz sempre a Verdade (2 verdadeiras) e guarda a Chave de Bronze."
+          `Você abriu o arco ${g.ofName} e conquistou a Chave de Bronze.`,
+          `Dedução completa: ${summary}.`
         ].join("\n"),
         resetPuzzle
       );
@@ -1092,42 +1241,43 @@
 
   function syncHighlights() {
     GUARDIANS.forEach((g, idx) => {
-      const isSolvedSerpent = state.solved && idx === 2;
+      const isSolvedWin = state.solved && g.solution.chamber === "chave";
       const isHovered = idx === state.hoveredIdx;
       const isSelected = idx === state.selectedIdx;
 
-      refs.archAuras[idx].classList.toggle("solved", isSolvedSerpent);
-      refs.archAuras[idx].classList.toggle("lit", isHovered && !isSolvedSerpent);
-      refs.archAuras[idx].classList.toggle("soft", isSelected && !isHovered && !isSolvedSerpent);
+      refs.archAuras[idx].classList.toggle("solved", isSolvedWin);
+      refs.archAuras[idx].classList.toggle("lit", isHovered && !isSolvedWin);
+      refs.archAuras[idx].classList.toggle("soft", isSelected && !isHovered && !isSolvedWin);
 
-      if (idx === 1 && !refs.eyeGroups[1].classList.contains("crimson")) {
-        refs.eyeDots[1].forEach(d => {
+      if (!refs.eyeGroups[idx].classList.contains("crimson")) {
+        refs.eyeDots[idx].forEach(d => {
           d.outer.setAttribute("fill", g.eyeGrad);
           d.inner.setAttribute("fill", g.eyeGrad);
         });
       }
-      refs.eyeGroups[idx].classList.toggle("lit", isSolvedSerpent || isHovered);
-      refs.eyeGroups[idx].classList.toggle("soft", isSelected && !isHovered && !isSolvedSerpent);
+      refs.eyeGroups[idx].classList.toggle("lit", isSolvedWin || isHovered);
+      refs.eyeGroups[idx].classList.toggle("soft", isSelected && !isHovered && !isSolvedWin);
 
       refs.tabletEls[idx].classList.toggle("active", isHovered);
-      refs.tabletEls[idx].classList.toggle("solved-win", isSolvedSerpent);
+      refs.tabletEls[idx].classList.toggle("solved-win", isSolvedWin);
     });
   }
 
   function syncPedestalsAndBadges() {
     GUARDIANS.forEach((g, idx) => {
       const tried = state.tried[g.id];
+      const cham = g.solution.chamber;
       const markEl = refs.pedestalMarks[idx];
       const badgeEl = refs.tabletBadgeEls[idx];
       const knocker = refs.knockerBtns[idx];
 
-      if (g.id === "coruja") {
+      if (cham === "vazio") {
         markEl.textContent = tried ? "VAZIA" : "";
         markEl.setAttribute("opacity", tried ? "0.78" : "0");
         badgeEl.textContent = tried ? "Câmara vazia" : "Arco selado";
         knocker.txtEl.textContent = `Abrir Arco ${g.ofName}`;
         knocker.btn.classList.remove("is-solved");
-      } else if (g.id === "leao") {
+      } else if (cham === "armadilha") {
         markEl.textContent = tried ? "ARMADILHA" : "";
         markEl.setAttribute("opacity", tried ? "0.82" : "0");
         badgeEl.textContent = tried ? "Armadilha!" : "Arco selado";
@@ -1180,41 +1330,56 @@
     renderHints("port-hints", "port-hint", HINTS, state.hintsShown);
   }
 
-  function resetPuzzle() {
-    foley.stoneGrind();
-    state = createInitialState();
-
-    refs.mistLayer.classList.remove("active");
-    refs.smokeLayer.classList.remove("active");
-    refs.dawnLayer.classList.remove("active");
-    refs.keyWrap.classList.remove("active");
-    refs.eyeGroups[1].classList.remove("crimson");
-    refs.sceneRoot.classList.remove("recoil");
-    refs.eyeDots[1].forEach(d => {
-      d.outer.setAttribute("fill", GUARDIANS[1].eyeGrad);
-      d.inner.setAttribute("fill", GUARDIANS[1].eyeGrad);
+  function applyConfig(cfg, playSound = false) {
+    activeCfg = cfg;
+    const gen = generatePorteirosConfig(cfg.seed, cfg.nivel);
+    HINTS = gen.hints;
+    GUARDIANS.forEach((g, i) => {
+      g.solution = { nature: gen.world.natures[i], chamber: gen.world.chambers[i] };
+      g.quotes = [
+        { num: "1.", text: gen.chosen[i][0].text },
+        { num: "2.", text: gen.chosen[i][1].text }
+      ];
     });
 
-    $("port-victory").hidden = true;
-    renderHints("port-hints", "port-hint", HINTS, 0);
+    state = createInitialState();
+    state.hintsShown = cfg.dica ? 1 : 0;
+
+    buildSVGScene();
+    buildPlinthTablets();
+    const vBox = $("port-victory");
+    if (vBox) { vBox.hidden = true; vBox.replaceChildren(); }
+    renderHints("port-hints", "port-hint", HINTS, state.hintsShown);
     setStatus(
       "port-status",
       "info",
       "Marque seus selos de Natureza e Câmara nas tábuas de pedra abaixo e acione o fecho de bronze para abrir o arco escolhido."
     );
     syncAllUI();
+    if (playSound) foley.stoneGrind();
+  }
+
+  function resetPuzzle() {
+    applyConfig(activeCfg, true);
   }
 
   $("port-clear-notes").addEventListener("click", clearNotes);
   $("port-hint").addEventListener("click", showNextHint);
   $("port-reset").addEventListener("click", resetPuzzle);
 
+  if (window.__PUZZLE_TEST_HARNESS__) {
+    window.__PUZZLE_TEST_HARNESS__.porteiros = (seed, nivel) => {
+      const g = generatePorteirosConfig(seed, nivel);
+      const sols = solvePorteiros(g.chosen);
+      return { ok: sols.length === 1 && g.hints.length === 3, sig: `${g.world.natures.join(",")}|${g.world.chambers.join(",")}` };
+    };
+  }
+
+  registerConfigHook("porteiros", cfg => applyConfig(cfg, false));
+
   /* =========================================================================
      BOOT
      ========================================================================= */
   injectStyles();
-  buildSVGScene();
-  buildPlinthTablets();
-  renderHints("port-hints", "port-hint", HINTS, 0);
-  syncAllUI();
+  applyConfig(getConfig("porteiros"), false);
 })();

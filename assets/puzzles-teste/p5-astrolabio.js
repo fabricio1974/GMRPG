@@ -2,32 +2,104 @@
   "use strict";
   const core = window.PUZZLE_CORE;
   if (!core) return;
-  const { $, sv, h, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook } = core;
+  const { $, sv, h, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook, registerConfigHook, getConfig, mulberry32, hashSeed } = core;
 
-  /* ==================== MATHEMATICAL INVARIANTS ==================== */
+  /* ==================== SEEDED ASTROLABE GENERATOR & SOLVER ==================== */
   const OUTER = ["A", "C", "E", "I", "L", "M", "N", "O", "R", "S", "T", "V"];
   const MID   = ["Sol", "Lua", "Onda", "Lança", "Coruja", "Âncora", "Monte", "Chama", "Olho", "Espiral", "Folha", "Estrela"];
   const INNER = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
-  const SEALS = [
-    { kind: "mid", val: "Chama" },
-    { kind: "in",  val: "XII" },
-    { kind: "mid", val: "Espiral" },
-    { kind: "in",  val: "III" },
-    { kind: "mid", val: "Lança" }
+  // Neutral 5-letter Portuguese words composed strictly of OUTER letters (no spoilers, no hardcoded single answer)
+  const WORD_POOL = [
+    "NORTE", "VENTO", "MARES", "CORAL", "SOLAR", "TORRE", "LESTE", "OESTE",
+    "CALOR", "VALOR", "NOITE", "TERRA", "SERRA", "COSTA", "CERTO", "ARCOS",
+    "CARTA", "CESTA", "CLARO", "CORTE", "CRISE", "ESTAR", "LENTO", "LETRA",
+    "LIVRE", "LIVRO", "LOCAL", "METRO", "NERVO", "NIVEL", "NOTAS", "RESTO",
+    "RIVAL", "ROSTO", "ROTAS", "SALTO", "SELVA", "SERVO", "SINAL", "SORTE",
+    "TENSO", "TERMO", "TINTA", "TORNA", "TRAMA", "TREVO", "TROCA", "VALES",
+    "VASOS", "VELAS", "VENCE", "VERSO", "VESTE", "VOLTA"
   ];
 
-  const INIT_ROT_M = 3;
-  const INIT_ROT_I = 1;
-  const SOLVED_ROT_M = 11; // Sol under V (opposite M)
-  const SOLVED_ROT_I = 8;  // IX under Âncora (at L)
-  const SOLUTION_WORD = "NORTE";
+  const mod12 = n => ((n % 12) + 12) % 12;
 
-  const HINTS = [
-    "No anel externo fixo, localize a letra M (às 5 horas). O ponto exatamente oposto no disco é a letra V (às 11 horas). Gire o anel de azinhavre até o Sol alinhar sob V.",
-    "Com o Sol sob V, encontre a Âncora no anel de símbolos — ela repousa sob a letra L. Gire apenas o anel interno das horas até o algarismo IX ficar alinhado exatamente abaixo da Âncora.",
-    "Com os dois anéis calibrados, toque nos cinco lacres de cera em ordem (Chama, XII, Espiral, III, Lança) e leia cada letra dentro da lente da alidade: N – O – R – T – E."
-  ];
+  function solveAstrolabe(rule1, rule2, seals) {
+    // Compute unique rotM from Rule 1
+    const sym1Idx = MID.indexOf(rule1.sym);
+    const let1Idx = OUTER.indexOf(rule1.letter);
+    const targetSector1 = rule1.opposite ? mod12(let1Idx + 6) : let1Idx;
+    const rotM = mod12(targetSector1 - sym1Idx);
+
+    // Compute unique rotI from Rule 2
+    const sym2Idx = MID.indexOf(rule2.sym);
+    const hr2Idx = INNER.indexOf(rule2.hour);
+    const sym2Sector = mod12(sym2Idx + rotM);
+    const targetSector2 = rule2.opposite ? mod12(sym2Sector + 6) : sym2Sector;
+    const rotI = mod12(targetSector2 - hr2Idx);
+
+    // Decode seals at (rotM, rotI)
+    const decoded = seals.map(s => {
+      const sec = s.kind === "mid" ? mod12(MID.indexOf(s.val) + rotM) : mod12(INNER.indexOf(s.val) + rotI);
+      return OUTER[sec];
+    }).join("");
+
+    return { rotM, rotI, decoded, targetLetter1: OUTER[targetSector1], anchorLetter2: OUTER[sym2Sector] };
+  }
+
+  function generateDiscoConfig(seed, nivel) {
+    const rng = mulberry32(hashSeed(seed, `disco:n${nivel}`));
+    const pick = arr => arr[Math.floor(rng() * arr.length)];
+
+    const targetWord = pick(WORD_POOL);
+    const sym1 = pick(MID);
+    const letter1 = pick(OUTER);
+    const sym2 = pick(MID.filter(m => m !== sym1));
+    const hour2 = pick(INNER);
+
+    const rule1 = { sym: sym1, letter: letter1, opposite: nivel >= 2 };
+    const rule2 = { sym: sym2, hour: hour2, opposite: nivel === 3 };
+
+    // Compute target rotations from rules
+    const pre = solveAstrolabe(rule1, rule2, []);
+    const targetRotM = pre.rotM;
+    const targetRotI = pre.rotI;
+
+    // Build 5 seals (alternating mid/in) that decode to targetWord
+    const seals = [];
+    for (let i = 0; i < 5; i++) {
+      const ch = targetWord[i];
+      const sec = OUTER.indexOf(ch);
+      const kind = (i % 2 === 0) ? "mid" : "in";
+      if (kind === "mid") {
+        seals.push({ kind: "mid", val: MID[mod12(sec - targetRotM)] });
+      } else {
+        seals.push({ kind: "in", val: INNER[mod12(sec - targetRotI)] });
+      }
+    }
+
+    // Verify round-trip via solver
+    const check = solveAstrolabe(rule1, rule2, seals);
+    const initRotM = mod12(targetRotM + 1 + Math.floor(rng() * 10));
+    const initRotI = mod12(targetRotI + 1 + Math.floor(rng() * 10));
+
+    const r1Rel = rule1.opposite ? `para o lado oposto à letra ${rule1.letter} (sob ${check.targetLetter1})` : `exatamente sob a letra ${rule1.letter}`;
+    const r2Rel = rule2.opposite ? `para o lado oposto a ${rule2.sym}` : `exatamente sob ${rule2.sym}`;
+
+    const hints = [
+      `No anel externo fixo, localize a letra ${rule1.letter}. Gire o anel de azinhavre até ${rule1.sym} apontar ${r1Rel}.`,
+      `Com ${rule1.sym} calibrado, ache ${rule2.sym} no anel de símbolos (sob ${check.anchorLetter2}) e gire o anel interno até a hora ${rule2.hour} ficar ${r2Rel}.`,
+      `Com os dois anéis travados no ponto certo, toque nos 5 lacres em ordem (${seals.map(s => s.val).join(", ")}) — o primeiro lacre (${seals[0].val}) revela a letra ${check.decoded[0]}.`
+    ];
+
+    return { rule1, rule2, seals, initRotM, initRotI, hints };
+  }
+
+  let activeCfg = { seed: 4821, nivel: 2, dica: 0 };
+  let activeRule1 = { sym: "Sol", letter: "M", opposite: true };
+  let activeRule2 = { sym: "Âncora", hour: "IX", opposite: false };
+  let SEALS = [];
+  let INIT_ROT_M = 3;
+  let INIT_ROT_I = 1;
+  let HINTS = [];
 
   const CX = 400;
   const CY = 400;
@@ -44,7 +116,7 @@
 
   let activeSeal = 0;
   let activeDrum = 0;
-  let drumIdx = [0, 0, 0, 0, 0]; // A, A, A, A, A
+  let drumIdx = [0, 0, 0, 0, 0];
   let hintCount = 0;
   let solved = false;
   let calibratedNotified = false;
@@ -58,7 +130,9 @@
   let dragState = null;
 
   /* ==================== HELPERS ==================== */
-  const mod12 = n => ((n % 12) + 12) % 12;
+  function currentSolvedParams() {
+    return solveAstrolabe(activeRule1, activeRule2, SEALS);
+  }
 
   function shortestAngleDelta(fromDeg, toDeg) {
     return ((((toDeg - fromDeg) % 360) + 540) % 360) - 180;
@@ -78,16 +152,22 @@
   }
 
   function currentAlignedLetter(seal = SEALS[activeSeal]) {
+    if (!seal) return OUTER[0];
     return OUTER[sealSector(seal)];
   }
 
-  function symbolUnderIX() {
-    const ixSector = mod12(8 + rotI);
-    return MID[mod12(ixSector - rotM)];
+  function symbolUnderRuleHour() {
+    const hrSector = mod12(INNER.indexOf(activeRule2.hour) + rotI);
+    return MID[mod12(hrSector - rotM)];
+  }
+
+  function letterOverRuleSym() {
+    return OUTER[mod12(MID.indexOf(activeRule1.sym) + rotM)];
   }
 
   function isCalibrated() {
-    return rotM === SOLVED_ROT_M && rotI === SOLVED_ROT_I;
+    const p = currentSolvedParams();
+    return rotM === p.rotM && rotI === p.rotI;
   }
 
   function polar(r, degFromTop) {
@@ -1081,7 +1161,7 @@
       setStatus(
         "disc-status",
         "ok",
-        "Os dois anéis encaixaram com um estalo firme! Sol oposto a M (sob V) e IX sob a Âncora. Toque nos 5 lacres de cera e transfira cada letra para os tambores do criptex."
+        "Os dois anéis encaixaram com um estalo firme! Toque nos 5 lacres de cera e transfira cada letra da lente para os tambores do criptex."
       );
     } else if (!isCalibrated()) {
       calibratedNotified = false;
@@ -1316,12 +1396,13 @@
 
   /* ==================== UI READOUT & UNLOCK LOGIC ==================== */
   function updateReadoutUI() {
-    const solLetter = OUTER[rotM];
-    const ixUnder = symbolUnderIX();
+    const symLetter = letterOverRuleSym();
+    const hrUnder = symbolUnderRuleHour();
     const cal = isCalibrated();
-    $("disc-stat").textContent = `Sol → ${solLetter} · IX sob ${ixUnder}${cal ? " ✓" : ""}`;
+    $("disc-stat").textContent = `${activeRule1.sym} → ${symLetter} · ${activeRule2.hour} sob ${hrUnder}${cal ? " ✓" : ""}`;
 
     const seal = SEALS[activeSeal];
+    if (!seal) return;
     const aligned = currentAlignedLetter(seal);
     if (lensLetterEl) {
       lensLetterEl.textContent = aligned;
@@ -1345,7 +1426,8 @@
     }
 
     // Subtle warm gold highlight on the 5 decoded outer letters when solved
-    const solvedIndices = solved ? new Set(SEALS.map(s => sealSector(s, SOLVED_ROT_M, SOLVED_ROT_I))) : null;
+    const sp = currentSolvedParams();
+    const solvedIndices = solved ? new Set(SEALS.map(s => sealSector(s, sp.rotM, sp.rotI))) : null;
     outerLetterEls.forEach((el, i) => {
       if (solvedIndices && solvedIndices.has(i)) {
         el.setAttribute("fill", "#4a2502");
@@ -1375,26 +1457,28 @@
 
   function tryUnlock() {
     const word = drumIdx.map(i => OUTER[i]).join("");
-    if (word === SOLUTION_WORD) {
+    const sp = currentSolvedParams();
+    if (word === sp.decoded) {
       solved = true;
       // Snap astrolabe smoothly to exact calibrated state if not already aligned
       if (!isCalibrated()) {
-        rotM = SOLVED_ROT_M;
-        rotI = SOLVED_ROT_I;
-        targetDegM = visDegM + shortestAngleDelta(visDegM, SOLVED_ROT_M * DEG_PER_STEP);
-        targetDegI = visDegI + shortestAngleDelta(visDegI, SOLVED_ROT_I * DEG_PER_STEP);
+        rotM = sp.rotM;
+        rotI = sp.rotI;
+        targetDegM = visDegM + shortestAngleDelta(visDegM, sp.rotM * DEG_PER_STEP);
+        targetDegI = visDegI + shortestAngleDelta(visDegI, sp.rotI * DEG_PER_STEP);
       }
       markSolved("disco");
       renderWaxSeals();
       renderDrums(false);
       updateReadoutUI();
       startAnim();
-      setStatus("disc-status", "ok", "Fecho de bronze destravado! A palavra NORTE liberta o mecanismo secreto do astrolábio.");
+      setStatus("disc-status", "ok", `Fecho de bronze destravado! A palavra ${word} liberta o mecanismo do astrolábio.`);
+      const sealLine = SEALS.map((s, idx) => `${s.val} (${word[idx]})`).join(" · ");
       renderVictory(
         "disc-victory",
         "disco",
-        "Criptex Destravado — NORTE!",
-        "Com o Sol oposto à letra M (sob V) e a hora IX alinhada sob a Âncora (em L), a alidade de latão revelou nos cinco lacres de cera a palavra-chave: Chama (N) · XII (O) · Espiral (R) · III (T) · Lança (E).\nO tambor de bronze cede com um clique grave, revelando o rumo gravado pelo navegador.",
+        `Criptex Destravado — ${word}!`,
+        `Com os dois anéis calibrados, a alidade de latão revelou nos cinco lacres de cera a palavra-chave: ${sealLine}.\nO tambor de bronze cede com um clique grave.`,
         resetPuzzle
       );
     } else {
@@ -1404,7 +1488,7 @@
         setStatus(
           "disc-status",
           "warn",
-          `O fecho travou em "${word}". Primeiro calibre os dois anéis do astrolábio: o Sol deve apontar para o lado oposto a M, e a hora IX deve ficar exatamente sob a Âncora.`
+          `O fecho travou em "${word}". Primeiro calibre os dois anéis do astrolábio seguindo as duas regras do Fólio do Navegador.`
         );
       } else {
         setStatus(
@@ -1416,25 +1500,75 @@
     }
   }
 
-  function resetPuzzle() {
-    foley.bronzeClink(0.88);
+  function updateFolioRules() {
+    const r1 = $("disc-rule-1");
+    const r2 = $("disc-rule-2");
+    if (r1) {
+      r1.replaceChildren(
+        h("strong", {}, "I. Maré dos Símbolos:"),
+        document.createTextNode(" Alinhe "),
+        h("strong", {}, activeRule1.sym),
+        document.createTextNode(activeRule1.opposite ? " (anel de azinhavre) exatamente no lado " : " (anel de azinhavre) exatamente "),
+        h("strong", {}, activeRule1.opposite ? "oposto" : "sob"),
+        document.createTextNode(activeRule1.opposite ? " à letra " : " a letra "),
+        h("strong", {}, activeRule1.letter),
+        document.createTextNode(".")
+      );
+    }
+    if (r2) {
+      r2.replaceChildren(
+        h("strong", {}, "II. Relógio de Bronze:"),
+        document.createTextNode(" Com os símbolos firmes, alinhe a hora "),
+        h("strong", {}, activeRule2.hour),
+        document.createTextNode(activeRule2.opposite ? " (anel interno) no lado " : " (anel interno) exatamente "),
+        h("strong", {}, activeRule2.opposite ? "oposto" : "sob"),
+        document.createTextNode(activeRule2.opposite ? " a " : " "),
+        h("strong", {}, activeRule2.sym),
+        document.createTextNode(".")
+      );
+    }
+  }
+
+  function applyConfig(cfg, playSound = false) {
+    activeCfg = cfg;
+    const gen = generateDiscoConfig(cfg.seed, cfg.nivel);
+    activeRule1 = gen.rule1;
+    activeRule2 = gen.rule2;
+    SEALS = gen.seals;
+    INIT_ROT_M = gen.initRotM;
+    INIT_ROT_I = gen.initRotI;
+    HINTS = gen.hints;
+
     rotM = INIT_ROT_M;
     rotI = INIT_ROT_I;
-    targetDegM = visDegM + shortestAngleDelta(visDegM, INIT_ROT_M * DEG_PER_STEP);
-    targetDegI = visDegI + shortestAngleDelta(visDegI, INIT_ROT_I * DEG_PER_STEP);
+    visDegM = INIT_ROT_M * DEG_PER_STEP;
+    visDegI = INIT_ROT_I * DEG_PER_STEP;
+    targetDegM = visDegM;
+    targetDegI = visDegI;
     activeSeal = 0;
     activeDrum = 0;
     drumIdx = [0, 0, 0, 0, 0];
-    hintCount = 0;
+    hintCount = cfg.dica ? 1 : 0;
     solved = false;
     calibratedNotified = false;
-    $("disc-victory").hidden = true;
+
+    const vBox = $("disc-victory");
+    if (vBox) { vBox.hidden = true; vBox.replaceChildren(); }
+    updateFolioRules();
     renderHints("disc-hints", "disc-hint", HINTS, hintCount);
     renderWaxSeals();
     renderDrums(false);
+    visAlidadeDeg = sealSector(SEALS[activeSeal]) * DEG_PER_STEP;
+    targetAlidadeDeg = visAlidadeDeg;
+    applySVGTransforms();
     updateReadoutUI();
     setStatus("disc-status", "info", "Calibre o anel de símbolos e o anel das horas. Depois, alinhe os 5 tambores do criptex e puxe o fecho de bronze.");
+    if (playSound) foley.bronzeClink(0.88);
     startAnim();
+  }
+
+  function resetPuzzle() {
+    applyConfig(activeCfg, true);
   }
 
   /* ==================== WIRE EVENTS & BOOTSTRAP ==================== */
@@ -1475,14 +1609,17 @@
     });
     $("disc-reset").addEventListener("click", resetPuzzle);
 
-    // Initial render
-    visAlidadeDeg = sealSector(SEALS[activeSeal]) * DEG_PER_STEP;
-    targetAlidadeDeg = visAlidadeDeg;
-    applySVGTransforms();
-    renderWaxSeals();
-    renderDrums(false);
-    renderHints("disc-hints", "disc-hint", HINTS, hintCount);
-    updateReadoutUI();
+    // Initial render via seeded config
+    if (window.__PUZZLE_TEST_HARNESS__) {
+      window.__PUZZLE_TEST_HARNESS__.disco = (seed, nivel) => {
+        const g = generateDiscoConfig(seed, nivel);
+        const s = solveAstrolabe(g.rule1, g.rule2, g.seals);
+        return { ok: s.decoded.length === 5 && WORD_POOL.includes(s.decoded) && g.hints.length === 3, sig: `${s.rotM}:${s.rotI}:${s.decoded}` };
+      };
+    }
+
+    registerConfigHook("disco", cfg => applyConfig(cfg, false));
+    applyConfig(getConfig("disco"), false);
 
     registerTabHook("disco", active => {
       tabActive = active;

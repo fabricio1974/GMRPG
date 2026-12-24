@@ -8,16 +8,13 @@
 
   const CORE = window.PUZZLE_CORE;
   if (!CORE) return;
-  const { $, sv, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook } = CORE;
+  const { $, sv, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook, registerConfigHook, getConfig, mulberry32, hashSeed } = CORE;
 
-  /* ==================== MATHEMATICAL INVARIANTS ==================== */
-  // Unique balanced solution out of 120 permutations:
-  // {-4: 2, -2: 4, -1: 11, 2: 3, 3: 7}  ->  Left torque 27 == Right torque 27
-  const HOOKS = [-4, -2, -1, 2, 3];
+  /* ==================== SEEDED GENERATOR & EXACT 5! SOLVER ==================== */
   const ALL_MARKS = [-4, -3, -2, -1, 1, 2, 3, 4];
-  const WEIGHTS = [2, 3, 4, 7, 11];
   const ALTAR_XS = [268, 374, 480, 586, 692];
   const ALTAR_Y = 626;
+  const SCALE_LADDER = [0.84, 0.90, 0.96, 1.05, 1.15];
 
   const PIVOT_X = 480;
   const PIVOT_Y = 272;
@@ -27,13 +24,114 @@
   const JEWEL_X = 480;
   const JEWEL_Y = 184;
 
-  const WEIGHT_SCALE = { 2: 0.84, 3: 0.90, 4: 0.96, 7: 1.05, 11: 1.15 };
+  function solveBalanca(hooks, weights) {
+    const used = [false, false, false, false, false];
+    const perm = [0, 0, 0, 0, 0];
+    const solutions = [];
+    function rec(idx) {
+      if (idx === 5) {
+        let left = 0, right = 0;
+        for (let i = 0; i < 5; i++) {
+          const h = hooks[i], w = perm[i];
+          if (h < 0) left += (-h) * w;
+          else right += h * w;
+        }
+        if (left === right) {
+          const map = {};
+          for (let i = 0; i < 5; i++) map[hooks[i]] = perm[i];
+          solutions.push({ map, torque: left });
+        }
+        return;
+      }
+      for (let i = 0; i < 5; i++) {
+        if (used[i]) continue;
+        used[i] = true;
+        perm[idx] = weights[i];
+        rec(idx + 1);
+        used[i] = false;
+        if (solutions.length > 2) return;
+      }
+    }
+    rec(0);
+    return solutions;
+  }
 
-  const HINTS = [
-    "Cada peso produz um torque igual à sua massa multiplicada pela distância do eixo central. A soma da esquerda (posições 4, 2 e 1) precisa empatar exatamente com a soma da direita (posições 2 e 3).",
-    "Os ganchos mais distantes amplificam muito a força. Colocar 11 kg longe do eixo desequilibra quase todas as combinações — experimente pendurar o peso de 11 kg no gancho mais próximo do centro (posição 1 à esquerda).",
-    "Na direita, pendure 7 kg na posição 3 e 3 kg na posição 2 (torque total = 27). Agora distribua 2 kg, 4 kg e 11 kg nos ganchos da esquerda (4, 2 e 1) para somar exatamente 27."
-  ];
+  function generateBalancaConfig(seed, nivel) {
+    const rng = mulberry32(hashSeed(seed, `balanca:n${nivel}`));
+    const hookTrios = [
+      [-4, -2, -1], [-4, -3, -1], [-4, -3, -2], [-3, -2, -1]
+    ];
+    const hookPairs = [
+      [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]
+    ];
+    const minW = nivel === 1 ? 1 : nivel === 2 ? 2 : 3;
+    const maxW = nivel === 1 ? 9 : nivel === 2 ? 13 : 19;
+
+    const pickDistinct = (count, lo, hi) => {
+      const pool = [];
+      for (let v = lo; v <= hi; v++) pool.push(v);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, count).sort((a, b) => a - b);
+    };
+
+    for (let attempt = 0; attempt < 900; attempt++) {
+      const flip = rng() < 0.5;
+      const trio = hookTrios[Math.floor(rng() * hookTrios.length)];
+      const pair = hookPairs[Math.floor(rng() * hookPairs.length)];
+      const hooks = (flip
+        ? [...pair.map(x => -x).reverse(), ...trio.map(x => -x).reverse()]
+        : [...trio, ...pair]
+      ).sort((a, b) => a - b);
+
+      const weights = pickDistinct(5, minW, maxW);
+      const sols = solveBalanca(hooks, weights);
+      if (sols.length === 1) {
+        const sol = sols[0];
+        const leftHooks = hooks.filter(h => h < 0);
+        const rightHooks = hooks.filter(h => h > 0);
+        const maxWeight = weights[weights.length - 1];
+        const maxHook = hooks.find(h => sol.map[h] === maxWeight);
+        const sideOf = h => h < 0 ? "esquerda" : "direita";
+        const pairSideHooks = leftHooks.length === 2 ? leftHooks : rightHooks;
+        const pairSideName = leftHooks.length === 2 ? "esquerda" : "direita";
+        const pairDesc = pairSideHooks.map(h => `${sol.map[h]} na posição ${Math.abs(h)}`).join(" e ");
+
+        const hints = [
+          `Cada peso produz torque igual à massa vezes a distância do centro. A esquerda (posições ${leftHooks.map(h => Math.abs(h)).join(", ")}) precisa empatar com a direita (posições ${rightHooks.map(h => Math.abs(h)).join(", ")}).`,
+          `Os ganchos mais distantes multiplicam muito o peso. Experimente pendurar o maior peso (${maxWeight}) no gancho ${Math.abs(maxHook)} da ${sideOf(maxHook)}.`,
+          `No lado da ${pairSideName}, pendure ${pairDesc} (torque = ${sol.torque}). Depois distribua os outros três pesos no lado oposto para somar exatamente ${sol.torque}.`
+        ];
+        return { hooks, weights, torque: sol.torque, hints };
+      }
+    }
+    // Guaranteed deterministic fallback (classic unique arrangement)
+    const fbHooks = [-4, -2, -1, 2, 3];
+    const fbWeights = [2, 3, 4, 7, 11];
+    return {
+      hooks: fbHooks,
+      weights: fbWeights,
+      torque: 27,
+      hints: [
+        "Cada peso produz torque igual à massa vezes a distância do centro. A esquerda (4, 2 e 1) precisa empatar com a direita (2 e 3).",
+        "Pendure o maior peso (11) no gancho 1 da esquerda para não desequilibrar o braço.",
+        "Na direita, pendure 7 na posição 3 e 3 na posição 2 (torque = 27); depois feche 27 na esquerda."
+      ]
+    };
+  }
+
+  let activeCfg = { seed: 4821, nivel: 2, dica: 0 };
+  let HOOKS = [-4, -2, -1, 2, 3];
+  let WEIGHTS = [2, 3, 4, 7, 11];
+  let WEIGHT_SCALE = {};
+  let HINTS = [];
+
+  function rebuildScaleMap() {
+    WEIGHT_SCALE = {};
+    WEIGHTS.forEach((w, i) => { WEIGHT_SCALE[w] = SCALE_LADDER[i] || 1; });
+  }
 
   /* ==================== DOM REFERENCES ==================== */
   const svg = $("bal-svg");
@@ -1162,7 +1260,7 @@
     const statEl = $("bal-stat");
     if (isBalancedSolved) {
       if (statEl) statEl.textContent = "Pesos: 5/5 · Equilíbrio exato!";
-      setStatus("bal-status", "ok", "Equilíbrio exato! Torque esquerdo (27) = Torque direito (27). A joia de jade acendeu no zênite!");
+      setStatus("bal-status", "ok", `Equilíbrio exato! Torque esquerdo (${left}) = Torque direito (${right}). A joia de jade acendeu no zênite!`);
       if (!solvedNow) {
         solvedNow = true;
         triggerSolveCelebration();
@@ -1172,11 +1270,13 @@
         } else {
           foley.lockRelease();
         }
+        const leftEq = HOOKS.filter(h => h < 0).map(h => `(${placement[h]} × ${Math.abs(h)})`).join(" + ");
+        const rightEq = HOOKS.filter(h => h > 0).map(h => `(${placement[h]} × ${h})`).join(" + ");
         renderVictory(
           "bal-victory",
           "balanca",
           "A Balança de Arquimedes atingiu o equilíbrio!",
-          "Torque à esquerda: (2 × 4) + (4 × 2) + (11 × 1) = 27.\nTorque à direita: (3 × 2) + (7 × 3) = 27.\nA joia de jade irradia no zênite do arco e um clique profundo destrava o segredo sob o altar.",
+          `Torque à esquerda: ${leftEq} = ${left}.\nTorque à direita: ${rightEq} = ${right}.\nA joia de jade irradia no zênite do arco e um clique profundo destrava o segredo sob o altar.`,
           resetPuzzle
         );
       }
@@ -1718,31 +1818,50 @@
     evaluateBalance();
   }
 
-  function resetPuzzle() {
+  function applyConfig(cfg, playSound = false) {
+    activeCfg = cfg;
+    const gen = generateBalancaConfig(cfg.seed, cfg.nivel);
+    HOOKS = gen.hooks;
+    WEIGHTS = gen.weights;
+    HINTS = gen.hints;
+    rebuildScaleMap();
+
+    for (const k of Object.keys(placement)) delete placement[k];
+    for (const k of Object.keys(hookSwing)) delete hookSwing[k];
+    for (const k of Object.keys(hookSwingVel)) delete hookSwingVel[k];
+    for (const k of Object.keys(socketEls)) delete socketEls[k];
+    for (const k of Object.keys(hookEls)) delete hookEls[k];
     HOOKS.forEach(h => {
       placement[h] = null;
       hookSwing[h] = 0;
       hookSwingVel[h] = 0;
     });
+
     selectedWeight = null;
     drag = null;
     solvedNow = false;
     solvePulse = 0;
     sparkParticles = [];
-    hintsShown = 0;
+    hintsShown = cfg.dica ? 1 : 0;
     curAngle = 0;
     targetAngle = 0;
     angularVel = 0;
+
     const vBox = $("bal-victory");
     if (vBox) {
       vBox.hidden = true;
       vBox.replaceChildren();
     }
+    buildScene();
     renderHints("bal-hints", "bal-hint", HINTS, hintsShown);
     renderWeightsAndSlots();
     applyBeamTransforms();
     evaluateBalance();
-    foley.stoneThud();
+    if (playSound) foley.stoneThud();
+  }
+
+  function resetPuzzle() {
+    applyConfig(activeCfg, true);
   }
 
   const btnClear = $("bal-clear");
@@ -1762,12 +1881,18 @@
   const btnReset = $("bal-reset");
   if (btnReset) btnReset.addEventListener("click", resetPuzzle);
 
+  if (window.__PUZZLE_TEST_HARNESS__) {
+    window.__PUZZLE_TEST_HARNESS__.balanca = (seed, nivel) => {
+      const g = generateBalancaConfig(seed, nivel);
+      const sols = solveBalanca(g.hooks, g.weights);
+      return { ok: sols.length === 1, sig: `${g.hooks.join(",")}|${g.weights.join(",")}` };
+    };
+  }
+
+  registerConfigHook("balanca", cfg => applyConfig(cfg, false));
+
   /* ==================== INITIALIZATION ==================== */
-  buildScene();
-  renderHints("bal-hints", "bal-hint", HINTS, 0);
-  renderWeightsAndSlots();
-  applyBeamTransforms();
-  evaluateBalance();
+  applyConfig(getConfig("balanca"), false);
 
   registerTabHook("balanca", isActive => {
     tabActive = isActive;

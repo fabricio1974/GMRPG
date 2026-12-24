@@ -3,7 +3,7 @@
 
   const CORE = window.PUZZLE_CORE;
   if (!CORE) return;
-  const { $, sv, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook } = CORE;
+  const { $, sv, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook, registerConfigHook, getConfig, hashSeed } = CORE;
 
   const svg = $("esp-svg");
   const canvas = $("esp-canvas");
@@ -11,7 +11,7 @@
   const ctx = canvas.getContext("2d");
 
   /* =========================================================================
-     MATHEMATICAL INVARIANTS (7 x 5 Chamber Grid)
+     SEEDED OPTICAL CHAMBER GENERATOR & EXACT 2^M SOLVER (7 x 5 Grid)
      ========================================================================= */
   const COLS = 7;
   const ROWS = 5;
@@ -24,25 +24,250 @@
   const cy = y => Y0 + (y + 0.5) * CH;
   const keyOf = (x, y) => `${x},${y}`;
 
-  const PILLARS = new Set(["2,2", "1,0", "4,1", "4,3", "6,2", "0,4"]);
-  const SPLITTER = { x: 3, y: 2, type: "/" };
-  const TARGETS = [{ x: 5, y: 1 }, { x: 5, y: 4 }];
-  const TARGET_KEYS = new Set(TARGETS.map(t => keyOf(t.x, t.y)));
-  const MIRROR_COORDS = [[1, 2], [1, 4], [3, 4], [3, 0], [5, 0], [5, 2]];
-  const INIT_STATE = {
-    "1,2": "/",
-    "1,4": "/",
-    "3,4": "\\",
-    "3,0": "\\",
-    "5,0": "/",
-    "5,2": "/"
-  };
+  let activeCfg = { seed: 4821, nivel: 2, dica: 0 };
+  let EMITTER_Y = 2;
+  let PILLARS = new Set(["2,2", "1,0", "4,1", "4,3", "6,2", "0,4"]);
+  let SPLITTER = { x: 3, y: 2, type: "/" };
+  let TARGETS = [{ x: 5, y: 1 }, { x: 5, y: 4 }];
+  let TARGET_KEYS = new Set(TARGETS.map(t => keyOf(t.x, t.y)));
+  let MIRROR_COORDS = [[1, 2], [1, 4], [3, 4], [3, 0], [5, 0], [5, 2]];
+  let INIT_STATE = {};
+  let HINTS = [];
 
-  const HINTS = [
-    "O pilar logo adiante impede o feixe de seguir reto para leste. Gire o primeiro espelho para conduzir a luz para baixo e contornar a coluna pelo sul até o prisma central.",
-    "Ao entrar no prisma de quartzo vindo do sul, o feixe se divide em dois: o ramo reto sobe até o teto da câmara e o ramo refletido segue para leste na direção da coluna direita.",
-    "Cada um dos seis espelhos inicia invertido em relação à solução única. Vire todos eles — (1,2) e (1,4) em \\, (3,4) e (3,0) em /, e (5,0) e (5,2) em \\ — para acender os dois braseiros simultaneamente."
-  ];
+  function reflectDir(dx, dy, type) {
+    return type === "/" ? [-dy, -dx] : [dy, dx];
+  }
+
+  function traceStatic(emitterY, splitter, targetKeys, pillars, state) {
+    const litTargets = new Set();
+    const hitMirrors = new Set();
+    const visited = new Set();
+    const spKey = keyOf(splitter.x, splitter.y);
+    const queue = [{ x: 0, y: emitterY, dx: 1, dy: 0 }];
+    let splitterLit = false;
+
+    while (queue.length > 0) {
+      let { x, y, dx, dy } = queue.shift();
+      while (x >= 0 && x < COLS && y >= 0 && y < ROWS) {
+        const vk = `${x},${y},${dx},${dy}`;
+        if (visited.has(vk)) break;
+        visited.add(vk);
+        const k = keyOf(x, y);
+        if (pillars.has(k)) break;
+        if (targetKeys.has(k)) { litTargets.add(k); break; }
+        if (k === spKey) {
+          splitterLit = true;
+          queue.push({ x: x + dx, y: y + dy, dx, dy });
+          const [rdx, rdy] = reflectDir(dx, dy, splitter.type);
+          queue.push({ x: x + rdx, y: y + rdy, dx: rdx, dy: rdy });
+          break;
+        }
+        if (state[k]) {
+          hitMirrors.add(k);
+          const [ndx, ndy] = reflectDir(dx, dy, state[k]);
+          queue.push({ x: x + ndx, y: y + ndy, dx: ndx, dy: ndy });
+          break;
+        }
+        x += dx;
+        y += dy;
+      }
+    }
+    return { litTargets, hitMirrors, splitterLit };
+  }
+
+  function solveChamber(emitterY, splitter, targets, pillars, mirrorCoords) {
+    const m = mirrorCoords.length;
+    const keys = mirrorCoords.map(([x, y]) => keyOf(x, y));
+    const tKeys = new Set(targets.map(t => keyOf(t.x, t.y)));
+    const sols = [];
+    const total = 1 << m;
+    for (let mask = 0; mask < total; mask++) {
+      const st = {};
+      for (let i = 0; i < m; i++) st[keys[i]] = (mask & (1 << i)) ? "/" : "\\";
+      const res = traceStatic(emitterY, splitter, tKeys, pillars, st);
+      if (res.litTargets.size === targets.length && res.hitMirrors.size === m) {
+        sols.push(st);
+        if (sols.length > 2) break;
+      }
+    }
+    return sols;
+  }
+
+  function generateEspelhosConfig(seed, nivel) {
+    const rng = mulberry32(hashSeed(seed, `espelhos:n${nivel}`));
+    const targetMirrors = nivel === 1 ? 4 : nivel === 2 ? 5 : 6;
+    const preTarget = nivel === 1 ? 1 : 2;
+
+    const pick = arr => arr[Math.floor(rng() * arr.length)];
+
+    function walkRay(sx, sy, dx, dy, turns, occupied, beamCells) {
+      let x = sx, y = sy, cdx = dx, cdy = dy;
+      const placed = [];
+      const visitedSeg = new Set();
+
+      for (let t = 0; t < turns; t++) {
+        const cands = [];
+        let tx = x + cdx, ty = y + cdy;
+        const stepPath = [];
+        while (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS) {
+          const k = keyOf(tx, ty);
+          if (occupied.has(k)) break;
+          if (!beamCells.has(k) && !visitedSeg.has(k)) {
+            cands.push({ x: tx, y: ty, path: stepPath.slice() });
+          }
+          stepPath.push(k);
+          tx += cdx;
+          ty += cdy;
+        }
+        if (!cands.length) return null;
+        const ch = pick(cands);
+        ch.path.forEach(pk => visitedSeg.add(pk));
+        const mType = rng() < 0.5 ? "/" : "\\";
+        const [ndx, ndy] = reflectDir(cdx, cdy, mType);
+        placed.push({ x: ch.x, y: ch.y, type: mType });
+        occupied.add(keyOf(ch.x, ch.y));
+        x = ch.x; y = ch.y; cdx = ndx; cdy = ndy;
+      }
+
+      // Final endpoint along (cdx, cdy)
+      const ends = [];
+      let tx = x + cdx, ty = y + cdy;
+      const stepPath = [];
+      while (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS) {
+        const k = keyOf(tx, ty);
+        if (occupied.has(k)) break;
+        if (!beamCells.has(k) && !visitedSeg.has(k)) {
+          ends.push({ x: tx, y: ty, path: stepPath.slice() });
+        }
+        stepPath.push(k);
+        tx += cdx;
+        ty += cdy;
+      }
+      if (!ends.length) return null;
+      const end = pick(ends);
+      end.path.forEach(pk => visitedSeg.add(pk));
+      visitedSeg.forEach(pk => beamCells.add(pk));
+      occupied.add(keyOf(end.x, end.y));
+      return { placed, end, dx: cdx, dy: cdy };
+    }
+
+    for (let attempt = 0; attempt < 900; attempt++) {
+      const emitterY = pick([1, 2, 3]);
+      const occupied = new Set([keyOf(0, emitterY)]);
+      const beamCells = new Set([keyOf(0, emitterY)]);
+
+      const pre = walkRay(0, emitterY, 1, 0, preTarget, occupied, beamCells);
+      if (!pre) continue;
+      const sp = { x: pre.end.x, y: pre.end.y, type: rng() < 0.5 ? "/" : "\\" };
+      if (sp.x < 1 || sp.x > COLS - 2) continue;
+
+      const rem = targetMirrors - pre.placed.length;
+      const b1Turns = Math.floor(rem / 2);
+      const b2Turns = rem - b1Turns;
+
+      const b1 = walkRay(sp.x, sp.y, pre.dx, pre.dy, b1Turns, occupied, beamCells);
+      if (!b1) continue;
+      const [rdx, rdy] = reflectDir(pre.dx, pre.dy, sp.type);
+      const b2 = walkRay(sp.x, sp.y, rdx, rdy, b2Turns, occupied, beamCells);
+      if (!b2) continue;
+
+      const targets = [{ x: b1.end.x, y: b1.end.y }, { x: b2.end.x, y: b2.end.y }];
+      const allMirrors = [...pre.placed, ...b1.placed, ...b2.placed];
+      const mirrorCoords = allMirrors.map(m => [m.x, m.y]);
+
+      // Build pillars on empty non-beam cells (prefer blocking straight path ahead of first mirror)
+      const pillars = new Set();
+      const firstM = pre.placed[0];
+      const aheadKey = keyOf(firstM.x + 1, emitterY);
+      if (firstM.x + 1 < COLS && !occupied.has(aheadKey) && !beamCells.has(aheadKey)) {
+        pillars.add(aheadKey);
+      }
+      const emptyCells = [];
+      for (let gx = 0; gx < COLS; gx++) {
+        for (let gy = 0; gy < ROWS; gy++) {
+          const k = keyOf(gx, gy);
+          if (!occupied.has(k) && !beamCells.has(k) && !pillars.has(k)) emptyCells.push(k);
+        }
+      }
+      for (let i = emptyCells.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [emptyCells[i], emptyCells[j]] = [emptyCells[j], emptyCells[i]];
+      }
+      const wantPillars = nivel === 1 ? 4 : nivel === 2 ? 5 : 6;
+      for (const ek of emptyCells) {
+        if (pillars.size >= wantPillars) break;
+        pillars.add(ek);
+      }
+
+      const sols = solveChamber(emitterY, sp, targets, pillars, mirrorCoords);
+      if (sols.length !== 1) continue;
+      const solState = sols[0];
+
+      // Scramble initial mirror state deterministically (never starts solved)
+      const initState = { ...solState };
+      const keys = mirrorCoords.map(([x, y]) => keyOf(x, y));
+      const flipCount = Math.max(2, Math.min(keys.length, Math.ceil(keys.length * 0.7)));
+      // Always flip first mirror so player immediately engages with beam entry
+      initState[keys[0]] = initState[keys[0]] === "/" ? "\\" : "/";
+      const rest = keys.slice(1);
+      for (let i = rest.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      for (let i = 0; i < flipCount - 1 && i < rest.length; i++) {
+        initState[rest[i]] = initState[rest[i]] === "/" ? "\\" : "/";
+      }
+      const initCheck = traceStatic(emitterY, sp, new Set(targets.map(t => keyOf(t.x, t.y))), pillars, initState);
+      if (initCheck.litTargets.size >= 2) {
+        // Flip one more mirror to guarantee unsolved start
+        const extra = rest[flipCount - 1] || keys[0];
+        initState[extra] = initState[extra] === "/" ? "\\" : "/";
+      }
+
+      const fKey = keys[0];
+      const [fx, fy] = mirrorCoords[0];
+      const fDir = solState[fKey] === "/" ? "diagonal (/)" : "diagonal (\\)";
+      const [s2x, s2y] = mirrorCoords[1] || mirrorCoords[0];
+      const s2Key = keys[1] || fKey;
+      const s2Dir = solState[s2Key] === "/" ? "diagonal (/)" : "diagonal (\\)";
+
+      const hints = [
+        `Acompanhe o feixe desde a fresta na linha ${emitterY + 1} até o primeiro espelho em (col ${fx + 1}, lin ${fy + 1}): gire-o para desviar dos pilares em direção ao prisma de quartzo.`,
+        `O prisma de quartzo em (col ${sp.x + 1}, lin ${sp.y + 1}) divide o feixe em dois: um ramo segue reto e o outro dobra 90° na face (${sp.type}) do cristal.`,
+        `Ajuste o espelho (col ${fx + 1}, lin ${fy + 1}) em ${fDir} e o espelho (col ${s2x + 1}, lin ${s2y + 1}) em ${s2Dir}; todos os ${keys.length} espelhos da câmara entram no caminho da luz.`
+      ];
+
+      return { emitterY, splitter: sp, targets, pillars, mirrorCoords, initState, hints };
+    }
+
+    // Rock-solid fallback (classic unique-solution chamber, vertically flippable by seed)
+    const flipV = (seed % 2) === 1;
+    const fy = y => flipV ? (ROWS - 1 - y) : y;
+    const fType = t => flipV ? (t === "/" ? "\\" : "/") : t;
+    const sp = { x: 3, y: fy(2), type: fType("/") };
+    const targets = [{ x: 5, y: fy(1) }, { x: 5, y: fy(4) }];
+    const pillars = new Set([[2,2],[1,0],[4,1],[4,3],[6,2],[0,4]].map(([x,y]) => keyOf(x, fy(y))));
+    const mirrorCoords = [[1,2],[1,4],[3,4],[3,0],[5,0],[5,2]].map(([x,y]) => [x, fy(y)]);
+    const initPairs = [["1,2","/"],["1,4","/"],["3,4","\\"],["3,0","\\"],["5,0","/"],["5,2","/"]];
+    const initState = {};
+    initPairs.forEach(([k, t]) => {
+      const [x, y] = k.split(",").map(Number);
+      initState[keyOf(x, fy(y))] = fType(t);
+    });
+    return {
+      emitterY: fy(2),
+      splitter: sp,
+      targets,
+      pillars,
+      mirrorCoords,
+      initState,
+      hints: [
+        "O pilar logo adiante impede o feixe de seguir reto. Gire o primeiro espelho para contornar a coluna até o prisma central.",
+        "Ao entrar no prisma de quartzo, o feixe se divide em dois ramos perpendiculares que alcançam os dois lados da câmara.",
+        "Gire os espelhos na coluna 2 primeiro para conduzir a luz ao prisma central; todos os 6 espelhos participam da solução."
+      ]
+    };
+  }
 
   const reducedMotionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = () => Boolean(reducedMotionQuery && reducedMotionQuery.matches);
@@ -181,14 +406,14 @@
     const visited = new Set();
     const splitterKey = keyOf(SPLITTER.x, SPLITTER.y);
 
-    // Emitter enters (0, 2) from left sandstone wall slit moving (+1, 0)
+    // Emitter enters (0, EMITTER_Y) from left sandstone wall slit moving (+1, 0)
     const queue = [{
       x: 0,
-      y: 2,
+      y: EMITTER_Y,
       dx: 1,
       dy: 0,
       fromX: X0 - 18,
-      fromY: cy(2),
+      fromY: cy(EMITTER_Y),
       isSplit: false
     }];
 
@@ -446,7 +671,7 @@
   }
 
   function buildSunAperture(parent) {
-    const ay = cy(2); // 360
+    const ay = cy(EMITTER_Y);
     const g = sv("g", { id: "esp-sun-aperture", "pointer-events": "none" }, parent);
 
     // Warm light cone pouring from left wall slit into (0, 2)
@@ -872,17 +1097,18 @@
       "stroke-opacity": "0.62"
     }, g);
 
-    // Prominent diagonal silvered "/" cleavage plane inside the crystal
+    // Prominent diagonal silvered cleavage plane ("/" or "\") inside the crystal
+    const cSign = SPLITTER.type === "/" ? 1 : -1;
     sv("line", {
-      x1: "-21", y1: "21", x2: "21", y2: "-21",
+      x1: "-21", y1: String(21 * cSign), x2: "21", y2: String(-21 * cSign),
       stroke: "#103a3b", "stroke-width": "4.6", "stroke-linecap": "round", opacity: "0.7"
     }, g);
     sv("line", {
-      x1: "-20", y1: "20", x2: "20", y2: "-20",
+      x1: "-20", y1: String(20 * cSign), x2: "20", y2: String(-20 * cSign),
       stroke: "#e9fffb", "stroke-width": "2.4", "stroke-linecap": "round", opacity: "0.95"
     }, g);
     sv("line", {
-      x1: "-17", y1: "17", x2: "17", y2: "-17",
+      x1: "-17", y1: String(17 * cSign), x2: "17", y2: String(-17 * cSign),
       stroke: "#ffffff", "stroke-width": "1", "stroke-linecap": "round"
     }, g);
 
@@ -1601,23 +1827,41 @@
     recompute(false);
   }
 
-  function resetPuzzle() {
+  function applyConfig(cfg, playSound = false) {
+    activeCfg = cfg;
+    const gen = generateEspelhosConfig(cfg.seed, cfg.nivel);
+    EMITTER_Y = gen.emitterY;
+    SPLITTER = gen.splitter;
+    TARGETS = gen.targets;
+    TARGET_KEYS = new Set(TARGETS.map(t => keyOf(t.x, t.y)));
+    PILLARS = gen.pillars;
+    MIRROR_COORDS = gen.mirrorCoords;
+    INIT_STATE = gen.initState;
+    HINTS = gen.hints;
+
     mirrors = { ...INIT_STATE };
     moves = 0;
-    hintsShown = 0;
+    hintsShown = cfg.dica ? 1 : 0;
     won = false;
     prevSplitterLit = false;
     prevLitTargets = new Set();
     ripples.length = 0;
 
-    for (const [k, type] of Object.entries(mirrors)) {
-      animateMirrorAngle(k, type === "/" ? -45 : 45);
-    }
+    for (const k of Object.keys(mirrorRefs)) delete mirrorRefs[k];
+    for (const k of Object.keys(brazierRefs)) delete brazierRefs[k];
+    for (const k of Object.keys(pillarRefs)) delete pillarRefs[k];
 
-    $("esp-victory").hidden = true;
-    renderHints("esp-hints", "esp-hint", HINTS, 0);
-    foley.stoneThud();
+    initParticles();
+    buildScene();
+    const vBox = $("esp-victory");
+    if (vBox) { vBox.hidden = true; vBox.replaceChildren(); }
+    renderHints("esp-hints", "esp-hint", HINTS, hintsShown);
+    if (playSound) foley.stoneThud();
     recompute(true);
+  }
+
+  function resetPuzzle() {
+    applyConfig(activeCfg, true);
   }
 
   /* =========================================================================
@@ -1691,7 +1935,7 @@
     const flickerB = 0.9 + 0.06 * Math.cos(elapsed * 11.1) + 0.04 * Math.sin(elapsed * 19.4);
 
     // 1. Sun Aperture volumetric light shaft entering from left wall
-    const ay = cy(2);
+    const ay = cy(EMITTER_Y);
     const apGrad = ctx.createRadialGradient(84, ay, 4, 128, ay, 130);
     apGrad.addColorStop(0, `rgba(255, 244, 198, ${(0.55 * breathe).toFixed(3)})`);
     apGrad.addColorStop(0.4, `rgba(246, 178, 66, ${(0.22 * breathe).toFixed(3)})`);
@@ -2048,10 +2292,17 @@
 
   $("esp-reset").addEventListener("click", resetPuzzle);
 
-  initParticles();
-  buildScene();
-  renderHints("esp-hints", "esp-hint", HINTS, 0);
-  recompute(true);
+  if (window.__PUZZLE_TEST_HARNESS__) {
+    window.__PUZZLE_TEST_HARNESS__.espelhos = (seed, nivel) => {
+      const g = generateEspelhosConfig(seed, nivel);
+      const sols = solveChamber(g.emitterY, g.splitter, g.targets, g.pillars, g.mirrorCoords);
+      return { ok: sols.length === 1 && g.hints.length === 3, sig: `${g.emitterY}|${g.splitter.x},${g.splitter.y}${g.splitter.type}|${g.mirrorCoords.length}` };
+    };
+  }
+
+  registerConfigHook("espelhos", cfg => applyConfig(cfg, false));
+
+  applyConfig(getConfig("espelhos"), false);
 
   registerTabHook("espelhos", isActive => {
     tabActive = isActive;

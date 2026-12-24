@@ -2,7 +2,7 @@
   "use strict";
   const CORE = window.PUZZLE_CORE;
   if (!CORE) return;
-  const { $, sv, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook } = CORE;
+  const { $, sv, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook, registerConfigHook, getConfig, hashSeed } = CORE;
 
   /* ==================== CONSTANTS & RESPONSIVE DESK LAYOUT ==================== */
   const MAP_SIZE = 900;
@@ -79,51 +79,120 @@
 
   const COMPASS = { x: 768, y: 134 };
 
-  const LANDMARKS = [
+  const BASE_LANDMARKS = [
+    { id: "poco",  name: "Poço",  x: 450, y: 245, angle: 270, posDesc: "acima da Torre" },
+    { id: "farol", name: "Farol", x: 642, y: 450, angle: 0,   posDesc: "à direita da Torre" },
+    { id: "altar", name: "Altar", x: 450, y: 655, angle: 90,  posDesc: "abaixo da Torre" },
+    { id: "cais",  name: "Cais",  x: 268, y: 450, angle: 180, posDesc: "à esquerda da Torre" }
+  ];
+
+  const ANGLE_NAMES = {
+    0: "a direita",
+    90: "baixo",
+    180: "a esquerda",
+    270: "cima"
+  };
+
+  const CARDINAL_NAMES = { N: "Norte (N)", L: "Leste (L)", S: "Sul (S)", O: "Oeste (O)" };
+
+  const RIDDLE_TEMPLATES = [
     {
-      id: "poco",
-      name: "Poço",
-      x: 450,
-      y: 245,
-      dir: "O",
-      correct: true
+      targetDir: "O",
+      line1: "“O sol nasce a Leste na rosa do mapa.”",
+      line2: "Da Torre, vire as costas para o nascente e siga até o marco.",
+      sheet2a: "Da Torre, vire as costas para o nascente",
+      sheet2b: "e siga até o marco.",
+      shortRule: "virar as costas para o Leste (L) leva ao Oeste (O)"
     },
     {
-      id: "farol",
-      name: "Farol",
-      x: 642,
-      y: 450,
-      dir: "N",
-      correct: false,
-      feedback: "O Farol fica na direção do Norte (N) nesta carta girada — encontre primeiro o Leste (L) na rosa dos ventos e siga no sentido oposto."
+      targetDir: "L",
+      line1: "“O sol nasce a Leste na rosa do mapa.”",
+      line2: "Da Torre, caminhe rumo ao sol nascente até o marco.",
+      sheet2a: "Da Torre, caminhe rumo ao sol nascente",
+      sheet2b: "até o marco.",
+      shortRule: "seguir o sol nascente leva ao Leste (L)"
     },
     {
-      id: "altar",
-      name: "Altar",
-      x: 450,
-      y: 655,
-      dir: "L",
-      correct: false,
-      feedback: "O Altar fica ao Leste (L) nesta rosa dos ventos — você caminhou na direção do sol nascente, em vez de virar as costas para ele."
+      targetDir: "S",
+      line1: "“A ponta vermelha marca o Norte na rosa.”",
+      line2: "Da Torre, siga no rumo oposto ao Norte até o marco.",
+      sheet2a: "Da Torre, siga no rumo oposto ao Norte",
+      sheet2b: "até o marco.",
+      shortRule: "o rumo oposto ao Norte (N) leva ao Sul (S)"
     },
     {
-      id: "cais",
-      name: "Cais",
-      x: 268,
-      y: 450,
-      dir: "S",
-      correct: false,
-      feedback: "O Cais fica à esquerda, mas repare na rosa dos ventos girada! O Norte (N) aponta para a direita, então à esquerda está o Sul (S), não o Oeste."
+      targetDir: "N",
+      line1: "“A ponta vermelha marca o Norte na rosa.”",
+      line2: "Da Torre, siga direto para o Norte até o marco.",
+      sheet2a: "Da Torre, siga direto para o Norte",
+      sheet2b: "até o marco.",
+      shortRule: "seguir a ponta vermelha leva ao Norte (N)"
     }
   ];
 
-  const TORRE = { id: "torre", name: "Torre", x: 450, y: 450 };
+  let activeCfg = { seed: 4821, nivel: 2, dica: 0 };
+  let northAngle = 0; // SVG polar angle for N: 0=right, 90=down, 180=left, 270=up
+  let activeRiddle = RIDDLE_TEMPLATES[0];
+  let LANDMARKS = [];
+  let HINTS = [];
 
-  const HINTS = [
-    "Observe com atenção a rosa dos ventos no canto superior direito: ela está girada — a ponta vermelha do Norte (N) aponta para a direita.",
-    "Com o Norte (N) à direita, o Leste (L — onde o sol nasce) aponta para baixo, e o Oeste (O) aponta para cima.",
-    "Da Torre central, virar as costas para o Leste (baixo) significa seguir direto para cima (Oeste) — até o Poço."
-  ];
+  function generateMapaScenario(seed, nivel) {
+    const rng = mulberry32(hashSeed(seed, `mapa:sc:n${nivel}`));
+    const allowedNorth = nivel === 1 ? [90, 180, 270, 0] : [0, 90, 180];
+    const nAng = allowedNorth[Math.floor(rng() * allowedNorth.length)];
+    const rIdx = Math.floor(rng() * RIDDLE_TEMPLATES.length);
+    const riddle = RIDDLE_TEMPLATES[rIdx];
+
+    const dirAtAngle = {
+      [nAng]: "N",
+      [(nAng + 90) % 360]: "L",
+      [(nAng + 180) % 360]: "S",
+      [(nAng + 270) % 360]: "O"
+    };
+    const angleOfDir = {
+      N: nAng,
+      L: (nAng + 90) % 360,
+      S: (nAng + 180) % 360,
+      O: (nAng + 270) % 360
+    };
+
+    const lms = BASE_LANDMARKS.map(b => {
+      const dir = dirAtAngle[b.angle];
+      const isCorrect = dir === riddle.targetDir;
+      return {
+        ...b,
+        dir,
+        correct: isCorrect,
+        feedback: isCorrect
+          ? ""
+          : `${b.name} fica ao ${CARDINAL_NAMES[dir]} nesta rosa dos ventos girada — confira a ponta vermelha (N) e siga a pista (${riddle.shortRule}).`
+      };
+    });
+
+    // Solver check: verify exactly one unique matching landmark
+    const winners = lms.filter(l => l.correct);
+    if (winners.length !== 1) return null;
+    const win = winners[0];
+
+    const hints = [
+      `Observe a rosa dos ventos no canto superior direito: a ponta vermelha do Norte (N) aponta para ${ANGLE_NAMES[angleOfDir.N]}.`,
+      `Com o Norte (N) para ${ANGLE_NAMES[angleOfDir.N]}, o Leste (L) fica para ${ANGLE_NAMES[angleOfDir.L]}, o Sul (S) para ${ANGLE_NAMES[angleOfDir.S]} e o Oeste (O) para ${ANGLE_NAMES[angleOfDir.O]}.`,
+      `Da Torre central, ${riddle.shortRule} — siga para ${ANGLE_NAMES[win.angle]} até ${win.name}.`
+    ];
+
+    return { northAngle: nAng, angleOfDir, riddle, landmarks: lms, winner: win, hints };
+  }
+
+  function applyScenarioFromConfig(cfg) {
+    activeCfg = cfg;
+    const sc = generateMapaScenario(cfg.seed, cfg.nivel);
+    northAngle = sc.northAngle;
+    activeRiddle = sc.riddle;
+    LANDMARKS = sc.landmarks;
+    HINTS = sc.hints;
+  }
+
+  const TORRE = { id: "torre", name: "Torre", x: 450, y: 450 };
 
   /* ==================== DETERMINISTIC TORN-PAPER GENERATOR ==================== */
   function mulberry32(seed) {
@@ -419,13 +488,17 @@
       drawPoint(deg, 47, 7.2, "rgba(58,34,16,0.56)", "rgba(238,220,188,0.28)", INK);
     });
 
-    // 0° = RIGHT (N), 90° = DOWN (L), 180° = LEFT (S), 270° = UP (O)
-    drawPoint(90, 58, 9.5, "rgba(54,33,16,0.72)", "rgba(236,216,178,0.26)", INK_DARK);
-    drawPoint(180, 58, 9.5, "rgba(54,33,16,0.72)", "rgba(236,216,178,0.26)", INK_DARK);
-    drawPoint(270, 58, 9.5, "rgba(54,33,16,0.72)", "rgba(236,216,178,0.26)", INK_DARK);
-    drawPoint(0, 60, 10.5, "rgba(138,38,24,0.82)", "rgba(182,78,50,0.38)", INK_RED);
+    // Rotate cardinal pointers according to seeded northAngle
+    const aN = northAngle;
+    const aL = (northAngle + 90) % 360;
+    const aS = (northAngle + 180) % 360;
+    const aO = (northAngle + 270) % 360;
+    drawPoint(aL, 58, 9.5, "rgba(54,33,16,0.72)", "rgba(236,216,178,0.26)", INK_DARK);
+    drawPoint(aS, 58, 9.5, "rgba(54,33,16,0.72)", "rgba(236,216,178,0.26)", INK_DARK);
+    drawPoint(aO, 58, 9.5, "rgba(54,33,16,0.72)", "rgba(236,216,178,0.26)", INK_DARK);
+    drawPoint(aN, 60, 10.5, "rgba(138,38,24,0.82)", "rgba(182,78,50,0.38)", INK_RED);
 
-    const fleur = sv("g", { transform: "translate(57,0)", fill: "rgba(138,38,24,0.68)", stroke: INK_RED, "stroke-width": "1.1" }, rose);
+    const fleur = sv("g", { transform: `rotate(${aN}) translate(57,0)`, fill: "rgba(138,38,24,0.68)", stroke: INK_RED, "stroke-width": "1.1" }, rose);
     sv("path", { d: "M0 0 C5 -2 10 -4 14 0 C10 4 5 2 0 0 Z" }, fleur);
     sv("path", { d: "M2 -1 C4 -7 9 -9 10 -6 C8 -4 5 -3 3 -1 Z" }, fleur);
     sv("path", { d: "M2 1 C4 7 9 9 10 6 C8 4 5 3 3 1 Z" }, fleur);
@@ -439,14 +512,15 @@
       "text-anchor": "middle",
       "dominant-baseline": "central"
     };
-    const addDir = (txt, x, y, fill, size) => {
-      const t = sv("text", { ...lblAttrs, x, y, fill, "font-size": size, "font-weight": "700" }, rose);
+    const addDir = (txt, angDeg, dist, fill, size) => {
+      const r = (angDeg * Math.PI) / 180;
+      const t = sv("text", { ...lblAttrs, x: (Math.cos(r) * dist).toFixed(1), y: (Math.sin(r) * dist).toFixed(1), fill, "font-size": size, "font-weight": "700" }, rose);
       t.textContent = txt;
     };
-    addDir("N", 84, 0, INK_RED, "24");
-    addDir("L", 0, 81, INK_DARK, "22");
-    addDir("S", -81, 0, INK_DARK, "22");
-    addDir("O", 0, -80, INK_DARK, "22");
+    addDir("N", aN, 84, INK_RED, "24");
+    addDir("L", aL, 81, INK_DARK, "22");
+    addDir("S", aS, 81, INK_DARK, "22");
+    addDir("O", aO, 80, INK_DARK, "22");
   }
 
   function addLandmarkLabel(g, text, x, y, size = 24) {
@@ -741,7 +815,7 @@
       "font-size": "23",
       fill: INK
     }, rb);
-    line1.textContent = "“O sol nasce a Leste na rosa do mapa.”";
+    line1.textContent = activeRiddle.line1;
 
     const line2 = sv("text", {
       x: 0,
@@ -751,7 +825,7 @@
       "font-size": "19",
       fill: INK_DARK
     }, rb);
-    line2.textContent = "Da Torre, vire as costas para o nascente e siga até o marco.";
+    line2.textContent = activeRiddle.line2;
   }
 
   /* ==================== PUZZLE STATE & ELEMENTS ==================== */
@@ -1680,7 +1754,7 @@
       "font-size": "21",
       fill: INK_DARK
     }, ink);
-    r1.textContent = "“O sol nasce a Leste na rosa do mapa.”";
+    r1.textContent = activeRiddle.line1;
 
     const r2a = sv("text", {
       x: 960,
@@ -1690,7 +1764,7 @@
       "font-size": "17.5",
       fill: INK
     }, ink);
-    r2a.textContent = "Da Torre, vire as costas para o nascente";
+    r2a.textContent = activeRiddle.sheet2a;
 
     const r2b = sv("text", {
       x: 960,
@@ -1700,7 +1774,7 @@
       "font-size": "17.5",
       fill: INK
     }, ink);
-    r2b.textContent = "e siga até o marco.";
+    r2b.textContent = activeRiddle.sheet2b;
 
     // Flanking bronze-ink scroll wings beside the central 3D wax-seal kit emblem
     const wings = sv("g", { fill: "none", stroke: INK_SOFT, "stroke-width": "1.15", opacity: "0.55" }, ink);
@@ -1881,7 +1955,8 @@
     pipGlyph.replaceChildren();
     el.classList.remove("wrong", "solved");
 
-    if (solvedNow && id === "poco") {
+    const winLm = LANDMARKS.find(l => l.correct);
+    if (solvedNow && winLm && id === winLm.id) {
       el.classList.add("solved");
       sv("path", {
         d: "M-5 0.5 L-1.5 4.5 L6 -4",
@@ -1972,7 +2047,8 @@
     }
 
     if (solvedNow) {
-      statEl.textContent = "Resolvido · Poço";
+      const winLm = LANDMARKS.find(l => l.correct);
+      statEl.textContent = `Resolvido · ${winLm ? winLm.name : ""}`;
       renderSolvedDecorations();
     } else {
       statEl.textContent = "Etapa 2/2 · Leia o mapa";
@@ -1984,7 +2060,7 @@
     if (solvedNow) return;
     if (isOrigin) {
       foley.ratchetClick();
-      setStatus("mapa-status", "info", "A Torre é o ponto de partida! A partir dela, vire as costas para o Leste (L) da rosa dos ventos e siga até o marco.");
+      setStatus("mapa-status", "info", `A Torre é o ponto de partida! A partir dela, siga a pista da rosa dos ventos (${activeRiddle.shortRule}).`);
       return;
     }
     if (lm.correct) {
@@ -2103,19 +2179,25 @@
     s2CompassHiLayer.replaceChildren();
     s2SealLayer.replaceChildren();
 
+    const winLm = LANDMARKS.find(l => l.correct) || LANDMARKS[0];
+    const targetRad = (winLm.angle * Math.PI) / 180;
     const hi = sv("g", {
-      transform: `translate(${COMPASS.x},${COMPASS.y})`,
+      transform: `translate(${COMPASS.x},${COMPASS.y}) rotate(${winLm.angle + 90})`,
       filter: "url(#f-gold-glow)",
       class: "compass-hi-pulse"
     }, s2CompassHiLayer);
 
-    sv("polygon", { points: "0,0 -8,8 0,58 8,8", fill: "rgba(244,200,104,0.42)", stroke: "#f7d484", "stroke-width": "2" }, hi);
     sv("polygon", { points: "0,0 -8,-8 0,-58 8,-8", fill: "rgba(244,200,104,0.52)", stroke: "#f7d484", "stroke-width": "2.2" }, hi);
-    sv("circle", { cx: 0, cy: 81, r: 16, fill: "rgba(244,200,104,0.16)", stroke: "#f7d484", "stroke-width": "2" }, hi);
     sv("circle", { cx: 0, cy: -80, r: 16, fill: "rgba(244,200,104,0.22)", stroke: "#f7d484", "stroke-width": "2.2" }, hi);
 
+    const sx = TORRE.x + Math.cos(targetRad) * 28;
+    const sy = TORRE.y + Math.sin(targetRad) * 28;
+    const ex = winLm.x - Math.cos(targetRad) * 34;
+    const ey = winLm.y - Math.sin(targetRad) * 34;
+    const trailD = `M${sx.toFixed(1)} ${sy.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+
     sv("path", {
-      d: "M450 422 C446 376 454 334 450 282",
+      d: trailD,
       fill: "none",
       stroke: "#d89c36",
       "stroke-width": "5.5",
@@ -2125,7 +2207,7 @@
       class: "golden-trail"
     }, s2TrailLayer);
     sv("path", {
-      d: "M450 422 C446 376 454 334 450 282",
+      d: trailD,
       fill: "none",
       stroke: "#8f5414",
       "stroke-width": "2.6",
@@ -2133,11 +2215,10 @@
       "stroke-dasharray": "4 8",
       class: "golden-trail"
     }, s2TrailLayer);
-    sv("circle", { cx: 450, cy: 424, r: 5, fill: "#e6b24c", stroke: "#5c3309", "stroke-width": "1.5" }, s2TrailLayer);
-    sv("polygon", { points: "450,274 442,290 458,290", fill: "#e6b24c", stroke: "#5c3309", "stroke-width": "1.3" }, s2TrailLayer);
+    sv("circle", { cx: sx.toFixed(1), cy: sy.toFixed(1), r: 5, fill: "#e6b24c", stroke: "#5c3309", "stroke-width": "1.5" }, s2TrailLayer);
 
     const seal = sv("g", {
-      transform: "translate(450,245)",
+      transform: `translate(${winLm.x},${winLm.y})`,
       filter: "url(#f-cast-shadow)"
     }, s2SealLayer);
     const animWrap = sv("g", { class: "wax-seal-group" }, seal);
@@ -2186,17 +2267,18 @@
   }
 
   function solvePuzzle() {
+    const winLm = LANDMARKS.find(l => l.correct) || LANDMARKS[0];
     solvedNow = true;
     foley.waxStamp();
     renderSolvedDecorations();
-    statEl.textContent = "Resolvido · Poço";
-    setStatus("mapa-status", "ok", "Selo de cera cravado no Poço! A rosa dos ventos apontava o Leste para baixo — dar as costas ao nascente leva direto ao Oeste, acima da Torre.");
+    statEl.textContent = `Resolvido · ${winLm.name}`;
+    setStatus("mapa-status", "ok", `Selo de cera cravado em ${winLm.name}! Seguindo a rosa dos ventos girada, o rumo certo a partir da Torre leva direto até ${winLm.name}.`);
     markSolved("mapa");
     renderVictory(
       "mapa-victory",
       "mapa",
-      "Selo Cravado no Poço",
-      "Você percebeu a armadilha da rosa dos ventos girada: nesta carta, o Norte (N) aponta para a direita e o Leste (L) para baixo.\nDa Torre central, virar as costas para o nascente (L) leva em linha reta para o Oeste (O) — exatamente até o Poço.",
+      `Selo Cravado em ${winLm.name}`,
+      `Você leu corretamente a rosa dos ventos girada: nesta carta, o Norte (N) aponta para ${ANGLE_NAMES[northAngle]}.\nDa Torre central, ${activeRiddle.shortRule} — exatamente até ${winLm.name}.`,
       resetAll
     );
   }
@@ -2232,31 +2314,50 @@
 
   function scramblePieces() {
     layout = getDeskLayout();
-    pieces = buildPieces(13, layout);
+    const tearSeed = hashSeed(activeCfg.seed, `mapa-tear:n${activeCfg.nivel}`);
+    const rng = mulberry32(hashSeed(activeCfg.seed, `mapa-scr:n${activeCfg.nivel}`));
+    pieces = buildPieces(tearSeed, layout);
 
     const order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
     for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rng() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];
     }
 
-    const rots = [90, 180, 270, 90, 270, 180, 90, 270, 0];
+    const rots = activeCfg.nivel === 1
+      ? [0, 0, 0, 90, 270, 180, 90, 0, 0]
+      : activeCfg.nivel === 2
+        ? [90, 180, 270, 90, 270, 180, 90, 270, 0]
+        : [90, 180, 270, 90, 270, 180, 90, 270, 180];
     for (let i = rots.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rng() * (i + 1));
       [rots[i], rots[j]] = [rots[j], rots[i]];
     }
+
+    const preSnappedCount = activeCfg.nivel === 1 ? 2 : 0;
+    const preSnapIds = new Set(order.slice(0, preSnappedCount));
 
     pieces.forEach((p, idx) => {
       const slotIdx = order[idx];
       const slot = layout.traySlots[slotIdx];
       p.slotIdx = slotIdx;
-      p.x = slot.x;
-      p.y = slot.y;
-      p.rot = rots[idx];
-      p.rotTarget = rots[idx];
-      p.visAngle = p.rot + p.restTilt;
-      p.visScale = layout.trayScale;
-      p.snapped = false;
+      if (preSnapIds.has(p.id)) {
+        p.x = p.homeX;
+        p.y = p.homeY;
+        p.rot = 0;
+        p.rotTarget = 0;
+        p.visAngle = 0;
+        p.visScale = layout.bedScale;
+        p.snapped = true;
+      } else {
+        p.x = slot.x;
+        p.y = slot.y;
+        p.rot = rots[idx];
+        p.rotTarget = rots[idx];
+        p.visAngle = p.rot + p.restTilt;
+        p.visScale = layout.trayScale;
+        p.snapped = false;
+      }
     });
   }
 
@@ -2307,8 +2408,10 @@
     drag = null;
     stage1Complete = false;
     solvedNow = false;
-    hintsShown = 0;
+    hintsShown = activeCfg.dica ? 1 : 0;
     wrongMarks.clear();
+    const vBox = $("mapa-victory");
+    if (vBox) { vBox.hidden = true; vBox.replaceChildren(); }
     scramblePieces();
     renderHints("mapa-hints", "mapa-hint", HINTS, hintsShown);
     renderStage1();
@@ -2377,9 +2480,23 @@
     }
   });
 
+  if (window.__PUZZLE_TEST_HARNESS__) {
+    window.__PUZZLE_TEST_HARNESS__.mapa = (seed, nivel) => {
+      const sc = generateMapaScenario(seed, nivel);
+      return { ok: Boolean(sc && sc.winner && sc.hints.length === 3), sig: sc ? `${sc.northAngle}:${sc.riddle.targetDir}:${sc.winner.id}` : "fail" };
+    };
+  }
+
+  registerConfigHook("mapa", cfg => {
+    applyScenarioFromConfig(cfg);
+    resetAll();
+  });
+
   // Boot Puzzle I (with optional ?stage=2 preview flag for QA inspection)
+  applyScenarioFromConfig(getConfig("mapa"));
   const previewStage2 = new URLSearchParams(location.search).get("stage") === "2";
   if (previewStage2) {
+    hintsShown = activeCfg.dica ? 1 : 0;
     scramblePieces();
     pieces.forEach(p => {
       p.snapped = true;

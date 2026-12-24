@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Oficina de Puzzles — Os Trabalhos de Ícaro</title>
+<title>Oficina de Puzzles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Marcellus&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
@@ -823,10 +823,77 @@ main{padding-top:18px}
   box-shadow:inset 0 10px 20px rgba(0,0,0,.55), 0 12px 26px rgba(0,0,0,.48);
 }
 .stage-attached .stage-wrap{border-radius:4px 4px 0 0;border-bottom:none}
-.stage-compact .stage-wrap{max-width:825px;margin:0 auto}
+.stage-compact .stage-wrap{max-width:700px;margin:0 auto}
 .stage-compact .stage-wrap svg{width:100%;height:auto}
+#view-tampa .stage-wrap{max-width:500px;margin:0 auto}
 #view-velas .stage-wrap{max-width:760px;margin:0 auto}
 #view-velas .stone-frieze{max-width:760px;margin:0 auto}
+
+/* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
+.peg-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,0.92fr);
+  gap:14px;
+  align-items:start;
+}
+.peg-layout .stage-wrap{width:100%;margin:0;border-radius:4px}
+.peg-notebook{
+  padding:12px 12px 10px;
+  border-radius:4px;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(255,250,235,.55), transparent 55%),
+    linear-gradient(172deg,rgba(235,220,190,.94) 0%,rgba(218,198,162,.95) 55%,rgba(202,176,134,.96) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/300px;
+  background-blend-mode:normal,normal,multiply;
+  border:1.5px solid #8a622a;
+  color:#271b0e;
+  box-shadow:inset 0 0 28px rgba(92,54,14,.28), 0 10px 22px rgba(0,0,0,.44);
+}
+.peg-notebook h3{
+  font-family:Marcellus,Georgia,serif;
+  font-size:16.5px;
+  color:#482908;
+  border-bottom:1px solid rgba(72,41,8,.28);
+  padding-bottom:5px;
+  margin-bottom:8px;
+}
+@media (max-width:860px){
+  .peg-layout{grid-template-columns:1fr;gap:10px}
+}
+
+/* Compact collapsible session settings on mobile 360px (stays open on desktop!) */
+.sess-details{margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,141,60,.18)}
+.sess-details > summary{
+  display:none;
+  list-style:none;
+  cursor:pointer;
+  font-family:Marcellus,Georgia,serif;
+  font-size:12.5px;
+  color:#e8c98a;
+  padding:6px 10px;
+  border-radius:4px;
+  background:rgba(18,22,23,.78);
+  border:1px solid rgba(201,141,60,.3);
+  min-height:38px;
+  align-items:center;
+  justify-content:space-between;
+}
+.sess-details > summary::-webkit-details-marker{display:none}
+@media (max-width:560px){
+  .sess-details{margin-top:5px;padding-top:4px}
+  .sess-details > summary{display:flex}
+  .sess-details .shelf-session{margin-top:6px;padding-top:4px;border-top:none}
+  .top-title-row .sub{display:none}
+  .top-title-row h1{font-size:20px}
+  .rooms-bar{margin-top:6px;gap:4px}
+  .rooms-bar button{min-height:36px;padding:4px 8px;font-size:12.5px}
+  .tabs{margin-top:5px;gap:4px}
+  .tabs button{min-height:36px;padding:4px 9px;font-size:12.5px}
+  .panel{padding:10px 10px 12px}
+  .panel-head{margin-bottom:8px}
+  .panel-head h2{font-size:21px}
+  .brief{font-size:14.5px;line-height:1.35}
+}
 
 /* Puzzle XII Responsive 2-column Harbor + Observatory Layout (stacks cleanly on <=780px mobile!) */
 .mares-layout{
@@ -853,11 +920,191 @@ main{padding-top:18px}
 @media (max-width:780px){
   .mares-layout{grid-template-columns:1fr;gap:12px}
 }
+/* Session Controls Strip (Nível, Seed, Tema) + Solo Mode + Copyable Result Line & Give Up */
+.shelf-session{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 10px;
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid rgba(201,141,60,.18);
+  font-size:13px;
+}
+.sess-group{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  flex-wrap:wrap;
+}
+.sess-lbl{
+  font-family:Marcellus,Georgia,serif;
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color:var(--mut);
+  margin-right:2px;
+}
+.sess-pill{
+  min-height:34px;
+  padding:3px 9px;
+  font-size:12.5px;
+  border-radius:4px;
+  background:rgba(18,22,23,.78);
+  border:1px solid rgba(201,141,60,.26);
+  color:#b6aa96;
+  box-shadow:none;
+}
+.sess-pill[aria-pressed="true"]{
+  color:#fff2d4;
+  border-color:var(--bronze-hi);
+  background:linear-gradient(180deg,rgba(156,102,36,.36),rgba(52,33,12,.76));
+}
+.sess-seed-code{
+  font-family:ui-monospace,Consolas,monospace;
+  font-size:12.5px;
+  color:#f0cc82;
+  background:rgba(10,14,15,.72);
+  border:1px solid rgba(201,141,60,.3);
+  border-radius:4px;
+  padding:4px 8px;
+}
+.shelf-extras{
+  margin-top:8px;
+  font-size:13px;
+}
+.shelf-extras summary{
+  cursor:pointer;
+  color:var(--mut);
+  font-family:Marcellus,Georgia,serif;
+  font-size:12.5px;
+  letter-spacing:.04em;
+  list-style:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 2px;
+}
+.shelf-extras summary::-webkit-details-marker{display:none}
+.shelf-extras summary:hover{color:#f0cc82}
+.shelf-extras-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:6px;
+}
+.shelf-extras-grid button{
+  min-height:36px;
+  padding:4px 10px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:13px;
+  border-radius:4px;
+  color:#b6aa96;
+  background:rgba(20,23,24,.78);
+  border:1px solid rgba(201,141,60,.24);
+  box-shadow:none;
+}
+.shelf-extras-grid button[aria-selected="true"]{
+  color:#fff4dc;
+  border-color:var(--bronze-hi);
+  background:linear-gradient(180deg,rgba(156,102,36,.34),rgba(52,33,12,.74));
+}
+
+/* Solo Mode: hides header/shelf completely and displays compact sound bar + discreet footer */
+.solo-bar{
+  display:none;
+  max-width:1020px;
+  margin:0 auto;
+  padding:8px 16px 0;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+body.solo-mode header.top{display:none!important}
+body.solo-mode .solo-bar{display:flex}
+body.solo-mode main{padding-top:10px}
+body.solo-mode .btn-next{display:none!important}
+
+/* Discreet seed/level footer (always visible, especially useful in solo mode) */
+.page-foot{
+  max-width:1020px;
+  margin:14px auto 0;
+  padding:0 16px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px 12px;
+  font-size:12.5px;
+  color:rgba(167,158,141,.74);
+}
+.page-foot code{
+  font-family:ui-monospace,Consolas,monospace;
+  color:#d9b570;
+}
+
+/* Result Copy Line & Give-Up Panel */
+.result-copy-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin:10px 0 6px;
+  padding:8px 10px;
+  border-radius:5px;
+  background:rgba(10,14,15,.82);
+  border:1px solid rgba(220,168,88,.44);
+}
+.result-copy-row code{
+  flex:1 1 200px;
+  font-family:ui-monospace,Consolas,monospace;
+  font-size:13px;
+  color:#f7e4bc;
+  word-break:break-word;
+}
+.btn-copy{
+  min-height:44px;
+  padding:6px 14px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:13.5px;
+  border-color:var(--bronze-hi);
+  color:#fff2d4;
+  background:linear-gradient(180deg,rgba(156,102,36,.44),rgba(64,38,12,.86));
+}
+.btn-giveup{
+  background:rgba(58,22,18,.48);
+  border-color:rgba(207,85,64,.38);
+  color:#e4b5aa;
+  box-shadow:none;
+}
+.btn-giveup:hover:not(:disabled){
+  border-color:#e87a66;
+  color:#ffece6;
+}
+.giveup-box{
+  margin-top:10px;
+  padding:12px 14px;
+  border-radius:6px;
+  background:linear-gradient(180deg,rgba(48,24,20,.88),rgba(22,14,13,.96));
+  border:1px solid rgba(207,85,64,.52);
+  box-shadow:0 8px 20px rgba(0,0,0,.45);
+}
+.giveup-box h4{
+  font-family:Marcellus,Georgia,serif;
+  font-weight:400;
+  font-size:16px;
+  margin:0 0 4px;
+  color:#ffd4c6;
+}
+.giveup-box p{margin:0 0 8px;font-size:14px;color:#d6c6b8}
+
 @media (max-width:720px){
   header.top{position:static}
 }
 @media (max-width:440px){
   .wrap{padding:0 10px}
+  .solo-bar{padding:8px 10px 0}
+  .page-foot{padding:0 10px}
   .panel{padding:12px}
   .folio-parchment{padding:14px 12px}
   .wax-disc{width:42px;height:42px}
@@ -914,41 +1161,80 @@ main{padding-top:18px}
   </defs>
 </svg>
 
+<div class="solo-bar" id="solo-bar">
+  <span style="font-family:Marcellus,Georgia,serif;font-size:13px;color:var(--bronze-hi);letter-spacing:.08em" id="solo-meta"></span>
+  <button id="btn-sound-solo" type="button" class="btn-sound on" aria-pressed="true" title="Ativar ou silenciar som">♪ Som: Ligado</button>
+</div>
+
 <header class="top">
   <div class="wrap">
     <div class="top-meta">
       <a href="./">← Voltar ao site da mesa</a>
       <div class="top-right">
         <button id="btn-sound" type="button" class="btn-sound on" aria-pressed="true" title="Ativar ou silenciar efeitos sonoros táteis">♪ Som: Ligado</button>
-        <span class="badge-progress" id="prog-badge">0 / 15 resolvidos</span>
+        <span class="badge-progress" id="prog-badge">0 / 10 resolvidos</span>
       </div>
     </div>
     <div class="top-title-row">
       <h1>Oficina de Puzzles</h1>
-      <p class="sub">Vitrine de 15 artefatos interativos — sem spoilers da campanha e sem gravar no banco.</p>
+      <p class="sub">Artefatos interativos com semente fixa, níveis e modo solo — sem gravar no banco.</p>
     </div>
-    <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher sala de artefatos">
-      <button type="button" data-room="0" aria-pressed="true">Sala I <span class="rm-cnt" id="rc-0">0/5</span></button>
-      <button type="button" data-room="1" aria-pressed="false">Sala II <span class="rm-cnt" id="rc-1">0/5</span></button>
-      <button type="button" data-room="2" aria-pressed="false">Sala III <span class="rm-cnt" id="rc-2">0/5</span></button>
+    <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
+      <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
+      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/3</span></button>
+      <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/2</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
+      <!-- Grupo 0: Prontos (5 clássicos com seed e nível) -->
       <button role="tab" data-room="0" data-p="mapa" aria-selected="true"><span class="num">I</span> Mapa Rasgado</button>
       <button role="tab" data-room="0" data-p="balanca" aria-selected="false"><span class="num">II</span> Balança</button>
       <button role="tab" data-room="0" data-p="espelhos" aria-selected="false"><span class="num">III</span> Espelhos</button>
       <button role="tab" data-room="0" data-p="porteiros" aria-selected="false"><span class="num">IV</span> Porteiros</button>
       <button role="tab" data-room="0" data-p="disco" aria-selected="false"><span class="num">V</span> Astrolábio</button>
-      <button role="tab" data-room="1" data-p="sombras" aria-selected="false" hidden><span class="num">VI</span> Sombras</button>
-      <button role="tab" data-room="1" data-p="polias" aria-selected="false" hidden><span class="num">VII</span> Polias</button>
-      <button role="tab" data-room="1" data-p="sinos" aria-selected="false" hidden><span class="num">VIII</span> Sinos</button>
-      <button role="tab" data-room="1" data-p="aqueduto" aria-selected="false" hidden><span class="num">IX</span> Aqueduto</button>
-      <button role="tab" data-room="1" data-p="tumulos" aria-selected="false" hidden><span class="num">X</span> Túmulos</button>
-      <button role="tab" data-room="2" data-p="pavimento" aria-selected="false" hidden><span class="num">XI</span> Pavimento</button>
-      <button role="tab" data-room="2" data-p="mares" aria-selected="false" hidden><span class="num">XII</span> Marés</button>
-      <button role="tab" data-room="2" data-p="prismas" aria-selected="false" hidden><span class="num">XIII</span> Prismas</button>
-      <button role="tab" data-room="2" data-p="velas" aria-selected="false" hidden><span class="num">XIV</span> Velas</button>
-      <button role="tab" data-room="2" data-p="engrenagem" aria-selected="false" hidden><span class="num">XV</span> Anticítera</button>
+      <!-- Grupo 1: Masmorras (Leva 1: Pipas, Chão, Tampa) -->
+      <button role="tab" data-room="1" data-p="pipas" aria-selected="false" hidden><span class="num">6</span> Pipas</button>
+      <button role="tab" data-room="1" data-p="chao" aria-selected="false" hidden><span class="num">7</span> Chão</button>
+      <button role="tab" data-room="1" data-p="tampa" aria-selected="false" hidden><span class="num">8</span> Tampa</button>
+      <!-- Grupo 2: Improviso (Leva 1: Fechadura, Pegadas) -->
+      <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
+      <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
     </nav>
+    <details class="sess-details" id="sess-details" open>
+      <summary id="sess-summary">⚙ Nível 2 · Seed 4821 ▾</summary>
+      <div class="shelf-session" id="shelf-session" aria-label="Configuração do desafio" style="margin-top:0;padding-top:0;border-top:none">
+        <div class="sess-group" id="sess-nivel" role="group" aria-label="Escolher nível">
+          <span class="sess-lbl">Nível</span>
+          <button type="button" class="sess-pill" data-nivel="1" aria-pressed="false">1 Fácil</button>
+          <button type="button" class="sess-pill" data-nivel="2" aria-pressed="true">2 Médio</button>
+          <button type="button" class="sess-pill" data-nivel="3" aria-pressed="false">3 Difícil</button>
+        </div>
+        <div class="sess-group" id="sess-tema-wrap" role="group" aria-label="Escolher tema" hidden>
+          <span class="sess-lbl">Tema</span>
+          <span id="sess-tema-btns" style="display:inline-flex;gap:4px"></span>
+        </div>
+        <div class="sess-group">
+          <span class="sess-lbl">Seed</span>
+          <code class="sess-seed-code" id="sess-seed-val">4821</code>
+          <button type="button" class="sess-pill" id="btn-new-seed" title="Sortear nova seed">↻ Sortear</button>
+          <button type="button" class="sess-pill" id="btn-copy-solo" title="Copiar link direto em modo solo">🔗 Link solo</button>
+        </div>
+      </div>
+    </details>
+    <details class="shelf-extras" id="shelf-extras">
+      <summary>▸ Acervo extra da oficina (10 artefatos bônus)</summary>
+      <div class="shelf-extras-grid" id="nav-extras">
+        <button type="button" data-p="sombras">Sombras</button>
+        <button type="button" data-p="polias">Polias</button>
+        <button type="button" data-p="sinos">Sinos</button>
+        <button type="button" data-p="aqueduto">Aqueduto</button>
+        <button type="button" data-p="tumulos">Túmulos</button>
+        <button type="button" data-p="pavimento">Pavimento</button>
+        <button type="button" data-p="mares">Marés</button>
+        <button type="button" data-p="prismas">Prismas</button>
+        <button type="button" data-p="velas">Velas</button>
+        <button type="button" data-p="engrenagem">Anticítera</button>
+      </div>
+    </details>
   </div>
 </header>
 
@@ -1127,8 +1413,8 @@ main{padding-top:18px}
 
         <aside class="folio-parchment" aria-label="Pergaminho do navegador e criptex de bronze">
           <h3>Fólio do Navegador</h3>
-          <p class="folio-rule"><strong>I. Maré dos Símbolos:</strong> Na maré alta, o <strong>Sol</strong> (anel de azinhavre) aponta exatamente para o lado <strong>oposto</strong> à letra <strong>M</strong>.</p>
-          <p class="folio-rule"><strong>II. Relógio de Bronze:</strong> Com os símbolos firmes, alinhe a hora <strong>IX</strong> (anel interno) exatamente sob a <strong>Âncora</strong>.</p>
+          <p class="folio-rule" id="disc-rule-1"><strong>I. Maré dos Símbolos:</strong> Na maré alta, o <strong>Sol</strong> (anel de azinhavre) aponta exatamente para o lado <strong>oposto</strong> à letra <strong>M</strong>.</p>
+          <p class="folio-rule" id="disc-rule-2"><strong>II. Relógio de Bronze:</strong> Com os símbolos firmes, alinhe a hora <strong>IX</strong> (anel interno) exatamente sob a <strong>Âncora</strong>.</p>
           <p class="folio-sub">Toque nos cinco lacres de cera para girar a alidade até cada marca:</p>
           <div class="wax-seals-row" id="disc-seals"></div>
           <div class="cryptex-housing" aria-label="Criptex de 5 tambores de bronze">
@@ -1461,7 +1747,167 @@ main{padding-top:18px}
     </div>
   </section>
 
+  <!-- ==================== LEVA 1 · 6. AS PIPAS LIGADAS (MASMORRAS) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-pipas" aria-labelledby="t-pipas">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Hidrostática</span>
+          <h2 id="t-pipas">As Pipas Ligadas</h2>
+          <p class="brief" id="pip-brief">Toque nas torneiras de latão para igualar o nível de vinho entre pipas vizinhas. Pare o vinho na marca riscada de todas as pipas ao mesmo tempo.</p>
+        </div>
+        <span class="stat-pill" id="pip-stat">Marcas: 0/4</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="pip-svg" viewBox="0 0 960 620" role="group" aria-label="Adega de pedra com pipas de vinho ligadas por torneiras"></svg>
+        <canvas id="pip-canvas" class="stage-canvas" width="960" height="620"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="pip-reset" type="button" class="btn-bronze">Encher de novo</button>
+        </div>
+        <div class="controls-group">
+          <button id="pip-hint" type="button">Dica (0/3)</button>
+        </div>
+      </div>
+      <div class="status info" id="pip-status" role="status">Toque numa torneira para abrir ou fechar a passagem. Pipa larga muda pouco; pipa estreita muda muito.</div>
+      <div class="hints" id="pip-hints"></div>
+      <div class="victory" id="pip-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 1 · 7. O CHÃO QUE ESTALA (MASMORRAS) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-chao" aria-labelledby="t-chao">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Peso &amp; Estrutura</span>
+          <h2 id="t-chao">O Chão que Estala</h2>
+          <p class="brief" id="chao-brief">Leve o grupo e a carga até a porta do outro lado sem quebrar as lajes. Menos rachaduras significa laje mais forte.</p>
+        </div>
+        <span class="stat-pill" id="chao-stat">Passos: 0</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="chao-svg" viewBox="0 0 960 660" role="group" aria-label="Corredor de pedra com lajes rachadas"></svg>
+        <canvas id="chao-canvas" class="stage-canvas" width="960" height="660"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="chao-plank" type="button" class="btn-bronze" hidden>Usar tábua (divide carga)</button>
+          <button id="chao-undo" type="button">↶ Desfazer</button>
+        </div>
+        <div class="controls-group">
+          <button id="chao-hint" type="button">Dica (0/3)</button>
+          <button id="chao-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="chao-status" role="status">Toque em uma pessoa e depois numa laje vizinha. As pedrinhas ao lado mostram o peso somado.</div>
+      <div class="hints" id="chao-hints"></div>
+      <div class="victory" id="chao-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 1 · 8. A TAMPA PRESA (MASMORRAS) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-tampa" aria-labelledby="t-tampa">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Trilhos &amp; Deslizamento</span>
+          <h2 id="t-tampa">A Tampa Presa</h2>
+          <p class="brief" id="tam-brief">Deslize os blocos entalhados apenas no sentido do trilho de cada um para abrir caminho e puxar a tampa de pedra até a borda.</p>
+        </div>
+        <span class="stat-pill" id="tam-stat">Movimentos: 0</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="tam-svg" viewBox="0 0 760 720" role="group" aria-label="Tampa de pedra presa entre blocos deslizantes"></svg>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="tam-undo" type="button">↶ Desfazer</button>
+        </div>
+        <div class="controls-group">
+          <button id="tam-hint" type="button">Dica (0/3)</button>
+          <button id="tam-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="tam-status" role="status">Arraste um bloco pelo trilho — ou toque no bloco e depois na casa livre onde deseja pará-lo.</div>
+      <div class="hints" id="tam-hints"></div>
+      <div class="victory" id="tam-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 1 · 16. A FECHADURA (IMPROVISO) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-fechadura" aria-labelledby="t-fechadura">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker" id="fec-kicker">Improviso · Mecanismo de Pinos</span>
+          <h2 id="t-fechadura">A Fechadura</h2>
+          <p class="brief" id="fec-brief">Teste cada pino para sentir qual deles trava e treme sob tensão, então empurre-o até a linha de corte na ordem certa.</p>
+        </div>
+        <span class="stat-pill" id="fec-stat">Pinos presos: 0/5</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="fec-svg" viewBox="0 0 960 600" role="group" aria-label="Corte interno da fechadura com pinos e molas"></svg>
+        <canvas id="fec-canvas" class="stage-canvas" width="960" height="600"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="fec-push" type="button" class="btn-bronze" disabled>Empurrar pino até a linha</button>
+        </div>
+        <div class="controls-group">
+          <button id="fec-hint" type="button">Dica (0/3)</button>
+          <button id="fec-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="fec-status" role="status">Toque num pino para testar a folga com a gazua. O pino da vez resiste e treme; os outros balançam soltos.</div>
+      <div class="hints" id="fec-hints"></div>
+      <div class="victory" id="fec-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 1 · 17. AS PEGADAS (IMPROVISO) ==================== -->
+  <section class="puzzle-view" id="view-pegadas" aria-labelledby="t-pegadas">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker" id="peg-kicker">Improviso · Rastreio</span>
+          <h2 id="t-pegadas">As Pegadas</h2>
+          <p class="brief" id="peg-brief">Observe onde as trilhas se cruzam para descobrir a ordem de passagem e o que marca cada pessoa. Pegada por cima é mais nova.</p>
+        </div>
+        <span class="stat-pill" id="peg-stat">Trilhas: 0/4</span>
+      </div>
+      <div class="peg-layout">
+        <div class="stage-wrap">
+          <svg id="peg-svg" viewBox="0 0 960 560" role="group" aria-label="Chão visto de cima com trilhas de pegadas cruzadas"></svg>
+        </div>
+        <aside class="peg-notebook" aria-label="Caderno de rastreio">
+          <h3>Caderno de Rastreio</h3>
+          <div id="peg-table"></div>
+        </aside>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="peg-check" type="button" class="btn-bronze">Conferir pistas</button>
+          <button id="peg-clear" type="button" class="btn-ghost">Limpar marcas</button>
+        </div>
+        <div class="controls-group">
+          <button id="peg-hint" type="button">Dica (0/3)</button>
+          <button id="peg-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="peg-status" role="status">Toque numa trilha no chão para destacá-la. Depois marque a ordem (1º em diante) e a característica de cada uma.</div>
+      <div class="hints" id="peg-hints"></div>
+      <div class="victory" id="peg-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
+
+<footer class="page-foot" id="page-foot">
+  <span id="foot-info">seed <code>—</code> · nível <code>2</code></span>
+  <span id="foot-extra">Toque apenas · sem gravar no banco</span>
+</footer>
 
 <script>
 (() => {
@@ -1485,7 +1931,27 @@ main{padding-top:18px}
     return el;
   };
 
-  /* Procedural WebAudio Micro-Foley (zero external audio files) */
+  /* Deterministic Seeded PRNG (identical output across every browser & device) */
+  function mulberry32(seed) {
+    let a = (seed >>> 0) || 1;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashSeed(seed, salt = "") {
+    let hVal = (Number(seed) >>> 0) ^ 0x9e3779b9;
+    const s = String(salt);
+    for (let i = 0; i < s.length; i++) {
+      hVal = Math.imul(hVal ^ s.charCodeAt(i), 0x85ebca6b);
+      hVal ^= hVal >>> 13;
+    }
+    return (hVal >>> 0) || 1;
+  }
+
+  /* Procedural WebAudio Micro-Foley (zero external audio files, 100% optional) */
   let audioCtx = null;
   let soundOn = true;
   const ensureAudio = () => {
@@ -1527,10 +1993,12 @@ main{padding-top:18px}
     bronzeClink: (p = 1) => { tone(520 * p, 0.16, 0.05, "sine"); tone(1180 * p, 0.12, 0.028, "triangle"); },
     stoneThud: () => { tone(110, 0.12, 0.09, "sine", 58); noiseBurst(0.07, 320, 1.4, 0.07); },
     stoneGrind: () => noiseBurst(0.09, 360, 1.8, 0.08),
+    stoneCrack: () => { noiseBurst(0.14, 720, 1.1, 0.1); tone(95, 0.15, 0.08, "sawtooth", 44); },
     crystalChime: () => { tone(880, 0.28, 0.04, "sine"); tone(1320, 0.24, 0.025, "sine"); },
     fireWhoosh: () => noiseBurst(0.22, 420, 0.8, 0.09, "lowpass"),
     waxStamp: () => { tone(130, 0.11, 0.09, "triangle", 72); noiseBurst(0.04, 650, 1.2, 0.05); },
     ratchetClick: () => noiseBurst(0.018, 2500, 2.2, 0.08, "highpass"),
+    pinBind: () => { noiseBurst(0.08, 1650, 3.2, 0.07); tone(310, 0.07, 0.045, "sawtooth", 240); },
     bellTone: (freq = 440) => {
       tone(freq, 1.05, 0.085, "sine");
       tone(freq * 2.005, 0.65, 0.032, "sine");
@@ -1540,37 +2008,331 @@ main{padding-top:18px}
     lockRelease: () => { tone(392, 0.24, 0.06, "triangle"); setTimeout(() => tone(523.25, 0.3, 0.06, "triangle"), 95); setTimeout(() => tone(659.25, 0.42, 0.07, "sine"), 190); }
   };
 
-  $("btn-sound").addEventListener("click", () => {
-    soundOn = !soundOn;
-    $("btn-sound").textContent = soundOn ? "♪ Som: Ligado" : "♪ Som: Mudo";
-    $("btn-sound").classList.toggle("on", soundOn);
-    $("btn-sound").setAttribute("aria-pressed", String(soundOn));
-    if (soundOn) foley.ratchetClick();
+  function syncSoundButtons() {
+    [$("btn-sound"), $("btn-sound-solo")].forEach(b => {
+      if (!b) return;
+      b.textContent = soundOn ? "♪ Som: Ligado" : "♪ Som: Mudo";
+      b.classList.toggle("on", soundOn);
+      b.setAttribute("aria-pressed", String(soundOn));
+    });
+  }
+  [$("btn-sound"), $("btn-sound-solo")].forEach(b => {
+    if (!b) return;
+    b.addEventListener("click", () => {
+      soundOn = !soundOn;
+      syncSoundButtons();
+      if (soundOn) foley.ratchetClick();
+    });
   });
 
-  const STORE_KEY = "gmrpg-puzzles-teste-v2";
+  /* ==================== REGISTRY, SHELF (3 GROUPS) & LAZY LOADER ==================== */
+  const REGISTRY = {
+    // Grupo 0: Prontos (5 clássicos parametrizados por seed e nível)
+    mapa:      { name: "Mapa Rasgado", script: "p1-mapa.js", group: 0 },
+    balanca:   { name: "Balança",      script: "p2-balanca.js", group: 0 },
+    espelhos:  { name: "Espelhos",     script: "p3-espelhos.js", group: 0 },
+    porteiros: { name: "Porteiros",    script: "p4-porteiros.js", group: 0 },
+    disco:     { name: "Astrolábio",   script: "p5-astrolabio.js", group: 0 },
+    // Grupo 1: Masmorras (Leva 1)
+    pipas:     { name: "Pipas",        script: "p6-pipas.js", group: 1 },
+    chao:      { name: "Chão",         script: "p7-chao.js", group: 1 },
+    tampa:     { name: "Tampa",        script: "p8-tampa.js", group: 1 },
+    // Grupo 2: Improviso (Leva 1)
+    fechadura: { name: "Fechadura",    script: "p16-fechadura.js", group: 2, themes: ["ferro", "bronze", "madeira"], themeLabels: { ferro: "Ferro", bronze: "Bronze", madeira: "Madeira" } },
+    pegadas:   { name: "Pegadas",      script: "p17-pegadas.js", group: 2, themes: ["lama", "neve", "areia"], themeLabels: { lama: "Lama", neve: "Neve", areia: "Areia" } },
+    // Extras da oficina (lazy, mantidos sem poluir os 3 grupos principais)
+    sombras:    { name: "Sombras",    script: "p6-sombras.js", group: -1 },
+    polias:     { name: "Polias",     script: "p7-polias.js", group: -1 },
+    sinos:      { name: "Sinos",      script: "p8-sinos.js", group: -1 },
+    aqueduto:   { name: "Aqueduto",   script: "p9-aqueduto.js", group: -1 },
+    tumulos:    { name: "Túmulos",    script: "p10-tumulos.js", group: -1 },
+    pavimento:  { name: "Pavimento",  script: "p11-pavimento.js", group: -1 },
+    mares:      { name: "Marés",      script: "p12-mares.js", group: -1 },
+    prismas:    { name: "Prismas",    script: "p13-prismas.js", group: -1 },
+    velas:      { name: "Velas",      script: "p14-velas.js", group: -1 },
+    engrenagem: { name: "Anticítera", script: "p15-engrenagem.js", group: -1 }
+  };
+
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "fechadura", "pegadas"];
+  const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
+  const ROOM_ITEMS = [
+    ["mapa", "balanca", "espelhos", "porteiros", "disco"],
+    ["pipas", "chao", "tampa"],
+    ["fechadura", "pegadas"]
+  ];
+
+  /* ==================== URL PARAMS (p, seed, nivel, solo, dica, tema) ==================== */
+  const params = new URLSearchParams(location.search);
+  const rawP = (params.get("p") || location.hash.slice(1) || "mapa").toLowerCase().trim();
+  const initialKey = REGISTRY[rawP] ? rawP : "mapa";
+
+  const parsedSeed = parseInt(params.get("seed") || "", 10);
+  let sessionSeed = (Number.isFinite(parsedSeed) && parsedSeed > 0) ? (parsedSeed % 999999 || 1) : (1000 + Math.floor(Math.random() * 8999));
+
+  const parsedNivel = parseInt(params.get("nivel") || "2", 10);
+  let sessionNivel = [1, 2, 3].includes(parsedNivel) ? parsedNivel : 2;
+
+  const isSolo = params.get("solo") === "1" || params.get("solo") === "true";
+  const initialDica = (params.get("dica") === "1" || params.get("dica") === "true") ? 1 : 0;
+  let sessionTema = (params.get("tema") || "").toLowerCase().trim();
+
+  if (isSolo) document.body.classList.add("solo-mode");
+
+  function resolvedTema(key) {
+    const reg = REGISTRY[key];
+    if (!reg || !reg.themes) return "";
+    if (reg.themes.includes(sessionTema)) return sessionTema;
+    return reg.themes[0];
+  }
+
+  function getConfig(key) {
+    const k = key || activeTab;
+    return {
+      key: k,
+      seed: sessionSeed,
+      nivel: sessionNivel,
+      solo: isSolo,
+      dica: initialDica,
+      tema: resolvedTema(k),
+      rng: () => mulberry32(hashSeed(sessionSeed, `${k}:n${sessionNivel}`))
+    };
+  }
+
+  /* ==================== PROGRESS STORAGE (localStorage only, safe try/catch) ==================== */
+  const STORE_KEY = "gmrpg-puzzles-teste-v3";
   let solved = {};
   try { solved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch {}
   const saveSolved = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(solved)); } catch {} };
 
-  const ORDER = [
-    "mapa", "balanca", "espelhos", "porteiros", "disco",
-    "sombras", "polias", "sinos", "aqueduto", "tumulos",
-    "pavimento", "mares", "prismas", "velas", "engrenagem"
-  ];
-  const NAMES = {
-    mapa: "Mapa Rasgado", balanca: "Balança", espelhos: "Espelhos", porteiros: "Porteiros", disco: "Astrolábio",
-    sombras: "Sombras", polias: "Polias", sinos: "Sinos", aqueduto: "Aqueduto", tumulos: "Túmulos",
-    pavimento: "Pavimento", mares: "Marés", prismas: "Prismas", velas: "Velas", engrenagem: "Anticítera"
-  };
-  const ROOM_ITEMS = [
-    ["mapa", "balanca", "espelhos", "porteiros", "disco"],
-    ["sombras", "polias", "sinos", "aqueduto", "tumulos"],
-    ["pavimento", "mares", "prismas", "velas", "engrenagem"]
-  ];
   let activeRoom = 0;
-  let activeTab = "mapa";
+  let activeTab = initialKey;
   const tabHooks = {};
+  const configHooks = {};
+  const loadedScripts = {};
+  const puzzleStats = {}; // key -> { touches, hints, extraTag }
+
+  function ensureStats(key) {
+    if (!puzzleStats[key]) puzzleStats[key] = { touches: 0, hints: initialDica, extraTag: "" };
+    return puzzleStats[key];
+  }
+
+  function setPuzzleStats(key, patch) {
+    const st = ensureStats(key);
+    if (typeof patch.touches === "number") st.touches = patch.touches;
+    if (typeof patch.hints === "number") st.hints = patch.hints;
+    if (typeof patch.extraTag === "string") st.extraTag = patch.extraTag;
+  }
+
+  function resetPuzzleStats(key) {
+    puzzleStats[key] = { touches: 0, hints: initialDica, extraTag: "" };
+  }
+
+  // Automatic fallback touch counter inside each puzzle's stage/frieze so every puzzle tracks touches accurately
+  document.querySelectorAll(".puzzle-view").forEach(sec => {
+    const key = sec.id.replace(/^view-/, "");
+    sec.addEventListener("pointerdown", e => {
+      if (e.target.closest(".controls, .victory, .giveup-box, .hints")) return;
+      ensureStats(key).touches++;
+    });
+  });
+
+  /* ==================== CLIPBOARD & RESULT LINE ==================== */
+  function copyText(text, btnEl) {
+    const done = () => {
+      if (!btnEl) return;
+      const old = btnEl.textContent;
+      btnEl.textContent = "Copiado ✓";
+      setTimeout(() => { btnEl.textContent = old; }, 1600);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        return;
+      }
+    } catch {}
+    fallbackCopy(text, done);
+  }
+  function fallbackCopy(text, cb) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      if (cb) cb();
+    } catch {}
+  }
+
+  function buildResultLine(key, opts = {}) {
+    const st = ensureStats(key);
+    const name = NAMES[key] || key;
+    const touches = typeof opts.touches === "number" ? opts.touches : st.touches;
+    const hints = typeof opts.hints === "number" ? opts.hints : st.hints;
+    const extra = typeof opts.extraTag === "string" ? opts.extraTag : st.extraTag;
+    const hintStr = `${hints} ${hints === 1 ? "dica" : "dicas"}`;
+    const parts = [name, `nível ${sessionNivel}`, `seed ${sessionSeed}`];
+    if (opts.solved) {
+      parts.push(`resolvido em ${Math.max(1, touches)} ${touches === 1 ? "toque" : "toques"}`);
+      parts.push(hintStr);
+    } else {
+      parts.push("desistiu");
+      parts.push(hintStr);
+    }
+    if (extra) parts.push(extra);
+    return parts.join(" · ");
+  }
+
+  function makeCopyRow(lineText) {
+    const row = h("div", { class: "result-copy-row" });
+    const code = h("code", {}, lineText);
+    const btn = h("button", { type: "button", class: "btn-copy", onclick: () => { foley.ratchetClick(); copyText(lineText, btn); } }, "Copiar");
+    row.append(code, btn);
+    return row;
+  }
+
+  /* ==================== UNIVERSAL "DESISTIR" BUTTON ON EVERY PUZZLE ==================== */
+  function injectGiveUpButtons() {
+    document.querySelectorAll(".puzzle-view").forEach(sec => {
+      const key = sec.id.replace(/^view-/, "");
+      const controls = sec.querySelector(".controls");
+      if (!controls || controls.querySelector(".btn-giveup")) return;
+      const groups = controls.querySelectorAll(".controls-group");
+      const targetGroup = groups[groups.length - 1] || controls;
+
+      const box = h("div", { class: "giveup-box", id: `giveup-${key}`, hidden: "" });
+      const statusEl = sec.querySelector(".status");
+      if (statusEl && statusEl.parentNode) statusEl.after(box);
+      else controls.after(box);
+
+      const btn = h("button", {
+        type: "button",
+        class: "btn-giveup",
+        "data-giveup": key,
+        onclick: () => {
+          foley.stoneThud();
+          const line = buildResultLine(key, { solved: false });
+          box.hidden = false;
+          box.replaceChildren();
+          box.append(
+            h("h4", {}, "Registro de desistência"),
+            h("p", {}, "Copie a linha abaixo para enviar ao Mestre. O puzzle continua aberto se quiser tentar de novo."),
+            makeCopyRow(line),
+            h("div", { class: "v-actions", style: "margin-top:6px" }, "")
+          );
+          const vActs = box.querySelector(".v-actions");
+          vActs.append(
+            h("button", { type: "button", onclick: () => { foley.ratchetClick(); box.hidden = true; } }, "Continuar tentando")
+          );
+        }
+      }, "Desistir");
+      targetGroup.appendChild(btn);
+    });
+  }
+
+  /* ==================== LAZY SCRIPT LOADER ==================== */
+  function loadPuzzleScript(key) {
+    const reg = REGISTRY[key];
+    if (!reg) return Promise.resolve();
+    if (loadedScripts[key]) return loadedScripts[key];
+    loadedScripts[key] = new Promise(resolve => {
+      const s = document.createElement("script");
+      s.src = "./assets/puzzles-teste/" + reg.script;
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.body.appendChild(s);
+    });
+    return loadedScripts[key];
+  }
+
+  /* ==================== SHELF, URL SYNC & NAVIGATION ==================== */
+  function syncFooterAndSessionUI() {
+    const reg = REGISTRY[activeTab] || {};
+    const tema = resolvedTema(activeTab);
+    const seedEl = $("sess-seed-val");
+    if (seedEl) seedEl.textContent = String(sessionSeed);
+
+    document.querySelectorAll("#sess-nivel button").forEach(b => {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.nivel) === sessionNivel));
+    });
+
+    const temaWrap = $("sess-tema-wrap");
+    const temaBtns = $("sess-tema-btns");
+    if (temaWrap && temaBtns) {
+      if (reg.themes && reg.themes.length) {
+        temaWrap.hidden = false;
+        temaBtns.replaceChildren();
+        reg.themes.forEach(t => {
+          const btn = h("button", {
+            type: "button",
+            class: "sess-pill",
+            "aria-pressed": String(t === tema),
+            onclick: () => {
+              if (sessionTema === t) return;
+              sessionTema = t;
+              foley.ratchetClick();
+              reconfigureActive();
+            }
+          }, (reg.themeLabels && reg.themeLabels[t]) || t);
+          temaBtns.appendChild(btn);
+        });
+      } else {
+        temaWrap.hidden = true;
+      }
+    }
+
+    const foot = $("foot-info");
+    if (foot) {
+      foot.replaceChildren(
+        document.createTextNode("seed "),
+        h("code", {}, String(sessionSeed)),
+        document.createTextNode(" · nível "),
+        h("code", {}, String(sessionNivel)),
+        ...(tema ? [document.createTextNode(" · tema "), h("code", {}, tema)] : [])
+      );
+    }
+    const soloMeta = $("solo-meta");
+    if (soloMeta) {
+      soloMeta.textContent = `${NAMES[activeTab] || activeTab} · Nível ${sessionNivel} · Seed ${sessionSeed}`;
+    }
+    const sumEl = $("sess-summary");
+    if (sumEl) {
+      const tTxt = tema ? ` · ${(reg.themeLabels && reg.themeLabels[tema]) || tema}` : "";
+      sumEl.textContent = `⚙ Nível ${sessionNivel}${tTxt} · Seed ${sessionSeed}  ▾`;
+    }
+    const detEl = $("sess-details");
+    if (detEl && window.innerWidth <= 560 && !detEl.dataset.userToggled) {
+      detEl.open = false;
+    }
+  }
+
+  function syncUrl() {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set("p", activeTab);
+      u.searchParams.set("seed", String(sessionSeed));
+      u.searchParams.set("nivel", String(sessionNivel));
+      if (isSolo) u.searchParams.set("solo", "1");
+      if (initialDica) u.searchParams.set("dica", "1");
+      const tema = resolvedTema(activeTab);
+      if (tema) u.searchParams.set("tema", tema);
+      else u.searchParams.delete("tema");
+      u.hash = "";
+      history.replaceState(null, "", u.pathname + u.search);
+    } catch {}
+  }
+
+  function reconfigureActive() {
+    resetPuzzleStats(activeTab);
+    const gb = $("giveup-" + activeTab);
+    if (gb) gb.hidden = true;
+    syncFooterAndSessionUI();
+    syncUrl();
+    if (configHooks[activeTab]) {
+      try { configHooks[activeTab](getConfig(activeTab)); } catch (err) { console.error(err); }
+    }
+  }
 
   function setRoom(roomIdx, switchTab = false) {
     activeRoom = Math.max(0, Math.min(2, Number(roomIdx) || 0));
@@ -1580,6 +2342,8 @@ main{padding-top:18px}
     document.querySelectorAll("#nav-tabs button").forEach(b => {
       b.hidden = Number(b.dataset.room) !== activeRoom;
     });
+    const ex = $("shelf-extras");
+    if (ex) ex.hidden = activeRoom !== 0;
     if (switchTab && !ROOM_ITEMS[activeRoom].includes(activeTab)) {
       showTab(ROOM_ITEMS[activeRoom][0]);
     }
@@ -1587,12 +2351,13 @@ main{padding-top:18px}
 
   function updateProgressUI() {
     const count = ORDER.filter(k => solved[k]).length;
-    $("prog-badge").textContent = `${count} / ${ORDER.length} resolvidos`;
+    const pb = $("prog-badge");
+    if (pb) pb.textContent = `${count} / ${ORDER.length} resolvidos`;
     ROOM_ITEMS.forEach((items, idx) => {
       const el = $("rc-" + idx);
-      if (el) el.textContent = `${items.filter(k => solved[k]).length}/5`;
+      if (el) el.textContent = `${items.filter(k => solved[k]).length}/${items.length}`;
     });
-    document.querySelectorAll("#nav-tabs button").forEach(btn => {
+    document.querySelectorAll("#nav-tabs button, #nav-extras button").forEach(btn => {
       const k = btn.dataset.p;
       const old = btn.querySelector(".chk");
       if (old) old.remove();
@@ -1610,85 +2375,144 @@ main{padding-top:18px}
     solved[key] = true;
     saveSolved();
     updateProgressUI();
+    const gb = $("giveup-" + key);
+    if (gb) gb.hidden = true;
     foley.lockRelease();
   }
 
   function showTab(key) {
-    if (!ORDER.includes(key)) key = "mapa";
+    if (!REGISTRY[key]) key = "mapa";
     activeTab = key;
     const targetRoom = ROOM_ITEMS.findIndex(arr => arr.includes(key));
     if (targetRoom >= 0 && targetRoom !== activeRoom) setRoom(targetRoom, false);
-    document.querySelectorAll("#nav-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.p === key)));
+    document.querySelectorAll("#nav-tabs button, #nav-extras button").forEach(b => {
+      b.setAttribute("aria-selected", String(b.dataset.p === key));
+    });
     document.querySelectorAll(".puzzle-view").forEach(v => v.classList.toggle("on", v.id === "view-" + key));
-    if (location.hash !== "#" + key) history.replaceState(null, "", "#" + key);
+    syncFooterAndSessionUI();
+    syncUrl();
+
     for (const [k, fn] of Object.entries(tabHooks)) {
-      try { fn(k === key); } catch {}
+      if (k !== key) { try { fn(false); } catch {} }
     }
+
+    loadPuzzleScript(key).then(() => {
+      if (activeTab !== key) return;
+      if (tabHooks[key]) {
+        try { tabHooks[key](true); } catch {}
+      }
+    });
   }
 
   document.querySelectorAll("#rooms-bar button").forEach(b => b.addEventListener("click", () => { foley.ratchetClick(); setRoom(Number(b.dataset.room), true); }));
-  document.querySelectorAll("#nav-tabs button").forEach(b => b.addEventListener("click", () => { foley.ratchetClick(); showTab(b.dataset.p); }));
-  window.addEventListener("hashchange", () => showTab(location.hash.slice(1) || "mapa"));
+  document.querySelectorAll("#nav-tabs button, #nav-extras button").forEach(b => b.addEventListener("click", () => { foley.ratchetClick(); showTab(b.dataset.p); }));
+  document.querySelectorAll("#sess-nivel button").forEach(b => b.addEventListener("click", () => {
+    const n = Number(b.dataset.nivel);
+    if (n === sessionNivel) return;
+    sessionNivel = n;
+    foley.ratchetClick();
+    reconfigureActive();
+  }));
+  const btnNewSeed = $("btn-new-seed");
+  if (btnNewSeed) btnNewSeed.addEventListener("click", () => {
+    sessionSeed = 1000 + Math.floor(Math.random() * 8999);
+    foley.ratchetClick();
+    reconfigureActive();
+  });
+  const btnCopySolo = $("btn-copy-solo");
+  if (btnCopySolo) btnCopySolo.addEventListener("click", () => {
+    const u = new URL(location.href);
+    u.searchParams.set("p", activeTab);
+    u.searchParams.set("seed", String(sessionSeed));
+    u.searchParams.set("nivel", String(sessionNivel));
+    u.searchParams.set("solo", "1");
+    const tema = resolvedTema(activeTab);
+    if (tema) u.searchParams.set("tema", tema);
+    else u.searchParams.delete("tema");
+    u.hash = "";
+    foley.ratchetClick();
+    copyText(u.toString(), btnCopySolo);
+  });
 
   function setStatus(id, type, text) {
     const el = $(id);
+    if (!el) return;
     el.className = "status " + type;
     el.textContent = text;
   }
 
   function renderHints(containerId, btnId, list, shownCount) {
     const c = $(containerId);
-    c.replaceChildren();
-    list.slice(0, shownCount).forEach((txt, i) => {
-      const box = h("div", { class: "hint-box" });
-      box.append(h("b", {}, `Nota ${i + 1}:`), document.createTextNode(" " + txt));
-      c.appendChild(box);
-    });
+    if (c) {
+      c.replaceChildren();
+      list.slice(0, shownCount).forEach((txt, i) => {
+        const box = h("div", { class: "hint-box" });
+        box.append(h("b", {}, `Dica ${i + 1}:`), document.createTextNode(" " + txt));
+        c.appendChild(box);
+      });
+    }
     const btn = $(btnId);
-    btn.textContent = `Dica (${shownCount}/${list.length})`;
-    btn.disabled = shownCount >= list.length;
+    if (btn) {
+      btn.textContent = `Dica (${shownCount}/${list.length})`;
+      btn.disabled = shownCount >= list.length;
+    }
+    // Sync hint count into active puzzle stats for copyable result line
+    const sec = c && c.closest(".puzzle-view");
+    if (sec) {
+      const k = sec.id.replace(/^view-/, "");
+      ensureStats(k).hints = shownCount;
+    }
   }
 
-  function renderVictory(containerId, key, title, bodyText, onReplay) {
+  function renderVictory(containerId, key, title, bodyText, onReplay, extraOpts = {}) {
     const box = $(containerId);
+    if (!box) return;
     box.hidden = false;
     box.replaceChildren();
     box.append(h("h3", {}, title));
     bodyText.split("\n").forEach(line => box.append(h("p", {}, line)));
+
+    // Always render the Master-requested copyable result line!
+    const line = buildResultLine(key, { solved: true, ...extraOpts });
+    box.appendChild(makeCopyRow(line));
+
     const acts = h("div", { class: "v-actions" });
-    const nextKey = ORDER[(ORDER.indexOf(key) + 1) % ORDER.length];
+    if (!isSolo && ORDER.includes(key)) {
+      const nextKey = ORDER[(ORDER.indexOf(key) + 1) % ORDER.length];
+      acts.append(
+        h("button", { type: "button", class: "btn-next", onclick: () => { showTab(nextKey); window.scrollTo({ top: 0, behavior: "smooth" }); } }, `Próximo: ${NAMES[nextKey]} →`)
+      );
+    }
     acts.append(
-      h("button", { type: "button", class: "btn-next", onclick: () => { showTab(nextKey); window.scrollTo({ top: 0, behavior: "smooth" }); } }, `Próximo: ${NAMES[nextKey]} →`),
-      h("button", { type: "button", onclick: onReplay }, "Jogar novamente")
+      h("button", { type: "button", onclick: () => { resetPuzzleStats(key); onReplay(); } }, "Jogar novamente")
     );
     box.appendChild(acts);
   }
 
   window.PUZZLE_CORE = {
     NS, $, sv, h, foley,
+    mulberry32, hashSeed,
+    getConfig,
+    setPuzzleStats,
+    resetPuzzleStats,
+    buildResultLine,
+    copyText,
     markSolved, setStatus, renderHints, renderVictory, showTab,
     isTabActive: key => activeTab === key,
-    registerTabHook: (key, fn) => { tabHooks[key] = fn; fn(activeTab === key); }
+    registerTabHook: (key, fn) => { tabHooks[key] = fn; fn(activeTab === key); },
+    registerConfigHook: (key, fn) => { configHooks[key] = fn; }
   };
 
-  showTab(location.hash.slice(1) || "mapa");
+  const detSess = $("sess-details");
+  if (detSess) {
+    detSess.addEventListener("toggle", () => { detSess.dataset.userToggled = "1"; });
+    if (window.innerWidth <= 560) detSess.open = false;
+  }
+
+  injectGiveUpButtons();
   updateProgressUI();
+  showTab(initialKey);
 })();
 </script>
-<script defer src="./assets/puzzles-teste/p1-mapa.js"></script>
-<script defer src="./assets/puzzles-teste/p2-balanca.js"></script>
-<script defer src="./assets/puzzles-teste/p3-espelhos.js"></script>
-<script defer src="./assets/puzzles-teste/p4-porteiros.js"></script>
-<script defer src="./assets/puzzles-teste/p5-astrolabio.js"></script>
-<script defer src="./assets/puzzles-teste/p6-sombras.js"></script>
-<script defer src="./assets/puzzles-teste/p7-polias.js"></script>
-<script defer src="./assets/puzzles-teste/p8-sinos.js"></script>
-<script defer src="./assets/puzzles-teste/p9-aqueduto.js"></script>
-<script defer src="./assets/puzzles-teste/p10-tumulos.js"></script>
-<script defer src="./assets/puzzles-teste/p11-pavimento.js"></script>
-<script defer src="./assets/puzzles-teste/p12-mares.js"></script>
-<script defer src="./assets/puzzles-teste/p13-prismas.js"></script>
-<script defer src="./assets/puzzles-teste/p14-velas.js"></script>
-<script defer src="./assets/puzzles-teste/p15-engrenagem.js"></script>
 </body>
 </html>
