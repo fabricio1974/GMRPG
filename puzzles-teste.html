@@ -1181,7 +1181,7 @@ body.solo-mode .btn-next{display:none!important}
     </div>
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
-      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/7</span></button>
+      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/8</span></button>
       <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/5</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
@@ -1199,6 +1199,7 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="1" data-p="escoras" aria-selected="false" hidden><span class="num">10</span> Escoras</button>
       <button role="tab" data-room="1" data-p="contrapeso" aria-selected="false" hidden><span class="num">11</span> Contrapeso</button>
       <button role="tab" data-room="1" data-p="etiquetas" aria-selected="false" hidden><span class="num">12</span> Etiquetas</button>
+      <button role="tab" data-room="1" data-p="duna" aria-selected="false" hidden><span class="num">13</span> Duna</button>
       <!-- Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros) -->
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
@@ -2279,6 +2280,51 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
+  <!-- ==================== LEVA 3 · 13. A DUNA QUE ANDA (MASMORRAS) ==================== -->
+  <section class="puzzle-view" id="view-duna" aria-labelledby="t-duna">
+    <style>
+      .dun-stage{max-width:486px;margin:0 auto}
+      .dun-wind-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;max-width:520px;margin:6px auto 0;padding:5px 9px;border-radius:8px;background:rgba(18,14,10,.92);border:1px solid rgba(196,150,82,.34)}
+      .dun-cy-lbl{font:600 11.5px/1.2 "Marcellus",Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:#cbb68a;margin-right:3px}
+      .dun-cy-pill{padding:3px 7px;border-radius:5px;font:600 12px/1.15 "Marcellus",Georgia,serif;background:rgba(36,28,20,.9);border:1px solid rgba(196,150,82,.26);color:#b9aa8e}
+      .dun-cy-pill.now{background:linear-gradient(180deg,#a6722a,#684212);border-color:#ffe094;color:#fff7d8;box-shadow:0 0 0 1.5px rgba(255,224,148,.24)}
+      .dun-cy-pill.next{background:rgba(58,44,24,.94);border-color:#d8a856;color:#f3dfc0}
+      .dun-wait-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+      @media (max-width:560px){
+        .dun-stage{max-width:100%}
+        .dun-wind-bar{padding:5px 7px;gap:4px;margin-top:6px}
+        .dun-cy-pill{padding:3px 6px;font-size:11.5px}
+      }
+    </style>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Ventos &amp; Navegação no Deserto</span>
+          <h2 id="t-duna">A Duna que Anda</h2>
+          <p class="brief" id="dun-brief">Atravesse o deserto até a saída à direita antes de a água acabar. A cada passo, o vento empurra as cristas uma casa — use a sombra atrás delas (0 água) e leia os próximos dois ventos.</p>
+        </div>
+        <span class="stat-pill" id="dun-stat">Água: — · Passos: 0</span>
+      </div>
+      <div class="stage-wrap dun-stage">
+        <svg id="dun-svg" viewBox="0 0 680 516" role="group" aria-label="Mapa topográfico de dunas móveis com rosa dos ventos e cantil de água"></svg>
+      </div>
+      <div class="dun-wind-bar" id="dun-wind-bar" aria-label="Sequência repetitiva dos ventos"></div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="dun-wait" type="button" class="dun-wait-btn"><svg viewBox="0 0 16 18" width="14" height="16" aria-hidden="true"><rect x="2" y="1" width="12" height="2" rx=".7" fill="#e6b85c"/><rect x="2" y="15" width="12" height="2" rx=".7" fill="#e6b85c"/><path d="M4,3 L12,3 C12,7 9,8.5 8.5,9 C9,9.5 12,11 12,15 L4,15 C4,11 7,9.5 7.5,9 C7,8.5 4,7 4,3 Z" fill="none" stroke="#f0cc7e" stroke-width="1.3"/><polygon points="5.5,4.5 10.5,4.5 8,7.8" fill="#f0cc7e"/><polygon points="5,14.5 11,14.5 8,11.5" fill="#c99038"/></svg> Esperar 1 turno</button>
+          <button id="dun-undo" type="button" class="btn-ghost">↶ Voltar</button>
+        </div>
+        <div class="controls-group">
+          <button id="dun-hint" type="button">Dica (0/3)</button>
+          <button id="dun-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="dun-status" role="status">Toque numa casa vizinha iluminada (ou em Esperar) para avançar. Evite o caminho das cristas!</div>
+      <div class="hints" id="dun-hints"></div>
+      <div class="victory" id="dun-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="page-foot" id="page-foot">
@@ -2418,6 +2464,7 @@ body.solo-mode .btn-next{display:none!important}
     escoras:   { name: "Escoras",      script: "p10-escoras.js", group: 1 },
     contrapeso:{ name: "Contrapeso",   script: "p11-contrapeso.js", group: 1 },
     etiquetas: { name: "Etiquetas",    script: "p12-etiquetas.js", group: 1 },
+    duna:      { name: "Duna",         script: "p13-duna.js", group: 1 },
     // Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros)
     fechadura: { name: "Fechadura",    script: "p16-fechadura.js", group: 2, themes: ["ferro", "bronze", "madeira"], themeLabels: { ferro: "Ferro", bronze: "Bronze", madeira: "Madeira" } },
     pegadas:   { name: "Pegadas",      script: "p17-pegadas.js", group: 2, themes: ["lama", "neve", "areia"], themeLabels: { lama: "Lama", neve: "Neve", areia: "Areia" } },
@@ -2437,11 +2484,11 @@ body.solo-mode .btn-next{display:none!important}
     engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
-    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas"],
+    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna"],
     ["fechadura", "pegadas", "canais", "cifra", "braseiros"]
   ];
 
