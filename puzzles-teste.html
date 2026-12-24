@@ -1181,7 +1181,7 @@ body.solo-mode .btn-next{display:none!important}
     </div>
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
-      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/3</span></button>
+      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/4</span></button>
       <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/2</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
@@ -1191,11 +1191,13 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="0" data-p="espelhos" aria-selected="false"><span class="num">III</span> Espelhos</button>
       <button role="tab" data-room="0" data-p="porteiros" aria-selected="false"><span class="num">IV</span> Porteiros</button>
       <button role="tab" data-room="0" data-p="disco" aria-selected="false"><span class="num">V</span> Astrolábio</button>
-      <!-- Grupo 1: Masmorras (Leva 1: Pipas, Chão, Tampa) -->
+      <!-- Grupo 1: Masmorras (Pipas, Chão, Tampa, Sinos) -->
       <button role="tab" data-room="1" data-p="pipas" aria-selected="false" hidden><span class="num">6</span> Pipas</button>
       <button role="tab" data-room="1" data-p="chao" aria-selected="false" hidden><span class="num">7</span> Chão</button>
       <button role="tab" data-room="1" data-p="tampa" aria-selected="false" hidden><span class="num">8</span> Tampa</button>
-      <!-- Grupo 2: Improviso (Leva 1: Fechadura, Pegadas) -->
+      <button role="tab" data-room="1" data-p="sinos" aria-selected="false" hidden><span class="num">9</span> Sinos</button>
+      <!-- Em refinamento visual: escoras, canais, cifra, braseiros -->
+      <!-- Grupo 2: Improviso (Fechadura, Pegadas) -->
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
     </nav>
@@ -1223,9 +1225,9 @@ body.solo-mode .btn-next{display:none!important}
     <details class="shelf-extras" id="shelf-extras">
       <summary>▸ Acervo extra da oficina (10 artefatos bônus)</summary>
       <div class="shelf-extras-grid" id="nav-extras">
-        <button type="button" data-p="sombras">Sombras</button>
+        <button type="button" data-p="sombras-extra">Sombras (Bônus)</button>
         <button type="button" data-p="polias">Polias</button>
-        <button type="button" data-p="sinos">Sinos</button>
+        <button type="button" data-p="sinos-extra">Sinos (Bônus)</button>
         <button type="button" data-p="aqueduto">Aqueduto</button>
         <button type="button" data-p="tumulos">Túmulos</button>
         <button type="button" data-p="pavimento">Pavimento</button>
@@ -1443,13 +1445,13 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
-  <!-- ==================== PUZZLE VI: O RELÓGIO DE SOMBRAS ==================== -->
-  <section class="puzzle-view stage-compact" id="view-sombras" aria-labelledby="t-sombras">
+  <!-- ==================== PUZZLE VI: O RELÓGIO DE SOMBRAS (BÔNUS) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-sombras-extra" aria-labelledby="t-sombras-extra">
     <div class="panel">
       <div class="panel-head">
         <div>
           <span class="kicker">Artefato VI · Óptica Solar &amp; Geometria</span>
-          <h2 id="t-sombras">O Relógio de Sombras</h2>
+          <h2 id="t-sombras-extra">O Relógio de Sombras</h2>
           <p class="brief">O sol da tarde brilha à esquerda e projeta sombras para a direita. Posicione os <strong>3 obeliscos de calcário</strong> (alturas <strong>1, 2 e 3</strong>) nos soquetes do pátio para cobrir todas as <strong>4 runas sombrias</strong> sem tocar em nenhum <strong>selo solar dourado</strong>.</p>
         </div>
         <span class="stat-pill" id="som-stat">Runas cobertas: 0/4</span>
@@ -1503,13 +1505,13 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
-  <!-- ==================== PUZZLE VIII: OS SINOS DA CISTERNA ==================== -->
-  <section class="puzzle-view stage-compact" id="view-sinos" aria-labelledby="t-sinos">
+  <!-- ==================== PUZZLE VIII: OS SINOS DA CISTERNA (BÔNUS) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-sinos-extra" aria-labelledby="t-sinos-extra">
     <div class="panel">
       <div class="panel-head">
         <div>
           <span class="kicker">Artefato VIII · Acústica &amp; Harmônicos</span>
-          <h2 id="t-sinos">Os Sinos da Cisterna</h2>
+          <h2 id="t-sinos-extra">Os Sinos da Cisterna</h2>
           <p class="brief">Afine os <strong>4 sinos de bronze</strong> ajustando a altura de ressonância de cada um (4 frequências distintas) seguindo a inscrição harmônica da abóbada: <strong>B</strong> soa uma oitava acima de <strong>A</strong> (2×), <strong>C</strong> soa uma quinta justa acima de <strong>A</strong> (3:2), e <strong>D</strong> soa uma oitava acima de <strong>C</strong> (2×).</p>
         </div>
         <span class="stat-pill" id="sin-stat">Acorde: em ajuste</span>
@@ -1902,6 +1904,181 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
+  <!-- ==================== LEVA 2 · 9. OS SINOS QUE RESPONDEM (MASMORRAS) ==================== -->
+  <section class="puzzle-view" id="view-sinos" aria-labelledby="t-sinos-m">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Ressonância Acústica</span>
+          <h2 id="t-sinos-m">Os Sinos que Respondem</h2>
+          <p class="brief" id="sin9-brief">Toque em um sino coberto de neve e observe qual outro sino <strong>treme sozinho</strong> e solta flocos — eles partilham a mesma nota. Toque cada par em sequência.</p>
+        </div>
+        <span class="stat-pill" id="sin9-stat">Pares: 0/5</span>
+      </div>
+      <div class="stage-wrap" style="max-width:720px;margin:0 auto">
+        <svg id="sin9-svg" viewBox="0 0 960 660" role="group" aria-label="Campanário gelado com sinos de bronze cobertos de neve"></svg>
+        <canvas id="sin9-canvas" class="stage-canvas" width="960" height="660"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <span style="font-size:13.5px;color:var(--mut)">As ondas desenhadas na neve têm o mesmo espaçamento nos sinos de mesma nota.</span>
+        </div>
+        <div class="controls-group">
+          <button id="sin9-hint" type="button">Dica (0/3)</button>
+          <button id="sin9-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="sin9-status" role="status">Toque em qualquer sino para fazê-lo soar e observe atentamente qual outro sino vibra na resposta.</div>
+      <div class="hints" id="sin9-hints"></div>
+      <div class="victory" id="sin9-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 2 · 10. AS ESCORAS (MASMORRAS) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-escoras" aria-labelledby="t-escoras">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Estática &amp; Carga</span>
+          <h2 id="t-escoras">As Escoras</h2>
+          <p class="brief" id="esc-brief">Posicione as toras de madeira sob o teto rachado da mina. Cada escora sustenta o trecho acima dela e metade dos dois vizinhos. Depois puxe o carrinho até a saída.</p>
+        </div>
+        <span class="stat-pill" id="esc-stat">Toras: 0/4</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="esc-svg" viewBox="0 0 960 580" role="group" aria-label="Galeria de mina em corte lateral com teto rachado, escoras e carrinho"></svg>
+        <canvas id="esc-canvas" class="stage-canvas" width="960" height="580"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="esc-go" type="button" class="btn-bronze">Puxar carrinho</button>
+          <button id="esc-clear" type="button" class="btn-ghost">Retirar toras</button>
+        </div>
+        <div class="controls-group">
+          <button id="esc-hint" type="button">Dica (0/3)</button>
+          <button id="esc-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="esc-status" role="status">Arraste ou toque uma tora do chão para um ponto de apoio. O pó cai mais forte onde falta sustentação.</div>
+      <div class="hints" id="esc-hints"></div>
+      <div class="victory" id="esc-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 2 · 20. OS CANAIS (IMPROVISO) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-canais" aria-labelledby="t-canais">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker" id="can-kicker">Improviso · Fluxo &amp; Conexão</span>
+          <h2 id="t-canais">Os Canais</h2>
+          <p class="brief" id="can-brief">Toque nas lajes para girá-las em 90° e conduzir o fluxo da nascente até todas as bacias sem deixar nenhum vazamento aberto.</p>
+        </div>
+        <span class="stat-pill" id="can-stat">Bacias: 0/2 · Vazamentos: —</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="can-svg" viewBox="0 0 960 600" role="group" aria-label="Piso de lajes giratórias com canais de fluxo"></svg>
+        <canvas id="can-canvas" class="stage-canvas" width="960" height="600"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="can-undo" type="button">↶ Desfazer</button>
+        </div>
+        <div class="controls-group">
+          <button id="can-hint" type="button">Dica (0/3)</button>
+          <button id="can-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="can-status" role="status">Toque em qualquer laje livre para girar o canal. O fluxo jorra na primeira emenda solta.</div>
+      <div class="hints" id="can-hints"></div>
+      <div class="victory" id="can-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 2 · 21. O DISCO DE CIFRA (IMPROVISO) ==================== -->
+  <section class="puzzle-view" id="view-cifra" aria-labelledby="t-cifra">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker" id="cif-kicker">Improviso · Criptografia</span>
+          <h2 id="t-cifra">O Disco de Cifra</h2>
+          <p class="brief" id="cif-brief">Gire o anel interno de bronze até as letras trocadas revelarem a mensagem original. Em português, as letras mais repetidas costumam ser A ou E.</p>
+        </div>
+        <span class="stat-pill" id="cif-stat">Deslocamento: +0</span>
+      </div>
+      <div class="cipher-layout">
+        <div>
+          <div class="stage-wrap">
+            <svg id="cif-svg" viewBox="0 0 640 640" role="group" aria-label="Disco de cifra de bronze com dois anéis de letras"></svg>
+          </div>
+          <div class="disc-nudge-bar" style="grid-template-columns:1fr">
+            <div class="nudge-pill">
+              <span id="cif-ring-lbl">Anel Interno (A → A)</span>
+              <div class="nb">
+                <button id="cif-ccw" type="button" aria-label="Girar anel interno para esquerda">↺ −1</button>
+                <button id="cif-cw" type="button" aria-label="Girar anel interno para direita">↻ +1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="folio-parchment" id="cif-folio" aria-label="Mensagem cifrada e decodificação">
+          <h3 id="cif-card-title">Mensagem Cifrada</h3>
+          <div id="cif-words" style="display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px"></div>
+          <div id="cif-encoded-box" style="font-family:ui-monospace,Consolas,monospace;font-size:15px;letter-spacing:.1em;line-height:1.5;padding:10px 12px;border-radius:4px;background:rgba(42,26,10,.1);border:1px solid rgba(118,76,28,.35);color:#4a2b0d;word-break:break-word"></div>
+          <div style="margin:10px 0 6px;font-family:Marcellus,Georgia,serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6c4618">Leitura Atual</div>
+          <div id="cif-decoded-box" style="font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;font-weight:700;line-height:1.38;padding:10px 12px;border-radius:4px;background:rgba(255,250,236,.72);border:1.5px solid rgba(138,91,34,.48);color:#1f1307;word-break:break-word"></div>
+          <div id="cif-sub-panel" hidden style="margin-top:10px"></div>
+          <div id="cif-freq" style="margin-top:10px"></div>
+          <div class="cryptex-bolt-row">
+            <button id="cif-check" type="button" class="cryptex-bolt-btn">Confirmar Leitura</button>
+          </div>
+        </aside>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <span style="font-size:13.5px;color:var(--mut)">Arraste o anel interno ou use os botões ↺ / ↻ para ajustar.</span>
+        </div>
+        <div class="controls-group">
+          <button id="cif-hint" type="button">Dica (0/3)</button>
+          <button id="cif-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="cif-status" role="status">Observe as letras mais frequentes da mensagem e gire o anel interno até o texto ganhar sentido.</div>
+      <div class="hints" id="cif-hints"></div>
+      <div class="victory" id="cif-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== LEVA 2 · 23. OS BRASEIROS IRMÃOS (IMPROVISO) ==================== -->
+  <section class="puzzle-view stage-compact" id="view-braseiros" aria-labelledby="t-braseiros">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker" id="bra-kicker">Improviso · Ligações &amp; Paridade</span>
+          <h2 id="t-braseiros">Os Braseiros Irmãos</h2>
+          <p class="brief" id="bra-brief">Toque em um braseiro para inverter o estado dele e de todos os que estão ligados a ele por correntes. Acenda todos ao mesmo tempo.</p>
+        </div>
+        <span class="stat-pill" id="bra-stat">Acesos: 0/7 · Toques: 0</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="bra-svg" viewBox="0 0 960 580" role="group" aria-label="Salão com braseiros ligados por correntes de ferro"></svg>
+        <canvas id="bra-canvas" class="stage-canvas" width="960" height="580"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="bra-undo" type="button">↶ Desfazer</button>
+        </div>
+        <div class="controls-group">
+          <button id="bra-hint" type="button">Dica (0/3)</button>
+          <button id="bra-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="bra-status" role="status">Siga as correntes visíveis no chão: apenas os braseiros acorrentados respondem juntos.</div>
+      <div class="hints" id="bra-hints"></div>
+      <div class="victory" id="bra-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="page-foot" id="page-foot">
@@ -2033,31 +2210,36 @@ body.solo-mode .btn-next{display:none!important}
     espelhos:  { name: "Espelhos",     script: "p3-espelhos.js", group: 0 },
     porteiros: { name: "Porteiros",    script: "p4-porteiros.js", group: 0 },
     disco:     { name: "Astrolábio",   script: "p5-astrolabio.js", group: 0 },
-    // Grupo 1: Masmorras (Leva 1)
+    // Grupo 1: Masmorras (Pipas, Chão, Tampa, Sinos, Escoras)
     pipas:     { name: "Pipas",        script: "p6-pipas.js", group: 1 },
     chao:      { name: "Chão",         script: "p7-chao.js", group: 1 },
     tampa:     { name: "Tampa",        script: "p8-tampa.js", group: 1 },
-    // Grupo 2: Improviso (Leva 1)
+    sinos:     { name: "Sinos",        script: "p9-sinos.js", group: 1 },
+    escoras:   { name: "Escoras",      script: "p10-escoras.js", group: 1 },
+    // Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros)
     fechadura: { name: "Fechadura",    script: "p16-fechadura.js", group: 2, themes: ["ferro", "bronze", "madeira"], themeLabels: { ferro: "Ferro", bronze: "Bronze", madeira: "Madeira" } },
     pegadas:   { name: "Pegadas",      script: "p17-pegadas.js", group: 2, themes: ["lama", "neve", "areia"], themeLabels: { lama: "Lama", neve: "Neve", areia: "Areia" } },
+    canais:    { name: "Canais",       script: "p20-canais.js", group: 2, themes: ["agua", "vapor", "luz"], themeLabels: { agua: "Água", vapor: "Vapor", luz: "Luz" } },
+    cifra:     { name: "Cifra",        script: "p21-cifra.js", group: 2, themes: ["carta", "parede", "moeda"], themeLabels: { carta: "Carta", parede: "Parede", moeda: "Moeda" } },
+    braseiros: { name: "Braseiros",    script: "p23-braseiros.js", group: 2, themes: ["fogo", "cristal", "agua"], themeLabels: { fogo: "Fogo", cristal: "Cristal", agua: "Água" } },
     // Extras da oficina (lazy, mantidos sem poluir os 3 grupos principais)
-    sombras:    { name: "Sombras",    script: "p6-sombras.js", group: -1 },
-    polias:     { name: "Polias",     script: "p7-polias.js", group: -1 },
-    sinos:      { name: "Sinos",      script: "p8-sinos.js", group: -1 },
-    aqueduto:   { name: "Aqueduto",   script: "p9-aqueduto.js", group: -1 },
-    tumulos:    { name: "Túmulos",    script: "p10-tumulos.js", group: -1 },
-    pavimento:  { name: "Pavimento",  script: "p11-pavimento.js", group: -1 },
-    mares:      { name: "Marés",      script: "p12-mares.js", group: -1 },
-    prismas:    { name: "Prismas",    script: "p13-prismas.js", group: -1 },
-    velas:      { name: "Velas",      script: "p14-velas.js", group: -1 },
-    engrenagem: { name: "Anticítera", script: "p15-engrenagem.js", group: -1 }
+    "sombras-extra": { name: "Sombras (Bônus)", script: "p6-sombras.js", group: -1 },
+    polias:          { name: "Polias",          script: "p7-polias.js", group: -1 },
+    "sinos-extra":   { name: "Sinos (Bônus)",   script: "p8-sinos.js", group: -1 },
+    aqueduto:        { name: "Aqueduto",        script: "p9-aqueduto.js", group: -1 },
+    tumulos:         { name: "Túmulos",         script: "p10-tumulos.js", group: -1 },
+    pavimento:       { name: "Pavimento",       script: "p11-pavimento.js", group: -1 },
+    mares:           { name: "Marés",           script: "p12-mares.js", group: -1 },
+    prismas:         { name: "Prismas",         script: "p13-prismas.js", group: -1 },
+    velas:           { name: "Velas",           script: "p14-velas.js", group: -1 },
+    engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "fechadura", "pegadas"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "fechadura", "pegadas"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
-    ["pipas", "chao", "tampa"],
+    ["pipas", "chao", "tampa", "sinos"],
     ["fechadura", "pegadas"]
   ];
 
@@ -2094,6 +2276,7 @@ body.solo-mode .btn-next{display:none!important}
       solo: isSolo,
       dica: initialDica,
       tema: resolvedTema(k),
+      msg: params.get("msg") || "",
       rng: () => mulberry32(hashSeed(sessionSeed, `${k}:n${sessionNivel}`))
     };
   }
