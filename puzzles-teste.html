@@ -1182,7 +1182,7 @@ body.solo-mode .btn-next{display:none!important}
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
       <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/10</span></button>
-      <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/6</span></button>
+      <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/7</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
       <!-- Grupo 0: Prontos (5 clássicos com seed e nível) -->
@@ -1206,6 +1206,7 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
       <button role="tab" data-room="2" data-p="travessia" aria-selected="false" hidden><span class="num">18</span> Travessia</button>
+      <button role="tab" data-room="2" data-p="frasco" aria-selected="false" hidden><span class="num">19</span> Frasco</button>
       <button role="tab" data-room="2" data-p="canais" aria-selected="false" hidden><span class="num">20</span> Canais</button>
       <button role="tab" data-room="2" data-p="cifra" aria-selected="false" hidden><span class="num">21</span> Cifra</button>
       <button role="tab" data-room="2" data-p="braseiros" aria-selected="false" hidden><span class="num">23</span> Braseiros</button>
@@ -2486,6 +2487,60 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
+  <!-- ==================== LEVA 3 · 19. O FRASCO EM CAMADAS (IMPROVISO) ==================== -->
+  <section class="puzzle-view" id="view-frasco" aria-labelledby="t-frasco">
+    <style>
+      .fra-stage{max-width:620px;margin:0 auto}
+      .fra-obj-bar{display:none;text-align:center;margin:6px auto 0;padding:5px 8px;border-radius:6px;background:rgba(16,18,20,.94);border:1px solid rgba(212,168,88,.42);color:#f2e6cb;font:600 12px/1.25 "Marcellus",Georgia,serif}
+      .fra-shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;max-width:620px;margin:7px auto 0}
+      .fra-lbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:5px 7px;border-radius:8px;border:1.5px solid rgba(212,168,88,.48);background:linear-gradient(180deg,rgba(42,32,22,.96),rgba(20,15,11,.98));color:#fff2d6;cursor:pointer;text-align:center;transition:transform .1s,border-color .14s}
+      .fra-lbtn:hover:not(:disabled){border-color:#ffe090;transform:translateY(-1px)}
+      .fra-lbtn.used{opacity:.42;cursor:default}
+      .fra-lbtn.cup-pick{border-color:#7ce8d4;background:linear-gradient(180deg,rgba(24,54,52,.95),rgba(12,28,28,.98))}
+      .fra-lbtn strong{font:600 12.5px/1.15 "Marcellus",Georgia,serif}
+      .fra-lbtn small{font:600 11px/1.1 "Alegreya Sans",sans-serif;color:#b8ccb8}
+      .fra-swatch{width:28px;height:8px;border-radius:4px;border:1px solid #fff;margin-bottom:2px}
+      .fra-primary{background:linear-gradient(180deg,#b57d2c 0%,#784d14 62%,#4a2e08 100%)!important;border-color:#f7d588!important;color:#fff8e0!important;font-weight:700}
+      .fra-primary:disabled{opacity:.46;cursor:not-allowed}
+      .fra-cup-on{border-color:#7ce8d4!important;background:linear-gradient(180deg,rgba(26,74,66,.95),rgba(14,40,36,.98))!important;color:#d6fff2!important;font-weight:700}
+      @media (max-width:560px){
+        .fra-obj-bar{display:block}
+        .fra-shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+        .fra-lbtn{min-height:48px;padding:4px 5px}
+        .fra-lbtn strong{font-size:11.5px}
+      }
+    </style>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker" id="fra-kicker">Improviso · Bancada da Botica</span>
+          <h2 id="t-frasco">O Frasco da Botica</h2>
+          <p class="brief" id="fra-brief">Despeje os líquidos e solte os objetos para que cada um pare na altura riscada no vidro. Use a tacinha ao lado para testar pares antes.</p>
+        </div>
+        <span class="stat-pill" id="fra-stat">Camadas: 0</span>
+      </div>
+      <div class="stage-wrap fra-stage">
+        <svg id="fra-svg" viewBox="0 0 740 430" role="group" aria-label="Frasco alto graduado com líquidos em camadas, objetos suspensos e tacinha de teste"></svg>
+      </div>
+      <div class="fra-obj-bar" id="fra-obj-bar"></div>
+      <div class="fra-shelf" id="fra-shelf" role="group" aria-label="Escolher líquidos para despejar"></div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="fra-drop" type="button" class="fra-primary">Soltar Objetos</button>
+          <button id="fra-cup-mode" type="button" class="btn-ghost">Testar na Tacinha</button>
+          <button id="fra-empty" type="button" class="btn-ghost">Esvaziar</button>
+        </div>
+        <div class="controls-group">
+          <button id="fra-hint" type="button">Dica (0/3)</button>
+          <button id="fra-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="fra-status" role="status">Toque nos líquidos para despejá-los no frasco (ou ative Testar na Tacinha para comparar pares).</div>
+      <div class="hints" id="fra-hints"></div>
+      <div class="victory" id="fra-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="page-foot" id="page-foot">
@@ -2632,6 +2687,7 @@ body.solo-mode .btn-next{display:none!important}
     fechadura: { name: "Fechadura",    script: "p16-fechadura.js", group: 2, themes: ["ferro", "bronze", "madeira"], themeLabels: { ferro: "Ferro", bronze: "Bronze", madeira: "Madeira" } },
     pegadas:   { name: "Pegadas",      script: "p17-pegadas.js", group: 2, themes: ["lama", "neve", "areia"], themeLabels: { lama: "Lama", neve: "Neve", areia: "Areia" } },
     travessia: { name: "Travessia",    script: "p18-travessia.js", group: 2, themes: ["ponte", "barco", "tunel"], themeLabels: { ponte: "Ponte", barco: "Barco", tunel: "Túnel" } },
+    frasco:    { name: "Frasco",       script: "p19-frasco.js", group: 2, themes: ["botica", "cozinha", "alquimia"], themeLabels: { botica: "Botica", cozinha: "Cozinha", alquimia: "Alquimia" } },
     canais:    { name: "Canais",       script: "p20-canais.js", group: 2, themes: ["agua", "vapor", "luz"], themeLabels: { agua: "Água", vapor: "Vapor", luz: "Luz" } },
     cifra:     { name: "Cifra",        script: "p21-cifra.js", group: 2, themes: ["carta", "parede", "moeda"], themeLabels: { carta: "Carta", parede: "Parede", moeda: "Moeda" } },
     braseiros: { name: "Braseiros",    script: "p23-braseiros.js", group: 2, themes: ["fogo", "cristal", "agua"], themeLabels: { fogo: "Fogo", cristal: "Cristal", agua: "Água" } },
@@ -2648,12 +2704,12 @@ body.solo-mode .btn-next{display:none!important}
     engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas", "mergulho", "fechadura", "pegadas", "travessia", "canais", "cifra", "braseiros"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas", "mergulho", "fechadura", "pegadas", "travessia", "frasco", "canais", "cifra", "braseiros"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
     ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas", "mergulho"],
-    ["fechadura", "pegadas", "travessia", "canais", "cifra", "braseiros"]
+    ["fechadura", "pegadas", "travessia", "frasco", "canais", "cifra", "braseiros"]
   ];
 
   /* ==================== URL PARAMS (p, seed, nivel, solo, dica, tema) ==================== */
