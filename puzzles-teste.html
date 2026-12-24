@@ -185,7 +185,7 @@ header.top{
 /* Hammered-Bronze Folio Bookmark Tabs */
 nav.tabs{
   display:flex;
-  gap:8px;
+  gap:6px;
   overflow-x:auto;
   padding:2px 0 2px;
   scrollbar-width:none;
@@ -196,15 +196,15 @@ nav.tabs button{
   position:relative;
   display:inline-flex;
   align-items:center;
-  gap:8px;
-  padding:8px 15px;
+  gap:5px;
+  padding:7px 10px;
   border-radius:4px;
   background:
     linear-gradient(180deg,rgba(44,38,31,.92),rgba(23,22,20,.95));
   border:1px solid rgba(201,141,60,.28);
   color:#b6aa96;
   font-family:Marcellus,Georgia,serif;
-  font-size:15px;
+  font-size:13.5px;
   white-space:nowrap;
   box-shadow:inset 0 1px 0 rgba(255,226,168,.12), 0 3px 8px rgba(0,0,0,.45);
 }
@@ -1181,7 +1181,7 @@ body.solo-mode .btn-next{display:none!important}
     </div>
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
-      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/9</span></button>
+      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/10</span></button>
       <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/5</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
@@ -1201,6 +1201,7 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="1" data-p="etiquetas" aria-selected="false" hidden><span class="num">12</span> Etiquetas</button>
       <button role="tab" data-room="1" data-p="duna" aria-selected="false" hidden><span class="num">13</span> Duna</button>
       <button role="tab" data-room="1" data-p="tacas" aria-selected="false" hidden><span class="num">14</span> Taças</button>
+      <button role="tab" data-room="1" data-p="mergulho" aria-selected="false" hidden><span class="num">15</span> Mergulho</button>
       <!-- Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros) -->
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
@@ -2378,6 +2379,63 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
+  <!-- ==================== LEVA 3 · 15. O SINO DE MERGULHO (MASMORRAS) ==================== -->
+  <section class="puzzle-view" id="view-mergulho" aria-labelledby="t-mergulho">
+    <style>
+      .mer-stage{max-width:560px;margin:0 auto}
+      .mer-hud-bar{display:none;text-align:center;margin:6px auto 0;padding:5px 8px;border-radius:6px;background:rgba(14,22,28,.94);border:1px solid rgba(208,166,86,.42);color:#e6f4f8;font:600 12.5px/1.25 "Marcellus",Georgia,serif}
+      .mer-deck{max-width:560px;margin:6px auto 0;display:flex;flex-direction:column;gap:6px}
+      .mer-act-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+      .mer-act-row button{min-height:44px;padding:4px 8px;font-size:13px}
+      .mer-primary{background:linear-gradient(180deg,#b57d2c 0%,#784d14 62%,#4a2e08 100%)!important;border-color:#f7d588!important;color:#fff8e0!important;font-weight:700}
+      .mer-primary:disabled{opacity:.45;cursor:not-allowed}
+      .mer-barrels{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+      .mer-bbtn{min-height:44px;padding:4px 6px;font-size:12px;border-radius:6px;border:1.5px solid rgba(224,174,88,.48);background:linear-gradient(180deg,#4a3218,#26190c);color:#fff0cc;font-family:"Marcellus",Georgia,serif;cursor:pointer}
+      .mer-bbtn.used{opacity:.42;cursor:default}
+      @media (max-width:560px){
+        .mer-stage{max-width:100%}
+        .mer-hud-bar{display:block}
+        .mer-barrels{display:grid}
+        .mer-act-row button{font-size:12.5px;padding:4px 5px}
+        #mer-rule-note{display:none}
+      }
+    </style>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Lei de Boyle &amp; Pressão Hidrostática</span>
+          <h2 id="t-mergulho">O Sino de Mergulho</h2>
+          <p class="brief" id="mer-brief">Desça até a porta do fundo, abra-a e volte à superfície com ar sobrando. Cada 10 m soma +1 atm (a 10 m o ar ocupa metade; a 20 m, um terço; a 30 m, um quarto).</p>
+        </div>
+        <span class="stat-pill" id="mer-stat">0 m (1,0 atm) · Ar: 100%</span>
+      </div>
+      <div class="stage-wrap mer-stage">
+        <svg id="mer-svg" viewBox="0 0 740 500" role="group" aria-label="Poço inundado em corte com sino de mergulho, régua de pressão, porta do fundo e barris de ar"></svg>
+      </div>
+      <div class="mer-hud-bar" id="mer-hud-bar"></div>
+      <div class="mer-deck">
+        <div class="mer-act-row">
+          <button id="mer-down" type="button">↓ Descer 5 m</button>
+          <button id="mer-up" type="button">↑ Subir 5 m</button>
+          <button id="mer-door" type="button" class="mer-primary">Abrir Porta</button>
+        </div>
+        <div class="mer-barrels" id="mer-barrels" aria-label="Barris de ar para soltar no sino"></div>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <span style="font-size:13px;color:var(--mut)" id="mer-rule-note">Arraste a corrente ou use os botões. Toque nos barris na profundidade certa.</span>
+        </div>
+        <div class="controls-group">
+          <button id="mer-hint" type="button">Dica (0/3)</button>
+          <button id="mer-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="mer-status" role="status">Arraste a corrente (ou use Descer/Subir) e toque nos barris na profundidade certa para não desperdiçar ar.</div>
+      <div class="hints" id="mer-hints"></div>
+      <div class="victory" id="mer-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="page-foot" id="page-foot">
@@ -2519,6 +2577,7 @@ body.solo-mode .btn-next{display:none!important}
     etiquetas: { name: "Etiquetas",    script: "p12-etiquetas.js", group: 1 },
     duna:      { name: "Duna",         script: "p13-duna.js", group: 1 },
     tacas:     { name: "Taças",        script: "p14-tacas.js", group: 1 },
+    mergulho:  { name: "Mergulho",     script: "p15-mergulho.js", group: 1 },
     // Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros)
     fechadura: { name: "Fechadura",    script: "p16-fechadura.js", group: 2, themes: ["ferro", "bronze", "madeira"], themeLabels: { ferro: "Ferro", bronze: "Bronze", madeira: "Madeira" } },
     pegadas:   { name: "Pegadas",      script: "p17-pegadas.js", group: 2, themes: ["lama", "neve", "areia"], themeLabels: { lama: "Lama", neve: "Neve", areia: "Areia" } },
@@ -2538,11 +2597,11 @@ body.solo-mode .btn-next{display:none!important}
     engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas", "mergulho", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
-    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas"],
+    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas", "mergulho"],
     ["fechadura", "pegadas", "canais", "cifra", "braseiros"]
   ];
 
