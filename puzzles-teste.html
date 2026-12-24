@@ -1181,7 +1181,7 @@ body.solo-mode .btn-next{display:none!important}
     </div>
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
-      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/6</span></button>
+      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/7</span></button>
       <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/5</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
@@ -1198,6 +1198,7 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="1" data-p="sinos" aria-selected="false" hidden><span class="num">9</span> Sinos</button>
       <button role="tab" data-room="1" data-p="escoras" aria-selected="false" hidden><span class="num">10</span> Escoras</button>
       <button role="tab" data-room="1" data-p="contrapeso" aria-selected="false" hidden><span class="num">11</span> Contrapeso</button>
+      <button role="tab" data-room="1" data-p="etiquetas" aria-selected="false" hidden><span class="num">12</span> Etiquetas</button>
       <!-- Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros) -->
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
@@ -2210,6 +2211,74 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
+  <!-- ==================== LEVA 3 · 12. O COFRE DAS ETIQUETAS (MASMORRAS) ==================== -->
+  <section class="puzzle-view" id="view-etiquetas" aria-labelledby="t-etiquetas">
+    <style>
+      .eti-stage{max-width:660px;margin:0 auto}
+      .eti-shelf{display:grid;gap:7px;max-width:740px;margin:8px auto 0}
+      .eti-shelf.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px}
+      .eti-shelf.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .eti-shelf.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+      .eti-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:84px;padding:7px 6px 6px;border-radius:8px;border:1.5px solid rgba(196,150,82,.38);background:linear-gradient(180deg,rgba(38,29,21,.95),rgba(19,14,10,.98));color:#f2e4c7;cursor:pointer;text-align:center;box-shadow:inset 0 1px 0 rgba(255,226,168,.12);transition:transform .1s,border-color .14s,box-shadow .14s}
+      .eti-card:hover{border-color:#f0c678;transform:translateY(-1px)}
+      .eti-card.on{border-color:#84e0c8;background:linear-gradient(180deg,rgba(26,56,48,.96),rgba(13,30,26,.99));box-shadow:0 0 0 2px rgba(132,224,200,.24),inset 0 1px 0 rgba(204,255,240,.22)}
+      .eti-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;padding:0 2px}
+      .eti-icon{width:38px;height:34px;flex-shrink:0}
+      .eti-tag{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 6px;border-radius:4px;background:linear-gradient(180deg,#f5e7c8,#dfcaa0);border:1.2px solid #8a642e;color:#2b1908;font:700 14.5px/1 "Marcellus",Georgia,serif;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+      .eti-tag.blot{background:linear-gradient(180deg,#d8c49e,#b49b72);color:#5c1c14;border-color:#783022;letter-spacing:.05em}
+      .eti-name{font:600 13px/1.15 "Marcellus",Georgia,serif;color:#f6e8cb;letter-spacing:.02em}
+      .eti-note{font:600 11px/1.15 "Alegreya Sans",sans-serif;padding:2px 6px;border-radius:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .eti-note.plain{color:#b6a88e;background:rgba(255,255,255,.04)}
+      .eti-note.pair{color:#bceee0;background:rgba(42,108,92,.36);border:1px solid rgba(114,208,184,.42)}
+      .eti-note.pair.lit{color:#d8fff2;background:rgba(36,126,102,.6);border-color:#84e4ca}
+      .eti-note.pair.warn{color:#ffd6ad;background:rgba(128,58,20,.6);border-color:#f09e52}
+      .eti-note.pen{color:#ffc7be;background:rgba(126,38,32,.42);border:1px solid rgba(226,114,102,.45)}
+      .eti-note.pen.active{color:#ffe4e0;background:rgba(164,44,36,.72);border-color:#ff9488}
+      .eti-note.blot-note{color:#f5d59c;background:rgba(136,84,26,.42);border:1px solid rgba(224,164,74,.45)}
+      .eti-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#b57d2c 0%,#784d14 62%,#4a2e08 100%)!important;border-color:#f7d588!important;color:#fff8e0!important;font-weight:700}
+      .eti-primary:disabled{opacity:.48;cursor:not-allowed}
+      .eti-receipt-bar{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px auto 0;padding:6px 10px;border-radius:6px;background:linear-gradient(180deg,#f2e4c4,#dfcaa0);border:1.5px solid #8a6330;color:#241305;font:600 13.5px/1.2 "Marcellus",Georgia,serif;box-shadow:0 3px 10px rgba(0,0,0,.38)}
+      .eti-rb-kicker{text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:#6e4414}
+      .eti-rb-sub{font-family:"Alegreya Sans",sans-serif;font-size:12.5px;color:#5a3712}
+      @media (max-width:560px){
+        .eti-receipt-bar:not([hidden]){display:flex}
+        .eti-shelf,.eti-shelf.cols-3,.eti-shelf.cols-4,.eti-shelf.cols-5{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}
+        .eti-card{min-height:58px;padding:4px 6px;gap:2px}
+        .eti-icon{width:30px;height:26px}
+        .eti-name{font-size:12.5px}
+        .eti-note{font-size:10.5px}
+      }
+    </style>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Aritmética &amp; Regras de Conjunto</span>
+          <h2 id="t-etiquetas">O Cofre das Etiquetas</h2>
+          <p class="brief" id="eti-brief">Coloque objetos no prato do cofre para somar exatamente o alvo (solução única). Alguns só valem em par; outros perdem valor juntos.</p>
+        </div>
+        <span class="stat-pill" id="eti-stat">Alvo: — · No prato: 0</span>
+      </div>
+      <div class="stage-wrap eti-stage">
+        <svg id="eti-svg" viewBox="0 0 800 290" role="group" aria-label="Prato de bronze do cofre com alvo gravado e objetos pousados"></svg>
+      </div>
+      <div class="eti-receipt-bar" id="eti-receipt-bar" hidden></div>
+      <div class="eti-shelf cols-4" id="eti-shelf" role="group" aria-label="Objetos colecionáveis com etiquetas de preço"></div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="eti-test" type="button" class="eti-primary">⚖ Testar Cofre</button>
+          <button id="eti-clear" type="button" class="btn-ghost">Esvaziar</button>
+        </div>
+        <div class="controls-group">
+          <button id="eti-hint" type="button">Dica (0/3)</button>
+          <button id="eti-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="eti-status" role="status">Toque nos objetos abaixo para pousá-los sobre o prato e pressione Testar Cofre.</div>
+      <div class="hints" id="eti-hints"></div>
+      <div class="victory" id="eti-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="page-foot" id="page-foot">
@@ -2348,6 +2417,7 @@ body.solo-mode .btn-next{display:none!important}
     sinos:     { name: "Sinos",        script: "p9-sinos.js", group: 1 },
     escoras:   { name: "Escoras",      script: "p10-escoras.js", group: 1 },
     contrapeso:{ name: "Contrapeso",   script: "p11-contrapeso.js", group: 1 },
+    etiquetas: { name: "Etiquetas",    script: "p12-etiquetas.js", group: 1 },
     // Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros)
     fechadura: { name: "Fechadura",    script: "p16-fechadura.js", group: 2, themes: ["ferro", "bronze", "madeira"], themeLabels: { ferro: "Ferro", bronze: "Bronze", madeira: "Madeira" } },
     pegadas:   { name: "Pegadas",      script: "p17-pegadas.js", group: 2, themes: ["lama", "neve", "areia"], themeLabels: { lama: "Lama", neve: "Neve", areia: "Areia" } },
@@ -2367,11 +2437,11 @@ body.solo-mode .btn-next{display:none!important}
     engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
-    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso"],
+    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas"],
     ["fechadura", "pegadas", "canais", "cifra", "braseiros"]
   ];
 
