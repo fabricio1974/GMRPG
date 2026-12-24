@@ -1181,7 +1181,7 @@ body.solo-mode .btn-next{display:none!important}
     </div>
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
-      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/8</span></button>
+      <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/9</span></button>
       <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/5</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
@@ -1200,6 +1200,7 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="1" data-p="contrapeso" aria-selected="false" hidden><span class="num">11</span> Contrapeso</button>
       <button role="tab" data-room="1" data-p="etiquetas" aria-selected="false" hidden><span class="num">12</span> Etiquetas</button>
       <button role="tab" data-room="1" data-p="duna" aria-selected="false" hidden><span class="num">13</span> Duna</button>
+      <button role="tab" data-room="1" data-p="tacas" aria-selected="false" hidden><span class="num">14</span> Taças</button>
       <!-- Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros) -->
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
@@ -2325,6 +2326,58 @@ body.solo-mode .btn-next{display:none!important}
     </div>
   </section>
 
+  <!-- ==================== LEVA 3 · 14. AS TAÇAS AFINADAS (MASMORRAS) ==================== -->
+  <section class="puzzle-view" id="view-tacas" aria-labelledby="t-tacas">
+    <style>
+      .tac-stage{max-width:640px;margin:0 auto}
+      .tac-deck{max-width:640px;margin:7px auto 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 10px;border-radius:8px;background:rgba(18,14,10,.92);border:1px solid rgba(196,150,82,.35)}
+      .tac-sel-lbl{font:600 13px/1.2 "Marcellus",Georgia,serif;color:#f0dca8}
+      .tac-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+      .tac-btns button{min-height:44px;padding:4px 11px;font-size:13px}
+      .tac-primary{background:linear-gradient(180deg,#b57d2c 0%,#784d14 62%,#4a2e08 100%)!important;border-color:#f7d588!important;color:#fff8e0!important;font-weight:700}
+      @media (max-width:560px){
+        .tac-deck{flex-direction:column;align-items:stretch;gap:5px;padding:6px 7px}
+        .tac-sel-lbl{text-align:center;font-size:12.5px}
+        .tac-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+        .tac-btns button{width:100%;min-height:44px;padding:4px 6px;font-size:12.5px}
+        #tac-ring{grid-column:1 / -1}
+      }
+    </style>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Masmorras · Acústica &amp; Batimento de Ondas</span>
+          <h2 id="t-tacas">As Taças Afinadas</h2>
+          <p class="brief" id="tac-brief">Afine cada taça na nota do seu diapasão: pôr água abaixa a nota e tirar sobe. Observe o pulso de batimento diminuir até zerar e passe o dedo em todas em ordem.</p>
+        </div>
+        <span class="stat-pill" id="tac-stat">Afinadas: 0/5</span>
+      </div>
+      <div class="stage-wrap tac-stage">
+        <svg id="tac-svg" viewBox="0 0 760 470" role="group" aria-label="Mesa com taças de cristal, diapasões, jarra e osciloscópio de batimento acústico"></svg>
+      </div>
+      <div class="tac-deck">
+        <span class="tac-sel-lbl" id="tac-sel-lbl">Taça #1 · Água —/10</span>
+        <div class="tac-btns">
+          <button id="tac-less" type="button">− Tirar Água (↑ nota)</button>
+          <button id="tac-more" type="button">+ Pôr Água (↓ nota)</button>
+          <button id="tac-ring" type="button" class="btn-ghost">♪ Comparar</button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="tac-sweep" type="button" class="tac-primary">♪ Correr o Dedo (Tocar Frase)</button>
+        </div>
+        <div class="controls-group">
+          <button id="tac-hint" type="button">Dica (0/3)</button>
+          <button id="tac-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="tac-status" role="status">Arraste qualquer taça para cima/baixo ou use os botões de água para zerar o batimento.</div>
+      <div class="hints" id="tac-hints"></div>
+      <div class="victory" id="tac-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
 
 <footer class="page-foot" id="page-foot">
@@ -2465,6 +2518,7 @@ body.solo-mode .btn-next{display:none!important}
     contrapeso:{ name: "Contrapeso",   script: "p11-contrapeso.js", group: 1 },
     etiquetas: { name: "Etiquetas",    script: "p12-etiquetas.js", group: 1 },
     duna:      { name: "Duna",         script: "p13-duna.js", group: 1 },
+    tacas:     { name: "Taças",        script: "p14-tacas.js", group: 1 },
     // Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros)
     fechadura: { name: "Fechadura",    script: "p16-fechadura.js", group: 2, themes: ["ferro", "bronze", "madeira"], themeLabels: { ferro: "Ferro", bronze: "Bronze", madeira: "Madeira" } },
     pegadas:   { name: "Pegadas",      script: "p17-pegadas.js", group: 2, themes: ["lama", "neve", "areia"], themeLabels: { lama: "Lama", neve: "Neve", areia: "Areia" } },
@@ -2484,11 +2538,11 @@ body.solo-mode .btn-next{display:none!important}
     engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
-    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna"],
+    ["pipas", "chao", "tampa", "sinos", "escoras", "contrapeso", "etiquetas", "duna", "tacas"],
     ["fechadura", "pegadas", "canais", "cifra", "braseiros"]
   ];
 
