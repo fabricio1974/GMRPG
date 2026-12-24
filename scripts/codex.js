@@ -1,4 +1,4 @@
-/* ===== FAROL DE TÊNARO — INTERAÇÕES, SPRITES, CHUVA NAVAL & GAME-ICONS ===== */
+/* ===== FAROL DE TÊNARO — INTERAÇÕES, ACERVO INTEGRADO & EDITORIAL V2 ===== */
 (() => {
   const root = document.documentElement;
   const KEY = "codex-theme";
@@ -9,7 +9,7 @@
   const GI = (name, cls = "gi") => `<svg class="${cls}" aria-hidden="true"><use href="#gi-${name}"/></svg>`;
   const SP = (name, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#sp-${name}"/></svg>`;
 
-  /* 1. Canvas Vivo Naval: chuva fina diagonal + reflexos suaves de farol */
+  /* 1. Canvas Vivo Naval discreto: chuva fina diagonal + poucos reflexos de farol */
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !document.getElementById("cx-amb")) {
     const cv = document.createElement("canvas");
     cv.id = "cx-amb";
@@ -19,39 +19,39 @@
     let W = 0, H = 0, raf = 0;
     const resize = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
     resize(); addEventListener("resize", resize);
-    const drops = Array.from({ length: 42 }, () => ({
+    const drops = Array.from({ length: 30 }, () => ({
       x: Math.random() * innerWidth,
       y: Math.random() * innerHeight,
-      s: 0.55 + Math.random() * 0.85,
-      l: 12 + Math.random() * 12
+      s: 0.55 + Math.random() * 0.75,
+      l: 10 + Math.random() * 10
     }));
-    const motes = Array.from({ length: 16 }, () => ({
+    const motes = Array.from({ length: 12 }, () => ({
       x: Math.random() * innerWidth,
       y: Math.random() * innerHeight,
-      r: 0.9 + Math.random() * 1.4,
+      r: 0.8 + Math.random() * 1.2,
       p: Math.random() * 6.28
     }));
     const loop = () => {
       if (document.hidden || root.classList.contains("rv-off")) { raf = 0; return; }
       ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(130, 200, 212, 0.16)";
+      ctx.strokeStyle = "rgba(140, 200, 212, 0.12)";
       ctx.lineWidth = 1;
       for (const d of drops) {
-        d.y += 7.5 * d.s;
-        d.x -= 1.4 * d.s;
+        d.y += 6.5 * d.s;
+        d.x -= 1.2 * d.s;
         if (d.y > H + 20) { d.y = -20; d.x = Math.random() * (W + 140); }
         ctx.beginPath();
         ctx.moveTo(d.x, d.y);
-        ctx.lineTo(d.x + 2.6, d.y - d.l);
+        ctx.lineTo(d.x + 2.2, d.y - d.l);
         ctx.stroke();
       }
       for (const m of motes) {
-        m.p += 0.015;
-        m.y -= 0.18;
-        m.x += Math.sin(m.p) * 0.2;
+        m.p += 0.012;
+        m.y -= 0.15;
+        m.x += Math.sin(m.p) * 0.18;
         if (m.y < -8) { m.y = H + 8; m.x = Math.random() * W; }
-        const a = 0.15 + 0.25 * Math.abs(Math.sin(m.p));
-        ctx.fillStyle = `rgba(240, 170, 74, ${a.toFixed(2)})`;
+        const a = 0.12 + 0.18 * Math.abs(Math.sin(m.p));
+        ctx.fillStyle = `rgba(227, 178, 100, ${a.toFixed(2)})`;
         ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, 6.283); ctx.fill();
       }
       raf = requestAnimationFrame(loop);
@@ -61,7 +61,7 @@
     start();
   }
 
-  /* 2. Cabeçalho Diegético Limpo (Brasão + Título + Controles + Abas com game-icons) */
+  /* 2. Cabeçalho Editorial Compacto (sem duplicação de subtítulo, 1 linha no mobile) */
   const topWrap = document.querySelector("#top .wrap");
   const h1 = topWrap && topWrap.querySelector("h1");
   const sub = document.getElementById("where");
@@ -119,7 +119,7 @@
     topWrap.prepend(row);
   }
 
-  /* Ícones game-icons.net nas 10 abas + scroll-to-top ao trocar */
+  /* Ícones nas abas + scroll-to-top ao trocar */
   if (tabs) {
     const TAB_GI = {
       agora: "campfire",
@@ -142,7 +142,53 @@
     });
   }
 
-  /* 3. Hero Farol de Tênaro com Rosa dos Ventos animada + Botão Torto */
+  /* 2B. Relocar os 3 links soltos (.cad-l) do topo global para dentro do Almanaque + menu Mais */
+  const strayLinks = [...document.querySelectorAll("body > a.cad-l")];
+  if (strayLinks.length) {
+    const almSec = document.getElementById("v-almanaque");
+    if (almSec && !document.getElementById("cx-lib-strip")) {
+      const strip = document.createElement("div");
+      strip.id = "cx-lib-strip";
+      strip.className = "cx-library-strip";
+      strayLinks.forEach(a => {
+        const raw = a.textContent.replace(/→\s*$/, "").trim();
+        const [title, desc] = raw.split(/:\s*/);
+        const card = document.createElement("a");
+        card.className = "cx-lib-card";
+        card.href = a.getAttribute("href");
+        card.innerHTML = `<div><b>${title || raw}</b>${desc ? `<small>${desc}</small>` : ""}</div><span class="arr" aria-hidden="true">→</span>`;
+        strip.appendChild(card);
+      });
+      // Also include quick link to Oficina de Puzzles
+      const puzCard = document.createElement("a");
+      puzCard.className = "cx-lib-card";
+      puzCard.href = "./puzzles-teste.html";
+      puzCard.innerHTML = `<div><b>Oficina de Puzzles</b><small>Artefatos interativos da mesa</small></div><span class="arr" aria-hidden="true">→</span>`;
+      strip.appendChild(puzCard);
+
+      const almBody = document.getElementById("alm");
+      if (almBody) almSec.insertBefore(strip, almBody);
+      else almSec.appendChild(strip);
+    }
+
+    // Also expose in mobile "Mais" sheet (#bm-g) so mobile users reach them in 1 tap
+    const bmGrid = document.getElementById("bm-g");
+    if (bmGrid && !bmGrid.querySelector("[data-cx-ext]")) {
+      strayLinks.forEach(a => {
+        const raw = a.textContent.replace(/→\s*$/, "").trim();
+        const title = (raw.split(/:\s*/)[0] || raw).trim();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.cxExt = "1";
+        btn.innerHTML = GI("book") + `<span>${title}</span>`;
+        btn.onclick = () => { location.href = a.getAttribute("href"); };
+        bmGrid.appendChild(btn);
+      });
+    }
+    strayLinks.forEach(a => a.remove());
+  }
+
+  /* 3. Hero Cinematográfico Farol de Tênaro (limpo, sem cantoneiras clichês) */
   const ag = document.getElementById("v-agora");
   if (ag && !document.getElementById("cx-hero")) {
     const hero = document.createElement("section");
@@ -150,16 +196,14 @@
     hero.setAttribute("aria-label", "Painel da campanha");
     hero.innerHTML =
       '<img class="cx-hero-bg" src="./assets/hero-mani.jpg" alt="" decoding="async">' +
-      SP("corner", "cx-corner tl") + SP("corner", "cx-corner tr") +
-      SP("corner", "cx-corner bl") + SP("corner", "cx-corner br") +
       '<div class="cx-hero-in">' +
         (window.__DEMO_MODE__ ? `<div id="cx-demo-pill">${GI("lighthouse")}<span>Prévia interativa · Dados ilustrativos</span></div>` : "") +
-        `<span class="cx-hero-eyebrow">${GI("wing")}<span>Península da Mani · Mar Egeu</span></span>` +
+        `<span class="cx-hero-eyebrow">${GI("wing")}<span>Mani · Mar Egeu</span></span>` +
         '<h2>Os Trabalhos de Ícaro</h2>' +
         '<p id="cx-hero-sub">Torres de pedra, bronze verdete e mar noturno.</p>' +
         '<div class="cx-hero-btns">' +
-          `<button type="button" class="cx-torn-btn" id="cx-h-dice">${GI("d20")}<span>Rolar d20 na Mesa</span></button>` +
-          `<button type="button" class="cx-sec" id="cx-h-msg">${GI("scroll")}<span>Falar com o Mestre</span></button>` +
+          `<button type="button" class="cx-torn-btn" id="cx-h-dice">${GI("d20")}<span>Rolar d20</span></button>` +
+          `<button type="button" class="cx-sec" id="cx-h-msg">${GI("scroll")}<span>Falar c/ Mestre</span></button>` +
         '</div>' +
       '</div>' +
       `<div class="cx-hero-sprite">${SP("compass")}<span>Rosa de Tênaro</span></div>`;
@@ -170,8 +214,9 @@
     const syncWhere = () => {
       const el = document.getElementById("cx-hero-sub");
       if (!el || !sub) return;
-      const t = (sub.textContent || "").trim();
-      el.textContent = (!t || /Carregando/.test(t)) ? "Península da Mani · Peloponeso · Códice da Campanha" : t;
+      let t = (sub.textContent || "").trim();
+      t = t.replace(/\s*·\s*Península da Mani/i, "");
+      el.textContent = (!t || /Carregando/.test(t)) ? "Peloponeso · Códice da Campanha" : t;
     };
     syncWhere();
     if (sub && window.MutationObserver) {
@@ -179,10 +224,7 @@
     }
   }
 
-  /* 4. Ícones game-icons nos cabeçalhos dos cards principais + Botão da Trilha */
-  const trGo = document.getElementById("tr-go");
-  /* o botão da trilha é escrito em index.html */
-
+  /* 4. Ícones nos cabeçalhos dos cards principais */
   const scen = document.getElementById("scen");
   const scnCard = scen && scen.closest(".card");
   if (scnCard && !scnCard.querySelector(".cx-card-art")) {
@@ -206,15 +248,16 @@
     }
   }
 
-  /* 5. Banners pintados nas abas internas com cantos ornamentados */
+  /* 5. Banners pintados consistentes em TODAS as abas internas (incluindo Mapa!) */
   const BANNERS = [
     ["v-ficha", "./assets/art-ficha.jpg", "Herói & Arsenal", "Ficha de Ícaro", "Atributos clicáveis, equipamentos de bronze, recursos e traços de viagem."],
     ["v-cronica", "./assets/art-cronica.jpg", "Memória da Jornada", "Crônica da Campanha", "Os acontecimentos marcantes registrados ao longo das sessões."],
+    ["v-mapa", "./assets/hero-mani.jpg", "Cartografia · Peloponeso", "Mani e Arredores", "Carta náutica dos portos, enseadas e caminhos percorridos por Ícaro."],
     ["v-conhecidos", "./assets/art-conhecidos.jpg", "Rostos & Rumores", "Conhecidos", "Pessoas, lugares e lendas que cruzaram o caminho de Ícaro."],
     ["v-familia", "./assets/art-conhecidos.jpg", "Sangue & Torres", "Família", "Os laços, anciãos e gerações ligados à casa de Ícaro."],
     ["v-pistas", "./assets/art-pistas.jpg", "Mesa de Investigação", "Quadro de Pistas", "Arraste cartas, amarre fios vermelhos e ligue os mistérios da Mani."],
     ["v-documentos", "./assets/art-pistas.jpg", "Arquivos & Selos", "Documentos", "Cartas lacradas, bilhetes e cartazes interativos com frente e verso."],
-    ["v-almanaque", "./assets/art-cronica.jpg", "Saber do Egeu", "Almanaque", "Costumes, geografia, histórias e segredos da Península da Mani."]
+    ["v-almanaque", "./assets/art-cronica.jpg", "Saber do Egeu", "Almanaque & Acervo", "Costumes, geografia, cultos, planos e o caderno de Ícaro."]
   ];
   BANNERS.forEach(([id, img, k, title, subTxt]) => {
     const sec = document.getElementById(id);
@@ -223,7 +266,6 @@
     b.className = "cx-tab-banner";
     b.innerHTML =
       `<img src="${img}" alt="" decoding="async">` +
-      SP("corner", "cx-corner tl") + SP("corner", "cx-corner tr") +
       `<div class="cx-tb-in"><span>${k}</span><h2>${title}</h2><p>${subTxt}</p></div>`;
     sec.prepend(b);
   });
@@ -273,27 +315,65 @@
     enhanceSheet();
   }
 
-  /* 7. Mapa Náutico com Rosa dos Ventos + links limpos */
+  /* 6B. Conhecidos: garantir fallback editorial elegante caso alguma imagem falhe */
+  const knownEl = document.getElementById("known");
+  function enhanceKnown() {
+    if (!knownEl) return;
+    knownEl.querySelectorAll(".kc img").forEach(img => {
+      if (img.dataset.cxGuard) return;
+      img.dataset.cxGuard = "1";
+      img.loading = "eager";
+      img.onerror = () => {
+        const card = img.closest(".kc");
+        const name = (card && card.querySelector("b") ? card.querySelector("b").textContent : "?").trim();
+        const ini = document.createElement("div");
+        ini.className = "ini";
+        ini.textContent = name.charAt(0).toUpperCase();
+        img.replaceWith(ini);
+      };
+    });
+  }
+  if (knownEl && window.MutationObserver) {
+    new MutationObserver(enhanceKnown).observe(knownEl, { childList: true, subtree: true });
+    enhanceKnown();
+  }
+
+  /* 7. Mapa Náutico Editorial: grade cartográfica + rosa dos ventos + escala gráfica */
   const mapSvg = document.getElementById("map");
   function enhanceMap() {
     if (mapSvg && !mapSvg.querySelector("#cx-compass")) {
       const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       g.id = "cx-compass";
-      g.setAttribute("opacity", "0.4");
+      g.setAttribute("opacity", "0.45");
       g.innerHTML =
-        '<g stroke="#52b29e" stroke-width="0.9" stroke-dasharray="4 6">' +
+        '<g stroke="#58b4a0" stroke-width="0.6" opacity="0.35">' +
+          '<line x1="0" y1="200" x2="1000" y2="200"/><line x1="0" y1="400" x2="1000" y2="400"/>' +
+          '<line x1="0" y1="600" x2="1000" y2="600"/><line x1="0" y1="800" x2="1000" y2="800"/>' +
+          '<line x1="250" y1="0" x2="250" y2="1012"/><line x1="500" y1="0" x2="500" y2="1012"/>' +
+          '<line x1="750" y1="0" x2="750" y2="1012"/>' +
+        '</g>' +
+        '<g stroke="#58b4a0" stroke-width="0.9" stroke-dasharray="4 6">' +
           '<line x1="150" y1="740" x2="960" y2="740"/>' +
           '<line x1="150" y1="740" x2="150" y2="40"/>' +
           '<line x1="150" y1="740" x2="720" y2="170"/>' +
           '<line x1="150" y1="740" x2="920" y2="480"/>' +
         '</g>' +
-        '<g transform="translate(150,740)" fill="none" stroke="#f0aa4a">' +
+        '<g transform="translate(150,740)" fill="none" stroke="#e3b264">' +
           '<circle r="44" stroke-width="1.2"/><circle r="36" stroke-width="0.7" stroke-dasharray="2 3"/>' +
-          '<polygon points="0,-54 8,-10 0,-18 -8,-10" fill="#f0aa4a"/>' +
-          '<polygon points="0,54 8,10 0,18 -8,10" fill="rgba(82,178,158,.5)"/>' +
-          '<polygon points="54,0 10,8 18,0 10,-8" fill="rgba(82,178,158,.5)"/>' +
-          '<polygon points="-54,0 -10,8 -18,0 -10,-8" fill="rgba(82,178,158,.5)"/>' +
-          '<text x="0" y="-60" text-anchor="middle" fill="#f0aa4a" font-family="Marcellus,serif" font-size="16" stroke="none">N</text>' +
+          '<polygon points="0,-54 8,-10 0,-18 -8,-10" fill="#e3b264"/>' +
+          '<polygon points="0,54 8,10 0,18 -8,10" fill="rgba(88,180,160,.5)"/>' +
+          '<polygon points="54,0 10,8 18,0 10,-8" fill="rgba(88,180,160,.5)"/>' +
+          '<polygon points="-54,0 -10,8 -18,0 -10,-8" fill="rgba(88,180,160,.5)"/>' +
+          '<text x="0" y="-60" text-anchor="middle" fill="#e3b264" font-family="Marcellus,serif" font-size="16" stroke="none">N</text>' +
+        '</g>' +
+        '<g transform="translate(720,948)" fill="#e3b264" stroke="#e3b264" font-family="Marcellus,serif" font-size="14">' +
+          '<line x1="0" y1="0" x2="180" y2="0" stroke-width="2"/>' +
+          '<line x1="0" y1="-6" x2="0" y2="6" stroke-width="2"/>' +
+          '<line x1="90" y1="-5" x2="90" y2="5" stroke-width="1.5"/>' +
+          '<line x1="180" y1="-6" x2="180" y2="6" stroke-width="2"/>' +
+          '<text x="0" y="-12" text-anchor="middle" stroke="none">0</text>' +
+          '<text x="90" y="-12" text-anchor="middle" stroke="none">10</text>' +
+          '<text x="180" y="-12" text-anchor="middle" stroke="none">20 km</text>' +
         '</g>';
       mapSvg.prepend(g);
     }
@@ -306,11 +386,31 @@
   if (placesEl && window.MutationObserver) { new MutationObserver(enhanceMap).observe(placesEl, { childList: true, subtree: true }); enhanceMap(); }
   if (mapSvg && window.MutationObserver) { new MutationObserver(enhanceMap).observe(mapSvg, { childList: true }); }
 
-  /* 8. Ícones d20 reais na Bandeja de Dados */
+  /* 8. Ícones d20 reais na Bandeja de Dados + rótulos compactos no Mobile */
   const dt = document.getElementById("dt");
   if (dt) {
     dt.querySelectorAll("button[data-d]").forEach(b => {
       if (!b.querySelector(".gi")) b.insertAdjacentHTML("afterbegin", GI("d20"));
     });
   }
+  const compactMobileLabels = () => {
+    const mob = window.innerWidth <= 700;
+    const pbLink = document.getElementById("pb-link");
+    const pbFit = document.getElementById("pb-fit");
+    if (pbLink && !pbLink.dataset.orig) pbLink.dataset.orig = pbLink.textContent;
+    if (pbFit && !pbFit.dataset.orig) pbFit.dataset.orig = pbFit.textContent;
+    if (pbLink) pbLink.textContent = mob ? "Ligar fio" : pbLink.dataset.orig;
+    if (pbFit) {
+      pbFit.textContent = mob ? "⌖" : pbFit.dataset.orig;
+      pbFit.title = "Centralizar quadro";
+      pbFit.setAttribute("aria-label", "Centralizar quadro");
+    }
+    const kfCri = document.querySelector('#kf button[data-k="criatura"]');
+    if (kfCri) {
+      if (!kfCri.dataset.orig) kfCri.dataset.orig = kfCri.textContent;
+      kfCri.textContent = mob ? "Criaturas" : kfCri.dataset.orig;
+    }
+  };
+  compactMobileLabels();
+  addEventListener("resize", compactMobileLabels);
 })();
