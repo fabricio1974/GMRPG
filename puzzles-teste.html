@@ -1182,7 +1182,7 @@ body.solo-mode .btn-next{display:none!important}
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
       <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/5</span></button>
-      <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/2</span></button>
+      <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/3</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
       <!-- Grupo 0: Prontos (5 clássicos com seed e nível) -->
@@ -1197,10 +1197,11 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="1" data-p="tampa" aria-selected="false" hidden><span class="num">8</span> Tampa</button>
       <button role="tab" data-room="1" data-p="sinos" aria-selected="false" hidden><span class="num">9</span> Sinos</button>
       <button role="tab" data-room="1" data-p="escoras" aria-selected="false" hidden><span class="num">10</span> Escoras</button>
-      <!-- Em refinamento visual: canais, cifra, braseiros -->
-      <!-- Grupo 2: Improviso (Fechadura, Pegadas) -->
+      <!-- Em refinamento visual: cifra, braseiros -->
+      <!-- Grupo 2: Improviso (Fechadura, Pegadas, Canais) -->
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
+      <button role="tab" data-room="2" data-p="canais" aria-selected="false" hidden><span class="num">20</span> Canais</button>
     </nav>
     <details class="sess-details" id="sess-details" open>
       <summary id="sess-summary">⚙ Nível 2 · Seed 4821 ▾</summary>
@@ -1982,7 +1983,7 @@ body.solo-mode .btn-next{display:none!important}
   </section>
 
   <!-- ==================== LEVA 2 · 20. OS CANAIS (IMPROVISO) ==================== -->
-  <section class="puzzle-view stage-compact" id="view-canais" aria-labelledby="t-canais">
+  <section class="puzzle-view" id="view-canais" aria-labelledby="t-canais">
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -1992,9 +1993,9 @@ body.solo-mode .btn-next{display:none!important}
         </div>
         <span class="stat-pill" id="can-stat">Bacias: 0/2 · Vazamentos: —</span>
       </div>
-      <div class="stage-wrap">
-        <svg id="can-svg" viewBox="0 0 960 600" role="group" aria-label="Piso de lajes giratórias com canais de fluxo"></svg>
-        <canvas id="can-canvas" class="stage-canvas" width="960" height="600"></canvas>
+      <div class="stage-wrap" id="can-stage-wrap" style="max-width:500px;margin:0 auto">
+        <svg id="can-svg" viewBox="0 0 640 640" role="group" aria-label="Piso de lajes giratórias com canais de fluxo"></svg>
+        <canvas id="can-canvas" class="stage-canvas" width="640" height="640"></canvas>
       </div>
       <div class="controls">
         <div class="controls-group">
@@ -2251,12 +2252,12 @@ body.solo-mode .btn-next{display:none!important}
     engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "fechadura", "pegadas"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "fechadura", "pegadas", "canais"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
     ["pipas", "chao", "tampa", "sinos", "escoras"],
-    ["fechadura", "pegadas"]
+    ["fechadura", "pegadas", "canais"]
   ];
 
   /* ==================== URL PARAMS (p, seed, nivel, solo, dica, tema) ==================== */
