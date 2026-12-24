@@ -238,9 +238,12 @@
     else img.addEventListener("load", run, { once: true });
   }
 
+  let lastSyncedView = null;
   function syncRailAndCrumb() {
     const activeSec = document.querySelector("main .view.on");
     const curV = activeSec ? activeSec.id.replace(/^v-/, "") : "agora";
+    const viewChanged = curV !== lastSyncedView;
+    lastSyncedView = curV;
     const meta = NAV_ITEMS.find(x => x.v === curV);
     if (crumbEl) crumbEl.textContent = meta ? meta.label : curV;
     rail.querySelectorAll(".ob-btn[data-v]").forEach(b => {
@@ -252,17 +255,21 @@
     const docNb = tabs && tabs.querySelector('[data-v="documentos"] .nb');
     const docDot = rail.querySelector('[data-dot="documentos"]');
     if (docDot) docDot.classList.toggle("on", !!(docNb && docNb.textContent.trim()));
-    if (curV === "mapa") setTimeout(() => window.__obMapFit?.(), 30);
-    if (curV === "familia") setTimeout(() => window.__obFamFit?.(), 30);
-    if (curV === "pistas") {
-      boardUserMoved = false;
-      setTimeout(() => { spreadAndEnhanceClues(); fitSpreadClues(); }, 40);
-      setTimeout(() => { if (!boardUserMoved) { spreadAndEnhanceClues(); fitSpreadClues(); } }, 220);
+    if (viewChanged) {
+      if (curV === "mapa") setTimeout(() => window.__obMapFit?.(), 30);
+      if (curV === "familia") setTimeout(() => window.__obFamFit?.(), 30);
+      if (curV === "pistas") {
+        boardUserMoved = false;
+        setTimeout(() => { spreadAndEnhanceClues(); fitSpreadClues(); }, 40);
+        setTimeout(() => { if (!boardUserMoved) { spreadAndEnhanceClues(); fitSpreadClues(); } }, 220);
+      }
     }
   }
-  const mainEl = document.querySelector("main");
-  if (mainEl && window.MutationObserver) {
-    new MutationObserver(syncRailAndCrumb).observe(mainEl, { attributes: true, attributeFilter: ["class"], subtree: true });
+  if (window.MutationObserver) {
+    const viewObs = new MutationObserver(syncRailAndCrumb);
+    document.querySelectorAll("main > section.view").forEach(sec => {
+      viewObs.observe(sec, { attributes: true, attributeFilter: ["class"] });
+    });
   }
   if (tabs) {
     tabs.addEventListener("click", () => setTimeout(syncRailAndCrumb, 0));
@@ -496,7 +503,7 @@
       cam.y = drag.cy - (dy / rect.height) * cam.h;
       syncViewBox();
     });
-    const endDrag = () => { drag = null; stage.classList.remove("dragging"); };
+    const endDrag = () => { if (!drag) return; drag = null; stage.classList.remove("dragging"); };
     stage.addEventListener("pointerup", endDrag);
     stage.addEventListener("pointercancel", endDrag);
     stage.addEventListener("wheel", e => {
@@ -748,6 +755,7 @@
     buildBaseChart();
     new ResizeObserver(() => syncViewBox()).observe(stage);
 
+    let mapFittedOnce = false;
     if (db) {
       window.__S(db).doc("music/scenes").onSnapshot(s => {
         if (s.exists && linkOk(s.data()?.base)) musicBase = s.data().base;
@@ -761,7 +769,8 @@
             return { ...p, mx: isFinite(lon) && isFinite(lat) ? mapX(lon) : NaN, my: isFinite(lon) && isFinite(lat) ? mapY(lat) : NaN };
           })
           .sort((a, b) => (a.order || 99) - (b.order || 99));
-        fitMap();
+        if (!mapFittedOnce) { mapFittedOnce = true; fitMap(); }
+        else renderMapPins();
         renderInspector();
       });
     }
@@ -1123,7 +1132,7 @@
       ty = fDrag.ty0 + (e.clientY - fDrag.sy);
       applyTransform();
     });
-    const endFDrag = () => { fDrag = null; stage.classList.remove("dragging"); };
+    const endFDrag = () => { if (!fDrag) return; fDrag = null; stage.classList.remove("dragging"); };
     stage.addEventListener("pointerup", endFDrag);
     stage.addEventListener("pointercancel", endFDrag);
     stage.addEventListener("wheel", e => {

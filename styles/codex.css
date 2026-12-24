@@ -1235,6 +1235,17 @@ button.al.al:hover, .entry .lk:hover, #on .lk:hover, .ent:hover {
   color: #ffffff !important;
   background: rgba(214, 208, 192, 0.08) !important;
 }
+/* Contraste de tinta escura para nomes clicáveis dentro de pergaminhos claros (.doc / #dv) */
+.doc button.al.al, #dv button.al.al, .doc .lk, #dv .lk {
+  color: #2c1c0d !important;
+  border-bottom: 1px dotted rgba(122, 68, 22, 0.72) !important;
+  font-weight: 600 !important;
+}
+.doc button.al.al:hover, #dv button.al.al:hover, .doc .lk:hover, #dv .lk:hover {
+  color: #5e290b !important;
+  border-bottom-color: #5e290b !important;
+  background: rgba(122, 68, 22, 0.12) !important;
+}
 
 #chron, #alm { max-width: none !important; margin: 0 !important; }
 .entry {
