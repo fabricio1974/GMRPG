@@ -78,11 +78,17 @@ button:disabled{opacity:.42;cursor:not-allowed;filter:none}
 button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--bronze-hi);outline-offset:2px}
 
 .btn-bronze{
-  background:linear-gradient(180deg,#d89d49 0%,#9e6520 55%,#774811 100%);
-  color:#1a1004;
-  border-color:#f0c678;
-  font-weight:700;
-  text-shadow:0 1px 0 rgba(255,235,190,.35);
+  font-family:Marcellus,Georgia,serif;
+  letter-spacing:.05em;
+  background:
+    linear-gradient(180deg,rgba(196,138,56,.92) 0%,rgba(128,78,22,.96) 55%,rgba(80,46,11,.98) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/180px;
+  background-blend-mode:multiply;
+  color:#fff4dc;
+  border:1.5px solid #ecc071;
+  font-weight:400;
+  text-shadow:0 1px 2px rgba(24,12,2,.85);
+  box-shadow:inset 0 1px 0 rgba(255,238,196,.42), 0 4px 10px rgba(0,0,0,.45);
 }
 .btn-ghost{
   background:rgba(20,24,25,.55);
@@ -140,6 +146,42 @@ header.top{
 .top h1{font-size:clamp(22px,4vw,30px);color:#f3e7d1;line-height:1.12}
 .top .sub{color:var(--mut);font-size:14.5px;margin:0}
 
+/* Wing / Room Selector (3 salas × 5 artefatos = 15 — always 1 clean row even at 375px!) */
+.rooms-bar{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin-bottom:8px;
+  max-width:480px;
+}
+.rooms-bar button{
+  min-height:34px;
+  padding:4px 6px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:12.5px;
+  letter-spacing:.03em;
+  border-radius:3px;
+  color:#a89e8c;
+  background:rgba(18,21,22,.72);
+  border:1px solid rgba(201,141,60,.22);
+  box-shadow:none;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+}
+.rooms-bar button[aria-pressed="true"]{
+  color:#fff2d4;
+  border-color:var(--bronze-hi);
+  background:linear-gradient(180deg,rgba(156,102,36,.36),rgba(52,33,12,.76));
+}
+.rooms-bar button .rm-cnt{
+  margin-left:5px;
+  font-family:"Alegreya Sans",sans-serif;
+  font-size:12px;
+  color:var(--bronze-hi);
+}
 /* Hammered-Bronze Folio Bookmark Tabs */
 nav.tabs{
   display:flex;
@@ -767,6 +809,50 @@ main{padding-top:18px}
   .disc-nudge-bar{grid-template-columns:1fr}
 }
 
+/* Shared compact carved-stone plinth frieze (reused by Puzzle X Túmulos & XIV Velas) */
+.stone-frieze{
+  margin-top:0;
+  padding:10px 12px 11px;
+  background:
+    linear-gradient(180deg,rgba(18,24,25,.95),rgba(11,15,16,.98)),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/320px;
+  background-blend-mode:multiply;
+  border:2px solid #594020;
+  border-top:1px solid rgba(220,168,88,.35);
+  border-radius:0 0 4px 4px;
+  box-shadow:inset 0 10px 20px rgba(0,0,0,.55), 0 12px 26px rgba(0,0,0,.48);
+}
+.stage-attached .stage-wrap{border-radius:4px 4px 0 0;border-bottom:none}
+.stage-compact .stage-wrap{max-width:825px;margin:0 auto}
+.stage-compact .stage-wrap svg{width:100%;height:auto}
+#view-velas .stage-wrap{max-width:760px;margin:0 auto}
+#view-velas .stone-frieze{max-width:760px;margin:0 auto}
+
+/* Puzzle XII Responsive 2-column Harbor + Observatory Layout (stacks cleanly on <=780px mobile!) */
+.mares-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(0,0.98fr);
+  gap:14px;
+  align-items:stretch;
+}
+.mares-layout .stage-wrap{width:100%;margin:0}
+.mares-obs{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 13px;
+  border-radius:4px;
+  background:
+    linear-gradient(180deg,rgba(17,31,34,.92),rgba(9,17,19,.97)),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/280px;
+  background-blend-mode:multiply;
+  border:2px solid #8a622a;
+  box-shadow:inset 0 1px 0 rgba(255,226,170,.24), inset 0 -16px 32px rgba(0,0,0,.55), 0 12px 28px rgba(0,0,0,.48);
+}
+@media (max-width:780px){
+  .mares-layout{grid-template-columns:1fr;gap:12px}
+}
 @media (max-width:720px){
   header.top{position:static}
 }
@@ -834,19 +920,34 @@ main{padding-top:18px}
       <a href="./">← Voltar ao site da mesa</a>
       <div class="top-right">
         <button id="btn-sound" type="button" class="btn-sound on" aria-pressed="true" title="Ativar ou silenciar efeitos sonoros táteis">♪ Som: Ligado</button>
-        <span class="badge-progress" id="prog-badge">0 / 5 resolvidos</span>
+        <span class="badge-progress" id="prog-badge">0 / 15 resolvidos</span>
       </div>
     </div>
     <div class="top-title-row">
       <h1>Oficina de Puzzles</h1>
-      <p class="sub">Vitrine de 5 artefatos interativos — sem spoilers da campanha e sem gravar no banco.</p>
+      <p class="sub">Vitrine de 15 artefatos interativos — sem spoilers da campanha e sem gravar no banco.</p>
+    </div>
+    <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher sala de artefatos">
+      <button type="button" data-room="0" aria-pressed="true">Sala I <span class="rm-cnt" id="rc-0">0/5</span></button>
+      <button type="button" data-room="1" aria-pressed="false">Sala II <span class="rm-cnt" id="rc-1">0/5</span></button>
+      <button type="button" data-room="2" aria-pressed="false">Sala III <span class="rm-cnt" id="rc-2">0/5</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
-      <button role="tab" data-p="mapa" aria-selected="true"><span class="num">I</span> Mapa Rasgado</button>
-      <button role="tab" data-p="balanca" aria-selected="false"><span class="num">II</span> Balança</button>
-      <button role="tab" data-p="espelhos" aria-selected="false"><span class="num">III</span> Espelhos</button>
-      <button role="tab" data-p="porteiros" aria-selected="false"><span class="num">IV</span> Porteiros</button>
-      <button role="tab" data-p="disco" aria-selected="false"><span class="num">V</span> Astrolábio</button>
+      <button role="tab" data-room="0" data-p="mapa" aria-selected="true"><span class="num">I</span> Mapa Rasgado</button>
+      <button role="tab" data-room="0" data-p="balanca" aria-selected="false"><span class="num">II</span> Balança</button>
+      <button role="tab" data-room="0" data-p="espelhos" aria-selected="false"><span class="num">III</span> Espelhos</button>
+      <button role="tab" data-room="0" data-p="porteiros" aria-selected="false"><span class="num">IV</span> Porteiros</button>
+      <button role="tab" data-room="0" data-p="disco" aria-selected="false"><span class="num">V</span> Astrolábio</button>
+      <button role="tab" data-room="1" data-p="sombras" aria-selected="false" hidden><span class="num">VI</span> Sombras</button>
+      <button role="tab" data-room="1" data-p="polias" aria-selected="false" hidden><span class="num">VII</span> Polias</button>
+      <button role="tab" data-room="1" data-p="sinos" aria-selected="false" hidden><span class="num">VIII</span> Sinos</button>
+      <button role="tab" data-room="1" data-p="aqueduto" aria-selected="false" hidden><span class="num">IX</span> Aqueduto</button>
+      <button role="tab" data-room="1" data-p="tumulos" aria-selected="false" hidden><span class="num">X</span> Túmulos</button>
+      <button role="tab" data-room="2" data-p="pavimento" aria-selected="false" hidden><span class="num">XI</span> Pavimento</button>
+      <button role="tab" data-room="2" data-p="mares" aria-selected="false" hidden><span class="num">XII</span> Marés</button>
+      <button role="tab" data-room="2" data-p="prismas" aria-selected="false" hidden><span class="num">XIII</span> Prismas</button>
+      <button role="tab" data-room="2" data-p="velas" aria-selected="false" hidden><span class="num">XIV</span> Velas</button>
+      <button role="tab" data-room="2" data-p="engrenagem" aria-selected="false" hidden><span class="num">XV</span> Anticítera</button>
     </nav>
   </div>
 </header>
@@ -1056,6 +1157,310 @@ main{padding-top:18px}
     </div>
   </section>
 
+  <!-- ==================== PUZZLE VI: O RELÓGIO DE SOMBRAS ==================== -->
+  <section class="puzzle-view stage-compact" id="view-sombras" aria-labelledby="t-sombras">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato VI · Óptica Solar &amp; Geometria</span>
+          <h2 id="t-sombras">O Relógio de Sombras</h2>
+          <p class="brief">O sol da tarde brilha à esquerda e projeta sombras para a direita. Posicione os <strong>3 obeliscos de calcário</strong> (alturas <strong>1, 2 e 3</strong>) nos soquetes do pátio para cobrir todas as <strong>4 runas sombrias</strong> sem tocar em nenhum <strong>selo solar dourado</strong>.</p>
+        </div>
+        <span class="stat-pill" id="som-stat">Runas cobertas: 0/4</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="som-svg" viewBox="0 0 960 640" role="group" aria-label="Pátio do Relógio de Sombras"></svg>
+        <canvas id="som-canvas" class="stage-canvas" width="960" height="640"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="som-clear" type="button" class="btn-ghost">Recolher obeliscos</button>
+        </div>
+        <div class="controls-group">
+          <button id="som-hint" type="button">Dica (0/3)</button>
+          <button id="som-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="som-status" role="status">Toque (ou arraste) um obelisco da borda inferior e encaixe-o num soquete de bronze do pátio.</div>
+      <div class="hints" id="som-hints"></div>
+      <div class="victory" id="som-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE VII: AS POLIAS DO CAIS ==================== -->
+  <section class="puzzle-view stage-compact" id="view-polias" aria-labelledby="t-polias">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato VII · Física &amp; Vantagem Mecânica</span>
+          <h2 id="t-polias">As Polias do Cais</h2>
+          <p class="brief">Uma estátua submersa de <strong>420 kg</strong> precisa ser erguida sem esforço excessivo. Pendure os <strong>4 contrapesos de bronze</strong> nos 4 conjuntos de roldanas (<strong>×1, ×2, ×3, ×4</strong>) para que a soma das forças iguale exatamente <strong>420 kg</strong>.</p>
+        </div>
+        <span class="stat-pill" id="pol-stat">Força: 0 / 420 kg</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="pol-svg" viewBox="0 0 960 660" role="group" aria-label="Pórtico de polias no cais grego"></svg>
+        <canvas id="pol-canvas" class="stage-canvas" width="960" height="660"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="pol-clear" type="button" class="btn-ghost">Devolver contrapesos ao cais</button>
+        </div>
+        <div class="controls-group">
+          <button id="pol-hint" type="button">Dica (0/3)</button>
+          <button id="pol-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="pol-status" role="status">Arraste ou toque nos contrapesos de bronze sobre o cais e pendure cada um numa das 4 talhas.</div>
+      <div class="hints" id="pol-hints"></div>
+      <div class="victory" id="pol-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE VIII: OS SINOS DA CISTERNA ==================== -->
+  <section class="puzzle-view stage-compact" id="view-sinos" aria-labelledby="t-sinos">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato VIII · Acústica &amp; Harmônicos</span>
+          <h2 id="t-sinos">Os Sinos da Cisterna</h2>
+          <p class="brief">Afine os <strong>4 sinos de bronze</strong> ajustando a altura de ressonância de cada um (4 frequências distintas) seguindo a inscrição harmônica da abóbada: <strong>B</strong> soa uma oitava acima de <strong>A</strong> (2×), <strong>C</strong> soa uma quinta justa acima de <strong>A</strong> (3:2), e <strong>D</strong> soa uma oitava acima de <strong>C</strong> (2×).</p>
+        </div>
+        <span class="stat-pill" id="sin-stat">Acorde: em ajuste</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="sin-svg" viewBox="0 0 960 640" role="group" aria-label="Cisterna subterrânea com quatro sinos de bronze"></svg>
+        <canvas id="sin-canvas" class="stage-canvas" width="960" height="640"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="sin-play" type="button" class="btn-bronze">♪ Tocar os 4 Sinos (Conferir)</button>
+        </div>
+        <div class="controls-group">
+          <button id="sin-hint" type="button">Dica (0/3)</button>
+          <button id="sin-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="sin-status" role="status">Toque nos pinos de ajuste de cada sino para alterar o nível/frequência (ou toque no sino para ouvir sua nota) e depois toque o acorde.</div>
+      <div class="hints" id="sin-hints"></div>
+      <div class="victory" id="sin-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE IX: AS ECLUSAS DO AQUEDUTO ==================== -->
+  <section class="puzzle-view stage-compact" id="view-aqueduto" aria-labelledby="t-aqueduto">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato IX · Hidrostática &amp; Vasos Comunicantes</span>
+          <h2 id="t-aqueduto">As Eclusas do Aqueduto</h2>
+          <p class="brief">Abra ou feche as <strong>3 comportas de bronze</strong> entre as bacias e posicione os <strong>2 blocos de deslocamento</strong> (<strong>+1</strong> e <strong>+2</strong>) até que a superfície da água atinja exatamente o pino dourado de cada bacia (<strong>3 · 3 · 5 · 4</strong>).</p>
+        </div>
+        <span class="stat-pill" id="aq-stat">Bacias niveladas: 0/4</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="aq-svg" viewBox="0 0 960 640" role="group" aria-label="Bacias e comportas do aqueduto grego"></svg>
+        <canvas id="aq-canvas" class="stage-canvas" width="960" height="640"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="aq-clear" type="button" class="btn-ghost">Fechar comportas e retirar blocos</button>
+        </div>
+        <div class="controls-group">
+          <button id="aq-hint" type="button">Dica (0/3)</button>
+          <button id="aq-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="aq-status" role="status">Toque nas comportas entre as bacias para abrir/fechar a passagem de água e mova os blocos +1 e +2 para elevar o nível por deslocamento.</div>
+      <div class="hints" id="aq-hints"></div>
+      <div class="victory" id="aq-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE X: OS QUATRO TÚMULOS DE MÁRMORE ==================== -->
+  <section class="puzzle-view stage-attached" id="view-tumulos" aria-labelledby="t-tumulos">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato X · Lógica Dedutiva Espacial</span>
+          <h2 id="t-tumulos">Os Quatro Túmulos de Mármore</h2>
+          <p class="brief">Restaure as <strong>4 lápides de heróis</strong> e as <strong>4 oferendas de bronze</strong> sobre os quatro sarcófagos (<strong>I a IV</strong>) seguindo fielmente os epitáfios gravados na pedra.</p>
+        </div>
+        <span class="stat-pill" id="tum-stat">Nichos completos: 0/4</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="tum-svg" viewBox="0 90 960 512" preserveAspectRatio="xMidYMax slice" style="max-height:330px" role="group" aria-label="Cripta com quatro túmulos de mármore"></svg>
+        <canvas id="tum-canvas" class="stage-canvas" width="960" height="512"></canvas>
+      </div>
+      <div class="stone-frieze" id="tum-frieze"></div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="tum-check" type="button" class="btn-bronze">Selar a Cripta (Conferir)</button>
+          <button id="tum-clear" type="button" class="btn-ghost">Limpar túmulos</button>
+        </div>
+        <div class="controls-group">
+          <button id="tum-hint" type="button">Dica (0/3)</button>
+          <button id="tum-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="tum-status" role="status">Toque sobre cada sarcófago (ou use os medalhões no friso) para atribuir o herói e sua oferenda, seguindo os 5 epitáfios.</div>
+      <div class="hints" id="tum-hints"></div>
+      <div class="victory" id="tum-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE XI: O PAVIMENTO DE DÉDALO ==================== -->
+  <section class="puzzle-view stage-compact" id="view-pavimento" aria-labelledby="t-pavimento">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato XI · Geometria &amp; Caminho Único</span>
+          <h2 id="t-pavimento">O Pavimento de Dédalo</h2>
+          <p class="brief">Trace um único caminho contínuo (sem diagonais e sem cruzar) do <strong>Portal de Entrada</strong> (canto superior esquerdo) ao <strong>Santuário</strong> (canto inferior direito), pisando em <strong>todas as 18 lajes intactas exatamente uma vez</strong>.</p>
+        </div>
+        <span class="stat-pill" id="pav-stat">Lajes: 1 / 18</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="pav-svg" viewBox="0 0 960 640" role="group" aria-label="Pavimento de mosaico de Dédalo"></svg>
+        <canvas id="pav-canvas" class="stage-canvas" width="960" height="640"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="pav-undo" type="button">↶ Voltar 1 passo</button>
+          <button id="pav-clear" type="button" class="btn-ghost">Voltar ao início</button>
+        </div>
+        <div class="controls-group">
+          <button id="pav-hint" type="button">Dica (0/3)</button>
+          <button id="pav-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="pav-status" role="status">Toque ou arraste para uma laje vizinha iluminada. Toque na última laje do rastro para recuar um passo.</div>
+      <div class="hints" id="pav-hints"></div>
+      <div class="victory" id="pav-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE XII: A BÚSSOLA DAS MARÉS ==================== -->
+  <section class="puzzle-view" id="view-mares" aria-labelledby="t-mares">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato XII · Astronomia &amp; Superposição de Marés</span>
+          <h2 id="t-mares">A Bússola das Marés</h2>
+          <p class="brief">Ajuste os <strong>3 mostradores de bronze</strong> (<strong>Lua</strong>, <strong>Sol</strong> e <strong>Vento</strong>) para encontrar a única janela segura de passagem pelo arco marinho: <strong>Profundidade exata = 5 côvados</strong> e <strong>Corrente lateral = 0</strong>.</p>
+        </div>
+        <span class="stat-pill" id="mar-stat">Profundidade: — · Corrente: —</span>
+      </div>
+      <div class="mares-layout">
+        <div class="stage-wrap">
+          <svg id="mar-svg" viewBox="0 0 500 620" role="group" aria-label="Arco marinho com régua de profundidade e medidores de maré"></svg>
+          <canvas id="mar-canvas" class="stage-canvas" width="500" height="620"></canvas>
+        </div>
+        <aside class="mares-obs" id="mar-obs" aria-label="Observatório de bronze das marés: Lua, Sol e Vento"></aside>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <span style="font-size:14px;color:var(--mut)">Gire os mostradores de Lua, Sol e Vento (base: 6 côvados · 0 corrente) até alinhar o arco.</span>
+        </div>
+        <div class="controls-group">
+          <button id="mar-hint" type="button">Dica (0/3)</button>
+          <button id="mar-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="mar-status" role="status">Observe como cada astro soma ou subtrai altura da água e desvio de corrente no arco marinho.</div>
+      <div class="hints" id="mar-hints"></div>
+      <div class="victory" id="mar-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE XIII: O MOSAICO DOS PRISMAS ==================== -->
+  <section class="puzzle-view stage-compact" id="view-prismas" aria-labelledby="t-prismas">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato XIII · Óptica &amp; Mistura Aditiva de Luz</span>
+          <h2 id="t-prismas">O Mosaico dos Prismas</h2>
+          <p class="brief">Três frestas de alabastro lançam feixes <strong>Vermelho</strong>, <strong>Verde</strong> e <strong>Azul</strong>, cada um dividido em dois ramos. Alterne os <strong>6 defletores de bronze</strong> para misturar a luz exatamente nas 3 gemas do altar: <strong>Ouro (V+Vd)</strong>, <strong>Ciano (Vd+Az)</strong> e <strong>Púrpura (V+Az)</strong>.</p>
+        </div>
+        <span class="stat-pill" id="pri-stat">Gemas alinhadas: 0/3</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="pri-svg" viewBox="0 0 960 640" role="group" aria-label="Ábside escura com feixes coloridos e gemas do altar"></svg>
+        <canvas id="pri-canvas" class="stage-canvas" width="960" height="640" style="mix-blend-mode:screen"></canvas>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <span style="font-size:14px;color:var(--mut)">Toque em qualquer um dos 6 defletores de bronze para desviar seu ramo luminoso entre duas gemas.</span>
+        </div>
+        <div class="controls-group">
+          <button id="pri-hint" type="button">Dica (0/3)</button>
+          <button id="pri-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="pri-status" role="status">Combine dois feixes puros em cada gema (sem derramar a terceira cor) para acender o mosaico completo.</div>
+      <div class="hints" id="pri-hints"></div>
+      <div class="victory" id="pri-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE XIV: AS VELAS DO ORÁCULO ==================== -->
+  <section class="puzzle-view stage-attached" id="view-velas" aria-labelledby="t-velas">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato XIV · Física &amp; Taxas de Queima</span>
+          <h2 id="t-velas">As Velas do Oráculo</h2>
+          <p class="brief">Você tem duas velas de cera de abelha com pavio nas duas pontas: a <strong>Vela I dura 12 min</strong> e a <strong>Vela II dura 8 min</strong> (acender as duas pontas dobra a taxa de queima). Meça <strong>exatamente 7 minutos</strong>, alinhando o ponteiro ritual no <strong>7º minuto</strong> para destravar o altar.</p>
+        </div>
+        <span class="stat-pill" id="vel-stat">Tempo: 0 min · Alvo: 7 min</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="vel-svg" viewBox="0 0 960 540" role="group" aria-label="Altar crepuscular com duas velas rituais"></svg>
+        <canvas id="vel-canvas" class="stage-canvas" width="960" height="540"></canvas>
+      </div>
+      <div class="stone-frieze" id="vel-controls"></div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="vel-hint" type="button">Dica (0/3)</button>
+          <button id="vel-reset" type="button" class="btn-ghost">Reiniciar ritual</button>
+        </div>
+      </div>
+      <div class="status info" id="vel-status" role="status">Acenda uma ou ambas as pontas de cada vela e avance o tempo até a próxima chama se apagar.</div>
+      <div class="hints" id="vel-hints"></div>
+      <div class="victory" id="vel-victory" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== PUZZLE XV: A ENGRENAGEM DE ANTICÍTERA ==================== -->
+  <section class="puzzle-view stage-compact" id="view-engrenagem" aria-labelledby="t-engrenagem">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="kicker">Artefato XV · Mecânica &amp; Razão de Transmissão</span>
+          <h2 id="t-engrenagem">A Engrenagem de Anticítera</h2>
+          <p class="brief">Encaixe as <strong>4 engrenagens de bronze</strong> (<strong>8, 12, 18 e 24 dentes</strong>) nos 4 pinos coaxiais (<strong>A, B, C, D</strong>) ligando a Manivela (12 dentes, +1 volta horária) à Roda Solar (16 dentes) para que os três ponteiros marquem <strong>Lua = −1/2</strong>, <strong>Maré = +1/3</strong> e <strong>Sol = −1/6</strong> de volta.</p>
+        </div>
+        <span class="stat-pill" id="eng-stat">Engrenagens: 0/4</span>
+      </div>
+      <div class="stage-wrap">
+        <svg id="eng-svg" viewBox="0 0 960 660" role="group" aria-label="Caixa de mecanismo de Anticítera com engrenagens de bronze"></svg>
+      </div>
+      <div class="controls">
+        <div class="controls-group">
+          <button id="eng-crank" type="button" class="btn-bronze">↻ Girar Manivela (+1 Volta)</button>
+          <button id="eng-clear" type="button" class="btn-ghost">Retirar engrenagens</button>
+        </div>
+        <div class="controls-group">
+          <button id="eng-hint" type="button">Dica (0/3)</button>
+          <button id="eng-reset" type="button" class="btn-ghost">Reiniciar</button>
+        </div>
+      </div>
+      <div class="status info" id="eng-status" role="status">Toque (ou arraste) cada engrenagem da bandeja de madeira para um pino A, B, C ou D e gire a manivela para testar as razões.</div>
+      <div class="hints" id="eng-hints"></div>
+      <div class="victory" id="eng-victory" hidden></div>
+    </div>
+  </section>
+
 </main>
 
 <script>
@@ -1126,6 +1531,12 @@ main{padding-top:18px}
     fireWhoosh: () => noiseBurst(0.22, 420, 0.8, 0.09, "lowpass"),
     waxStamp: () => { tone(130, 0.11, 0.09, "triangle", 72); noiseBurst(0.04, 650, 1.2, 0.05); },
     ratchetClick: () => noiseBurst(0.018, 2500, 2.2, 0.08, "highpass"),
+    bellTone: (freq = 440) => {
+      tone(freq, 1.05, 0.085, "sine");
+      tone(freq * 2.005, 0.65, 0.032, "sine");
+      tone(freq * 2.99, 0.35, 0.016, "triangle");
+    },
+    waterSplash: () => { noiseBurst(0.18, 620, 0.9, 0.085, "bandpass"); tone(240, 0.14, 0.035, "sine", 360); },
     lockRelease: () => { tone(392, 0.24, 0.06, "triangle"); setTimeout(() => tone(523.25, 0.3, 0.06, "triangle"), 95); setTimeout(() => tone(659.25, 0.42, 0.07, "sine"), 190); }
   };
 
@@ -1142,14 +1553,45 @@ main{padding-top:18px}
   try { solved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch {}
   const saveSolved = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(solved)); } catch {} };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco"];
-  const NAMES = { mapa: "Mapa Rasgado", balanca: "Balança", espelhos: "Espelhos", porteiros: "Porteiros", disco: "Astrolábio" };
+  const ORDER = [
+    "mapa", "balanca", "espelhos", "porteiros", "disco",
+    "sombras", "polias", "sinos", "aqueduto", "tumulos",
+    "pavimento", "mares", "prismas", "velas", "engrenagem"
+  ];
+  const NAMES = {
+    mapa: "Mapa Rasgado", balanca: "Balança", espelhos: "Espelhos", porteiros: "Porteiros", disco: "Astrolábio",
+    sombras: "Sombras", polias: "Polias", sinos: "Sinos", aqueduto: "Aqueduto", tumulos: "Túmulos",
+    pavimento: "Pavimento", mares: "Marés", prismas: "Prismas", velas: "Velas", engrenagem: "Anticítera"
+  };
+  const ROOM_ITEMS = [
+    ["mapa", "balanca", "espelhos", "porteiros", "disco"],
+    ["sombras", "polias", "sinos", "aqueduto", "tumulos"],
+    ["pavimento", "mares", "prismas", "velas", "engrenagem"]
+  ];
+  let activeRoom = 0;
   let activeTab = "mapa";
   const tabHooks = {};
+
+  function setRoom(roomIdx, switchTab = false) {
+    activeRoom = Math.max(0, Math.min(2, Number(roomIdx) || 0));
+    document.querySelectorAll("#rooms-bar button").forEach(b => {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.room) === activeRoom));
+    });
+    document.querySelectorAll("#nav-tabs button").forEach(b => {
+      b.hidden = Number(b.dataset.room) !== activeRoom;
+    });
+    if (switchTab && !ROOM_ITEMS[activeRoom].includes(activeTab)) {
+      showTab(ROOM_ITEMS[activeRoom][0]);
+    }
+  }
 
   function updateProgressUI() {
     const count = ORDER.filter(k => solved[k]).length;
     $("prog-badge").textContent = `${count} / ${ORDER.length} resolvidos`;
+    ROOM_ITEMS.forEach((items, idx) => {
+      const el = $("rc-" + idx);
+      if (el) el.textContent = `${items.filter(k => solved[k]).length}/5`;
+    });
     document.querySelectorAll("#nav-tabs button").forEach(btn => {
       const k = btn.dataset.p;
       const old = btn.querySelector(".chk");
@@ -1174,6 +1616,8 @@ main{padding-top:18px}
   function showTab(key) {
     if (!ORDER.includes(key)) key = "mapa";
     activeTab = key;
+    const targetRoom = ROOM_ITEMS.findIndex(arr => arr.includes(key));
+    if (targetRoom >= 0 && targetRoom !== activeRoom) setRoom(targetRoom, false);
     document.querySelectorAll("#nav-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.p === key)));
     document.querySelectorAll(".puzzle-view").forEach(v => v.classList.toggle("on", v.id === "view-" + key));
     if (location.hash !== "#" + key) history.replaceState(null, "", "#" + key);
@@ -1182,6 +1626,7 @@ main{padding-top:18px}
     }
   }
 
+  document.querySelectorAll("#rooms-bar button").forEach(b => b.addEventListener("click", () => { foley.ratchetClick(); setRoom(Number(b.dataset.room), true); }));
   document.querySelectorAll("#nav-tabs button").forEach(b => b.addEventListener("click", () => { foley.ratchetClick(); showTab(b.dataset.p); }));
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1) || "mapa"));
 
@@ -1235,5 +1680,15 @@ main{padding-top:18px}
 <script defer src="./assets/puzzles-teste/p3-espelhos.js"></script>
 <script defer src="./assets/puzzles-teste/p4-porteiros.js"></script>
 <script defer src="./assets/puzzles-teste/p5-astrolabio.js"></script>
+<script defer src="./assets/puzzles-teste/p6-sombras.js"></script>
+<script defer src="./assets/puzzles-teste/p7-polias.js"></script>
+<script defer src="./assets/puzzles-teste/p8-sinos.js"></script>
+<script defer src="./assets/puzzles-teste/p9-aqueduto.js"></script>
+<script defer src="./assets/puzzles-teste/p10-tumulos.js"></script>
+<script defer src="./assets/puzzles-teste/p11-pavimento.js"></script>
+<script defer src="./assets/puzzles-teste/p12-mares.js"></script>
+<script defer src="./assets/puzzles-teste/p13-prismas.js"></script>
+<script defer src="./assets/puzzles-teste/p14-velas.js"></script>
+<script defer src="./assets/puzzles-teste/p15-engrenagem.js"></script>
 </body>
 </html>
