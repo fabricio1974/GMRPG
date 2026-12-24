@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Adversárias</title>
+<style>
+:root{--fundo:#16201f;--papel:#ece6d6;--fraco:#a3aea6;--linha:#34423f;--quero:#e8a33d;--gosto:#8fc1b5;--nao:#c98a7c}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html{background:var(--fundo);color:var(--papel);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--quero);outline-offset:2px}
+a{color:var(--gosto)}
+#votar{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;max-width:760px;margin:auto;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;min-height:44px}
+header b{font-weight:600}header .n{margin-left:auto;color:var(--fraco);font-variant-numeric:tabular-nums;white-space:nowrap}
+.trilho{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1px;height:6px;flex:1 0 100%}
+.topo{padding-bottom:10px}
+.trilho i{background:var(--linha)}.trilho .v2{background:var(--quero)}.trilho .v1{background:var(--gosto)}.trilho .v0{background:var(--nao)}.trilho .aqui{box-shadow:0 0 0 2px var(--papel)}
+figure{min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+figure img{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px;display:block}
+figure p{position:absolute;color:var(--fraco);padding:20px;text-align:center}
+.sob{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:14px}
+.sob button{color:var(--fraco);min-height:44px;padding:0 6px}.sob button:disabled{opacity:.3}.sob a{padding:12px 6px}
+.votos{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px}
+.votos button{min-height:56px;border-radius:8px;border:2px solid var(--c);color:var(--c);font-weight:600}
+.votos [data-v="0"]{--c:var(--nao)}.votos [data-v="1"]{--c:var(--gosto)}.votos [data-v="2"]{--c:var(--quero);background:var(--c);color:#231703}
+.dois .votos{grid-template-columns:1fr 1.4fr}.dois [data-v="1"]{display:none}.votos .ja{box-shadow:0 0 0 3px var(--fundo),0 0 0 5px var(--c)}
+.pq{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.pq button{flex:none;min-height:40px;padding:0 13px;border:1px solid var(--linha);border-radius:20px;font-size:14px;color:var(--fraco)}
+.pq button[aria-pressed=true]{background:var(--papel);color:var(--fundo);border-color:var(--papel)}
+.pq input{flex:none;width:200px;font-size:16px;min-height:40px;border:1px solid var(--linha);border-radius:20px;background:none;padding:0 13px}
+#fim{max-width:900px;margin:auto;padding:20px 16px 60px}
+h1{font-size:28px;line-height:1.15;font-weight:600;text-wrap:balance;margin-bottom:6px}h2{font-size:19px;font-weight:600;margin:34px 0 10px}
+.fr{color:var(--fraco);max-width:60ch}
+.bt{border:2px solid var(--quero);color:var(--quero);border-radius:8px;min-height:48px;padding:0 18px;margin-top:16px;font-weight:600}
+.lin{display:grid;grid-template-columns:minmax(120px,190px) 1fr 40px;gap:12px;align-items:center;padding:5px 0;font-size:15px}
+.lin div{height:10px;background:var(--linha)}.lin div i{display:block;height:100%;background:var(--quero)}.lin span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.gal{columns:3 150px;column-gap:8px}.gal button{display:block;width:100%;margin-bottom:8px;break-inside:avoid}.gal img{width:100%;display:block;border-radius:3px;min-height:60px;background:var(--linha)}
+#st{font-size:13px;color:var(--fraco);min-height:19px;text-align:center;padding-top:6px}
+@media(max-width:480px){.votos{grid-template-columns:.8fr 1fr 1.5fr}}
+</style></head><body>
+<main id="votar">
+ <div class="topo"><header><b id="tema"></b><span class="n" id="n"></span><button id="ver" style="min-height:44px;color:var(--gosto)">Resultado</button></header><div class="trilho" id="tr"></div></div>
+ <figure><p id="msg">Carregando a arte…</p><img id="im" alt="" referrerpolicy="no-referrer"></figure>
+ <div>
+  <div class="sob"><button id="volta">← Anterior</button><a id="pin" hidden></a><button id="pula">Pular →</button></div>
+  <div class="pq" id="pq" aria-label="O que chamou sua atenção (opcional)"></div>
+  <div class="votos"><button data-v="0">Não</button><button data-v="1">Gostei</button><button data-v="2">Quero enfrentar</button></div>
+  <div id="st" role="status"></div>
+ </div>
+</main>
+<main id="fim" hidden></main>
+<script>
+const L1=[{"id":"a-h05","h":"cbf08152ca56bf4a752a2a7f44c376bd","t":"Pequeninas e anãs","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-b01","h":"0fde55a39f9b7f20f28ba01ec0c6500d","t":"Punhos e bastão","e":"Pintura","c":"Em movimento"},{"id":"a-c06","h":"32180c0ff646dc22e74eccf932c3f49d","t":"Chifres e cauda","e":"Pintura","c":"Parada"},{"id":"a-p02","h":"c7e403801c3cbdf0fbb6ad03086d2bf4","t":"Capitãs e piratas","e":"Pintura","c":"Parada"},{"id":"a-r02","h":"0788babc5450065fbc05e5958ed563ed","t":"Samurais e ronins","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-f02","h":"4323ac45d27c15af53751b130d8482a2","t":"Magas e damas","e":"Pintura","c":"Parada"},{"id":"a-s04","h":"fef2d95de294966b6df696618d385fd7","t":"Espadachins","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-l02","h":"9079ac1db50f4d38f294320ab058325e","t":"Lanças","e":"Pintura","c":"Em movimento"},{"id":"a-k01","h":"d965f2707bd75b7c63429057d0a5ea2b","t":"Cavaleiras","e":"Pintura","c":"Parada"},{"id":"a-m01","h":"af023682d2d0ee36d6927b439e127993","t":"Martelo e machado","e":"Pintura","c":"Parada"},{"id":"a-h07","h":"64844bf2fcebd84fc7c58c13679f240f","t":"Pequeninas e anãs","e":"Pintura","c":"Em movimento"},{"id":"a-b02","h":"df05fbcf8206fcf0028dee76347d38c6","t":"Punhos e bastão","e":"Pintura","c":"Em movimento"},{"id":"a-c08","h":"4b533fd0fbb207cb811e28d6cb9ba719","t":"Chifres e cauda","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-p04","h":"791990d9d680d29ae3ccf9c003db8f58","t":"Capitãs e piratas","e":"Pintura","c":"Em movimento"},{"id":"a-r03","h":"8fb96863fc8c878b2495931fe269c527","t":"Samurais e ronins","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-f04","h":"c7c60bc9374196653ca6bb372709020e","t":"Magas e damas","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-s12","h":"d85d071dc38be0d95b1b22f6b23903be","t":"Espadachins","e":"Pintura","c":"Em movimento"},{"id":"a-h10","h":"475fec3eb7031bed08c4233317f4f582","t":"Pequeninas e anãs","e":"Pintura","c":"Em movimento"},{"id":"a-l04","h":"1a7ffd1c22e9cec9bf3c77bb7a24a2fd","t":"Lanças","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-k04","h":"69ecc62e0a435a89213da99fe2ab9c0e","t":"Cavaleiras","e":"Pintura","c":"Parada"},{"id":"a-m11","h":"c4a8205f78e6e78d2ddb87f3abf78d3b","t":"Martelo e machado","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-b03","h":"7293ac9a8f9649bc1cf659e3a8f4c1f7","t":"Punhos e bastão","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-c10","h":"c882a17d6cf7bc27fa821421334629a2","t":"Chifres e cauda","e":"Pintura","c":"Parada"},{"id":"a-p06","h":"884f1212067132da1443ea7f7b8f59e9","t":"Capitãs e piratas","e":"Pintura","c":"Parada"},{"id":"a-r06","h":"2b4f04f61b050e64249ee152af2cde1b","t":"Samurais e ronins","e":"Pintura","c":"Em movimento"},{"id":"a-f05","h":"b0b4f643ef589de71d65ccdbd98233b4","t":"Magas e damas","e":"Pintura","c":"Parada"},{"id":"a-h15","h":"886c469c0203f57032d13495de408ba0","t":"Pequeninas e anãs","e":"Pintura","c":"Parada"},{"id":"a-s18","h":"fe47c41bed3368cd92159d9aa2562963","t":"Espadachins","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-l11","h":"6de5ab4febfe86e560d85a6b7003d9c3","t":"Lanças","e":"Pintura","c":"Parada"},{"id":"a-b07","h":"dcb879af27a159eedc846918d23a7cdc","t":"Punhos e bastão","e":"Pintura","c":"Em movimento"},{"id":"a-c13","h":"fdb694c6520176b28ffc631609947f76","t":"Chifres e cauda","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-p07","h":"c38103960c05a6fae45c1c273e3f87a8","t":"Capitãs e piratas","e":"Pintura","c":"Em movimento"},{"id":"a-r08","h":"ec38a11dd6bec392bf9da132d417c8d6","t":"Samurais e ronins","e":"Pintura","c":"Parada"},{"id":"a-f07","h":"97df1f5e15974a13d91b8f52f90ae854","t":"Magas e damas","e":"Pintura","c":"Parada"},{"id":"a-h16","h":"1c6bd57f4f4aa876f427096339067e55","t":"Pequeninas e anãs","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-s19","h":"82e7af8f3d4483f6525f357b6beef7ba","t":"Espadachins","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-k10","h":"15337946e937e974f25529974ac10612","t":"Cavaleiras","e":"Pintura","c":"Em movimento"},{"id":"a-d01","h":"7772951aafc5e29e71fbbd98647f9562","t":"Martelo e machado","e":"Pintura","c":"Em movimento"},{"id":"a-h19","h":"c57a3153f3e770b7bd26e4140a4f8888","t":"Pequeninas e anãs","e":"Pintura","c":"Parada"},{"id":"a-b10","h":"91832ea31c98a803fb0226c6a68983ce","t":"Punhos e bastão","e":"Pintura","c":"Em movimento"},{"id":"a-c14","h":"cce77a8b4f00eaa43a52730519215f95","t":"Chifres e cauda","e":"Pintura","c":"Em movimento"},{"id":"a-p08","h":"acc6afb667d5431538c4ecc1e4638b73","t":"Capitãs e piratas","e":"Pintura","c":"Parada"},{"id":"a-r09","h":"6ca627d964a5c241b040456b0d44a76e","t":"Samurais e ronins","e":"Pintura","c":"Em movimento"},{"id":"a-f10","h":"67952f1f84cf86559470fab6268e853e","t":"Magas e damas","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-l13","h":"170d9a8bd6576bae51ea858f0bba4249","t":"Lanças","e":"Pintura","c":"Parada"},{"id":"a-s21","h":"02651ac1de937c42354f7afb088bffa8","t":"Espadachins","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-h22","h":"2d35a42607e1a16c509d4692cf6021fd","t":"Pequeninas e anãs","e":"Pintura","c":"Parada"},{"id":"a-b11","h":"588635185819528343be6697000e9def","t":"Punhos e bastão","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-c15","h":"16947e7404eaf90b27d6042e84bc163c","t":"Chifres e cauda","e":"Pintura","c":"Em movimento"},{"id":"a-p10","h":"3c8b5eef9bbfd944e3f86ddc9f412535","t":"Capitãs e piratas","e":"Pintura","c":"Parada"},{"id":"a-r11","h":"c6ee9a84ea51117c732e54e43fe9216a","t":"Samurais e ronins","e":"Pintura","c":"Parada"},{"id":"a-f14","h":"9b75e347281a9e2572c65f069806e691","t":"Magas e damas","e":"Pintura","c":"Parada"},{"id":"a-k13","h":"1e5eb06f1a8848321903b4a0b7102818","t":"Cavaleiras","e":"Pintura","c":"Parada"},{"id":"a-d08","h":"cbffa4232485098ef487321f6d9c474c","t":"Martelo e machado","e":"Pintura","c":"Parada"},{"id":"a-d07","h":"6395bc66f205ed6c0caa78aea38b3fa0","t":"Pequeninas e anãs","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-l14","h":"1713e2b898cc283a00668096bafd96b1","t":"Lanças","e":"Pintura","c":"Em movimento"},{"id":"a-s22","h":"78f0cf30c93ef690556cd5fd13b16065","t":"Espadachins","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-b13","h":"932d20f3c732dd8d3b4bd3cea1d8ef9b","t":"Punhos e bastão","e":"Pintura","c":"Em movimento"},{"id":"a-c16","h":"d4f2c4b2c5bf6f1589b96156e44cdc12","t":"Chifres e cauda","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-p11","h":"6ecc7055caef9ae9cc4b469c9c8651e4","t":"Capitãs e piratas","e":"Pintura","c":"Em movimento"},{"id":"a-r13","h":"8437c13c45d6964de3d0d56f48b8b88b","t":"Samurais e ronins","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-f15","h":"2790903e592bb12b6a7a1a5d21bfede8","t":"Magas e damas","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-d16","h":"b9a89db0094b52e5d54b2d4a2f039d24","t":"Pequeninas e anãs","e":"Pintura","c":"Em movimento"},{"id":"a-k16","h":"81744a3b27240a5f8c91962ba4fa91bc","t":"Cavaleiras","e":"Pintura","c":"Parada"},{"id":"a-d15","h":"e0f0274ce52036e5dcb4dff27a4a3d5a","t":"Martelo e machado","e":"Pintura","c":"Parada"},{"id":"a-l12","h":"f33485fd1e4dc8f3d3b860e38282b89a","t":"Lanças","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-s30","h":"409f579f6976c1cbb9f39df020c2bd5b","t":"Espadachins","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-b14","h":"02cfc144015291ec97874a4435d4789a","t":"Punhos e bastão","e":"Traço de anime ou quadrinho","c":"Em movimento"},{"id":"a-c17","h":"d76efe81bc98696a600f676b0c3d4736","t":"Chifres e cauda","e":"Pintura","c":"Em movimento"},{"id":"a-p18","h":"2889d73e6d81d7dd6e40b849f27d1bf2","t":"Capitãs e piratas","e":"Pintura","c":"Em movimento"},{"id":"a-r14","h":"8a72aa5fc6916642342fedb11b138466","t":"Samurais e ronins","e":"Pintura","c":"Parada"},{"id":"a-f16","h":"f35a8467a6f61713acf6dd207c9db4d2","t":"Magas e damas","e":"Traço de anime ou quadrinho","c":"Parada"},{"id":"a-d17","h":"dbb60e397342ddf84795565e45ca831f","t":"Pequeninas e anãs","e":"Traço de anime ou quadrinho","c":"Parada"}];
+const L2=/*L2*/[];
+const L3=/*L3*/[];
+const LEVA=1,A=L1,DOIS=false;
+const PQ=["O rosto","A roupa","As cores","A pose","A arma","Sem sal","Parece IA","Cara de criança"];
+const URLB="https://bfommmrznwqhxnkpfjla.supabase.co/rest/v1/gmrpg_docs",KEY="sb_publishable_U3KwXKnyb92OQyEjYwSBHA_qs9nfImW",
+ H={apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},SUF=LEVA===1?"":"-"+LEVA,CAM="sync/artes-adversarias",LK="gmrpg-artes-adversarias";
+const $=s=>document.getElementById(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const src=(a,s)=>`https://i.pinimg.com/${s}/${a.h.slice(0,2)}/${a.h.slice(2,4)}/${a.h.slice(4,6)}/${a.h}.jpg`;
+if(DOIS){document.body.classList.add("dois");document.querySelector('[data-v="0"]').textContent="Não quero";document.querySelector('[data-v="2"]').textContent="Quero"}
+let V={},i=0,rasc={p:[],o:""},tm=0,lido=false;
+try{V=JSON.parse(localStorage.getItem(LK))||{}}catch(e){}
+const junta=o=>{for(const k in o||{})if(!V[k]||(o[k].t||0)>(V[k].t||0))V[k]=o[k]};
+const local=()=>{try{localStorage.setItem(LK,JSON.stringify(V))}catch(e){}};
+async function ler(){const r=await fetch(URLB+"?select=data&path=eq."+encodeURIComponent(CAM),{headers:H,cache:"no-store"});if(!r.ok)throw 0;const d=await r.json();junta(d[0]&&d[0].data.votos);lido=true}
+let ocup=false,denovo=false;
+async function salvar(){
+ if(ocup){denovo=true;return}ocup=true;
+ try{await ler();local();
+  const r=await fetch(URLB+"?on_conflict=path",{method:"POST",headers:{...H,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{path:CAM,data:{v:1,at:new Date().toISOString(),votos:V}}])});
+  if(!r.ok)throw 0;$("st").textContent="Votos salvos para o Mestre"}
+ catch(e){$("st").textContent="Sem conexão: guardado neste aparelho, envio de novo em 15 s";clearTimeout(tm);tm=setTimeout(salvar,15000)}
+ ocup=false;if(denovo){denovo=false;salvar()}}
+const agenda=()=>{local();clearTimeout(tm);tm=setTimeout(salvar,700)};
+function guardaRasc(){const a=A[i],v=V[a.id];if(v&&(JSON.stringify(v.p||[])!==JSON.stringify(rasc.p)||(v.o||"")!==rasc.o)){V[a.id]={...v,p:rasc.p,o:rasc.o,t:Date.now()};agenda()}}
+function trilho(){const t=$("tr");t.replaceChildren(...A.map((a,k)=>el("i",null,(V[a.id]?"v"+V[a.id].n:"")+(k===i?" aqui":""))))}
+function mostra(k){
+ i=Math.max(0,Math.min(A.length-1,k));const a=A[i],v=V[a.id];rasc={p:v&&v.p?[...v.p]:[],o:v&&v.o||""};
+ $("votar").hidden=false;$("fim").hidden=true;$("tema").textContent=a.t;$("n").textContent=(i+1)+" de "+A.length;
+ const im=$("im");im.style.visibility="hidden";$("msg").textContent="Carregando a arte…";$("msg").hidden=false;
+ let ten=0;im.onload=()=>{im.style.visibility="";$("msg").hidden=true};
+ im.onerror=()=>{if(!ten++)im.src=src(a,"474x");else $("msg").textContent="O Pinterest não abriu esta arte. Pode pular."};
+ im.alt=a.t+", arte "+(i+1);im.src=src(a,"736x");
+ $("volta").disabled=i===0;
+ document.querySelectorAll(".votos button").forEach(b=>b.classList.toggle("ja",!!v&&+b.dataset.v===v.n));
+ const pq=$("pq");pq.replaceChildren(...PQ.map((x,q)=>{const b=el("button",x);b.setAttribute("aria-pressed",rasc.p.includes(q));b.onclick=()=>{rasc.p=rasc.p.includes(q)?rasc.p.filter(z=>z!==q):[...rasc.p,q];b.setAttribute("aria-pressed",rasc.p.includes(q));guardaRasc()};return b}));
+ const o=el("input");o.maxLength=100;o.placeholder="Escrever algo";o.setAttribute("aria-label","Comentário sobre esta arte");o.value=rasc.o;o.oninput=()=>rasc.o=o.value;o.onchange=guardaRasc;pq.append(o);pq.scrollLeft=0;
+ trilho();for(const z of[1,2])if(A[i+z]){const p=new Image();p.referrerPolicy="no-referrer";p.src=src(A[i+z],"736x")}}
+function vota(n){V[A[i].id]={n,p:rasc.p,o:rasc.o.trim(),t:Date.now()};agenda();
+ let k=A.findIndex((a,q)=>q>i&&!V[a.id]);if(k<0)k=A.findIndex(a=>!V[a.id]);k<0?fim():mostra(k)}
+function barras(tit,campo){const g={};for(const a of A){const v=V[a.id];if(!v)continue;const x=g[a[campo]]=g[a[campo]]||[0,0];x[0]+=v.n;x[1]+=2}
+ const s=[el("h2",tit)];Object.entries(g).map(([k,x])=>[k,Math.round(100*x[0]/x[1])]).sort((a,b)=>b[1]-a[1]).forEach(([k,p])=>{const l=el("div",null,"lin"),b=el("div"),f=el("i");f.style.width=p+"%";b.append(f);l.append(el("span",k),b,el("span",p+"%"));s.push(l)});return s}
+function galeria(tit,n){const L=A.map((a,k)=>[a,k]).filter(([a])=>V[a.id]&&V[a.id].n===n);if(!L.length)return[];
+ const g=el("div",null,"gal");L.forEach(([a,k])=>{const b=el("button"),m=new Image();m.loading="lazy";m.referrerPolicy="no-referrer";m.src=src(a,"236x");m.alt="Mudar o voto: "+a.t+", arte "+(k+1);b.append(m);b.onclick=()=>mostra(k);g.append(b)});return[el("h2",tit+" ("+L.length+")"),g]}
+function fim(){guardaRasc();const f=$("fim"),q=A.filter(a=>V[a.id]).length;$("votar").hidden=true;f.hidden=false;scrollTo(0,0);
+ const cont=el("button",q<A.length?"Continuar votando":"Rever as artes","bt");cont.onclick=()=>{const k=A.findIndex(a=>!V[a.id]);mostra(k<0?0:k)};
+ const ou=el("span"); const ap=[];if(DOIS&&q){const Y=A.filter(a=>V[a.id]&&V[a.id].n===2),B=A.filter(a=>a.q&&V[a.id]),ok=B.filter(a=>V[a.id].n===2).length;ap.push(el("h2","Estamos chegando a um consenso?"),el("p",`Você quis ${Y.length} de ${q} (${Math.round(100*Y.length/q)}%). Na leva anterior foram 6 de 80 (8%).`,"fr"),el("p",`Eu tinha apostado em ${B.length} destas e acertei ${ok}. Você quis ${Y.length-ok} em que eu não apostei.`,"fr"))}
+ f.replaceChildren(el("h1",q===A.length?"Pronto, você votou nas "+A.length:"Você votou em "+q+" de "+A.length),el("p",q?"100% quer dizer que você quis enfrentar todas daquele grupo. Toque numa arte para mudar o voto.":"Vote em algumas artes para ver o resultado aqui.","fr"),cont,ou,
+  ...ap,...(q?[...barras("Por tema","t"),...barras("Por jeito de desenhar","e"),...barras("Por pose","c"),...galeria("Quero enfrentar",2),...galeria("Gostei",1),...galeria(DOIS?"Não quero":"Não",0)]:[]))}
+document.querySelectorAll(".votos button").forEach(b=>b.onclick=()=>vota(+b.dataset.v));
+$("volta").onclick=()=>{guardaRasc();mostra(i-1)};$("pula").onclick=()=>{guardaRasc();i<A.length-1?mostra(i+1):fim()};$("ver").onclick=fim;
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||$("votar").hidden)return;const m=(DOIS?{1:0,2:2}:{1:0,2:1,3:2})[e.key];if(m!=null)vota(m);else if(e.key==="ArrowLeft"&&i)$("volta").click();else if(e.key==="ArrowRight")$("pula").click()});
+const prox=()=>{const k=A.findIndex(a=>!V[a.id]);k<0?fim():mostra(k)};prox();
+const n0=Object.keys(V).length;ler().then(()=>{local();if(Object.keys(V).length>n0)prox();else trilho()}).catch(()=>{});
+</script></body></html>
