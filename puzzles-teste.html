@@ -1182,7 +1182,7 @@ body.solo-mode .btn-next{display:none!important}
     <div class="rooms-bar" id="rooms-bar" role="group" aria-label="Escolher estante de puzzles">
       <button type="button" data-room="0" aria-pressed="true">Prontos <span class="rm-cnt" id="rc-0">0/5</span></button>
       <button type="button" data-room="1" aria-pressed="false">Masmorras <span class="rm-cnt" id="rc-1">0/5</span></button>
-      <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/4</span></button>
+      <button type="button" data-room="2" aria-pressed="false">Improviso <span class="rm-cnt" id="rc-2">0/5</span></button>
     </div>
     <nav class="tabs" id="nav-tabs" role="tablist" aria-label="Escolher puzzle">
       <!-- Grupo 0: Prontos (5 clássicos com seed e nível) -->
@@ -1197,12 +1197,12 @@ body.solo-mode .btn-next{display:none!important}
       <button role="tab" data-room="1" data-p="tampa" aria-selected="false" hidden><span class="num">8</span> Tampa</button>
       <button role="tab" data-room="1" data-p="sinos" aria-selected="false" hidden><span class="num">9</span> Sinos</button>
       <button role="tab" data-room="1" data-p="escoras" aria-selected="false" hidden><span class="num">10</span> Escoras</button>
-      <!-- Em refinamento visual: braseiros -->
-      <!-- Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra) -->
+      <!-- Grupo 2: Improviso (Fechadura, Pegadas, Canais, Cifra, Braseiros) -->
       <button role="tab" data-room="2" data-p="fechadura" aria-selected="false" hidden><span class="num">16</span> Fechadura</button>
       <button role="tab" data-room="2" data-p="pegadas" aria-selected="false" hidden><span class="num">17</span> Pegadas</button>
       <button role="tab" data-room="2" data-p="canais" aria-selected="false" hidden><span class="num">20</span> Canais</button>
       <button role="tab" data-room="2" data-p="cifra" aria-selected="false" hidden><span class="num">21</span> Cifra</button>
+      <button role="tab" data-room="2" data-p="braseiros" aria-selected="false" hidden><span class="num">23</span> Braseiros</button>
     </nav>
     <details class="sess-details" id="sess-details" open>
       <summary id="sess-summary">⚙ Nível 2 · Seed 4821 ▾</summary>
@@ -2130,7 +2130,7 @@ body.solo-mode .btn-next{display:none!important}
   </section>
 
   <!-- ==================== LEVA 2 · 23. OS BRASEIROS IRMÃOS (IMPROVISO) ==================== -->
-  <section class="puzzle-view stage-compact" id="view-braseiros" aria-labelledby="t-braseiros">
+  <section class="puzzle-view" id="view-braseiros" aria-labelledby="t-braseiros">
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -2140,9 +2140,9 @@ body.solo-mode .btn-next{display:none!important}
         </div>
         <span class="stat-pill" id="bra-stat">Acesos: 0/7 · Toques: 0</span>
       </div>
-      <div class="stage-wrap">
-        <svg id="bra-svg" viewBox="0 0 960 580" role="group" aria-label="Salão com braseiros ligados por correntes de ferro"></svg>
-        <canvas id="bra-canvas" class="stage-canvas" width="960" height="580"></canvas>
+      <div class="stage-wrap" style="max-width:560px;margin:0 auto">
+        <svg id="bra-svg" viewBox="0 0 680 560" role="group" aria-label="Salão com braseiros ligados por correntes de ferro"></svg>
+        <canvas id="bra-canvas" class="stage-canvas" width="680" height="560"></canvas>
       </div>
       <div class="controls">
         <div class="controls-group">
@@ -2315,12 +2315,12 @@ body.solo-mode .btn-next{display:none!important}
     engrenagem:      { name: "Anticítera",      script: "p15-engrenagem.js", group: -1 }
   };
 
-  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "fechadura", "pegadas", "canais", "cifra"];
+  const ORDER = ["mapa", "balanca", "espelhos", "porteiros", "disco", "pipas", "chao", "tampa", "sinos", "escoras", "fechadura", "pegadas", "canais", "cifra", "braseiros"];
   const NAMES = Object.fromEntries(Object.entries(REGISTRY).map(([k, v]) => [k, v.name]));
   const ROOM_ITEMS = [
     ["mapa", "balanca", "espelhos", "porteiros", "disco"],
     ["pipas", "chao", "tampa", "sinos", "escoras"],
-    ["fechadura", "pegadas", "canais", "cifra"]
+    ["fechadura", "pegadas", "canais", "cifra", "braseiros"]
   ];
 
   /* ==================== URL PARAMS (p, seed, nivel, solo, dica, tema) ==================== */
