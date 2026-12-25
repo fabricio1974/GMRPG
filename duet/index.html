@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mesa à parte · Ícaro</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#2a2f3a; --txt:#e8e6e1; --mut:#9a9da6; --acc:#d9a441; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--txt); }
+  main { max-width:960px; margin:0 auto; padding:24px 18px 60px; }
+  .topo { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:16px; }
+  h1 { font-size:20px; margin:0; }
+  .sub { color:var(--mut); font-size:13px; margin:2px 0 0; }
+  #ligar { padding:12px 18px; font-size:16px; border:0; border-radius:10px; background:var(--acc); color:#1a1408; font-weight:700; cursor:pointer; }
+  .cena { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:16px; display:flex; gap:14px; align-items:center; }
+  .dot { width:16px; height:16px; border-radius:50%; background:var(--mut); flex:none; transition:background 1.5s, box-shadow 1.5s; }
+  #titulo { font-size:22px; font-weight:700; }
+  #nota { color:var(--mut); }
+  #faixas { color:var(--mut); font-size:13px; margin-top:4px; }
+  #imgs { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+  #imgs figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; animation:entra .9s ease both; }
+  #imgs figure.wide { grid-column:1 / -1; }
+  #imgs img { width:100%; height:380px; object-fit:cover; object-position:center top; display:block; }
+  #imgs figure.wide img { height:420px; object-position:center; }
+  #imgs figcaption { padding:10px 14px; font-size:15px; }
+  @keyframes entra { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+  .vazio { color:var(--mut); text-align:center; padding:40px 0; }
+  .rodape { margin-top:18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; color:var(--mut); font-size:14px; }
+  .rodape input { width:180px; }
+  .aviso { color:#e0a0a0; font-size:14px; }
+  .aviso a { color:var(--acc); }
+  #yt { position:fixed; left:-9999px; top:0; width:200px; height:120px; overflow:hidden; }
+</style>
+</head>
+<body>
+<main>
+  <div class="topo">
+    <div><h1>Mesa à parte</h1><p class="sub">Narração do chat, fora dos documentos oficiais da campanha. Deixe esta aba aberta no computador.</p></div>
+    <button id="ligar">Ligar o som</button>
+  </div>
+  <div class="cena"><div class="dot" id="dot"></div><div><div id="titulo">Esperando a narração</div><div id="nota"></div><div id="faixas"></div></div></div>
+  <div id="imgs"><p class="vazio">As imagens de quem entrar em cena aparecem aqui.</p></div>
+  <div class="rodape">
+    <label>Volume <input id="vol" type="range" min="0" max="100" value="80"></label>
+    <span id="estado">Aperte Ligar o som uma vez para o navegador deixar tocar.</span>
+  </div>
+  <p class="aviso" id="erro" hidden></p>
+</main>
+<div id="yt"><div id="p_amb"></div><div id="p_a"></div><div id="p_b"></div></div>
+
+<script>
+(() => {
+  const URL = "https://bfommmrznwqhxnkpfjla.supabase.co";
+  const KEY = "sb_publishable_U3KwXKnyb92OQyEjYwSBHA_qs9nfImW";
+  const CENA = "duet/cena", PRESETS = "duet/presets";
+
+  // Faixas e cenas de partida. O doc duet/presets pode acrescentar ou trocar (mesmo formato).
+  let FAIXAS = {
+    serra:   { nome: "Vento na serra", obra: "", ids: ["zndV6ZuSofk", "hEC_4oAfw7A", "vpzdhPJ_vWo"] },
+    jornada: { nome: "Journey of a Lifetime", obra: "Frieren", ids: ["sSmK6-O-0gk"] },
+    malenia: { nome: "Malenia, Blade of Miquella", obra: "Elden Ring", ids: ["W3SWV8tvu18"] }
+  };
+  let CENAS = {
+    estrada:  { nome: "Na estrada",        amb: "serra", av: 55, mus: "jornada", mv: 45, cor: "#5f8fbf" },
+    encontro: { nome: "Alguém no caminho", amb: "serra", av: 40, mus: null,      mv: 0,  cor: "#b85c5c" },
+    luta:     { nome: "Luta",              amb: "serra", av: 18, mus: "malenia", mv: 85, cor: "#c4473f" },
+    depois:   { nome: "Depois da luta",    amb: "serra", av: 60, mus: "jornada", mv: 35, cor: "#5f8fbf" },
+    silencio: { nome: "Silêncio",          amb: null,    av: 0,  mus: null,      mv: 0,  cor: "#8a8f99" }
+  };
+  const idOk = s => typeof s === "string" && /^[A-Za-z0-9_-]{11}$/.test(s);
+  const imgOk = s => typeof s === "string" && /^(retratos\/|\.\.\/assets\/|\.\.\/teste-luta\/)[a-z0-9._\/-]+\.(jpg|jpeg|png|webp)$/i.test(s) && !s.includes("..\/..");
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  let ligado = false, apiPronta = false, cenaAtual = null, sigSom = "", sigImg = "", master = 0.8;
+  const P = {}, alvo = { amb: 0, a: 0, b: 0 }, atual = { amb: 0, a: 0, b: 0 };
+  const carregado = { amb: null, a: null, b: null }, tentativa = { amb: 0, a: 0, b: 0 }, listaDe = { amb: null, a: null, b: null }, parado = { amb: 0, a: 0, b: 0 };
+  let musAtiva = "a", emendaAte = 0;
+
+  // --- YouTube ---
+  const tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
+  window.onYouTubeIframeAPIReady = () => {
+    let n = 0;
+    ["amb", "a", "b"].forEach(k => {
+      P[k] = new YT.Player("p_" + k, { width: 200, height: 120, playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => { P[k].setVolume(0); if (++n === 3) { apiPronta = true; if (ligado && cenaAtual) aplicarSom(cenaAtual); } },
+          onStateChange: e => { if (e.data === 0 && alvo[k] > 0 && carregado[k]) P[k].loadVideoById(carregado[k]); },
+          onError: () => proxima(k) } });
+    });
+  };
+  function tocar(k) { const it = listaDe[k], id = it.ids[tentativa[k]]; carregado[k] = id; atual[k] = 0; P[k].setVolume(0); P[k].loadVideoById(id); }
+  function carregar(k, it) { if (!it) { carregado[k] = null; return; } if (listaDe[k] === it && carregado[k]) return; listaDe[k] = it; tentativa[k] = 0; tocar(k); }
+  function forcar(k, it) { listaDe[k] = it; tentativa[k] = 0; tocar(k); }
+  function proxima(k) {
+    const it = listaDe[k]; if (!it) return; tentativa[k]++;
+    if (tentativa[k] < it.ids.length) { tocar(k); return; }
+    carregado[k] = null; $("erro").hidden = false;
+    $("erro").innerHTML = "Não consegui tocar “" + esc(it.nome) + "” aqui. <a target='_blank' rel='noopener' href='https://music.youtube.com/search?q=" + encodeURIComponent(it.nome + " " + (it.obra || "")) + "'>Procurar no YouTube Music</a>";
+  }
+  setInterval(() => {   // volume suave
+    if (!apiPronta || !ligado) return;
+    ["amb", "a", "b"].forEach(k => {
+      const passo = k === "amb" ? 2 : 3;
+      if (atual[k] < alvo[k]) atual[k] = Math.min(alvo[k], atual[k] + passo); else if (atual[k] > alvo[k]) atual[k] = Math.max(alvo[k], atual[k] - passo);
+      try { P[k].setVolume(Math.round(atual[k] * master)); } catch (e) {}
+      if (atual[k] === 0 && alvo[k] === 0 && carregado[k]) { try { P[k].pauseVideo(); } catch (e) {} }
+    });
+  }, 150);
+  setInterval(() => {   // vigia: emenda antes do fim e religa o que parou
+    if (!apiPronta || !ligado) return;
+    const agora = Date.now(), frente = musAtiva, tras = frente === "a" ? "b" : "a";
+    try { const it = listaDe[frente];
+      if (it && carregado[frente] && alvo[frente] > 0 && agora > emendaAte) {
+        const dur = P[frente].getDuration(), t = P[frente].getCurrentTime();
+        if (dur > 20 && dur - t < 8) { const v = alvo[frente]; forcar(tras, it); alvo[tras] = v; alvo[frente] = 0; musAtiva = tras; emendaAte = agora + 15000; } }
+    } catch (e) {}
+    ["amb", "a", "b"].forEach(k => { try {
+      if (!(alvo[k] > 0) || !carregado[k]) { parado[k] = 0; return; }
+      const st = P[k].getPlayerState(); if (st === 1 || st === 3) { parado[k] = 0; return; }
+      if (++parado[k] >= 2) { parado[k] = 0; if (st === 0) P[k].loadVideoById(carregado[k]); else P[k].playVideo(); }
+    } catch (e) {} });
+  }, 1000);
+
+  function resolverSom(d) {
+    const s = d.som !== undefined ? d.som : d.cena;
+    if (typeof s === "string") return CENAS[s] ? Object.assign({ id: s }, CENAS[s]) : null;
+    if (s && typeof s === "object") { const base = s.cena && CENAS[s.cena] ? CENAS[s.cena] : {}; return Object.assign({ id: s.cena || "livre" }, base, s); }
+    return null;
+  }
+  function aplicarSom(c) {
+    cenaAtual = c;
+    const f = k => k && FAIXAS[k] ? FAIXAS[k].nome + (FAIXAS[k].obra ? " · " + FAIXAS[k].obra : "") : "";
+    $("faixas").textContent = [c.mus ? "♫ " + f(c.mus) : "sem música", c.amb ? "ambiente: " + f(c.amb) : ""].filter(Boolean).join("  ·  ");
+    $("dot").style.background = c.cor || "#8a8f99"; $("dot").style.boxShadow = "0 0 14px " + (c.cor || "#8a8f99");
+    if (!apiPronta || !ligado) return;
+    const amb = c.amb ? FAIXAS[c.amb] : null, mus = c.mus ? FAIXAS[c.mus] : null;
+    if (amb) { carregar("amb", amb); try { if (P.amb.getPlayerState() !== 1) P.amb.playVideo(); } catch (e) {} }
+    alvo.amb = amb ? (+c.av || 0) : 0;
+    const frente = musAtiva, tras = frente === "a" ? "b" : "a";
+    if (!mus) { alvo.a = 0; alvo.b = 0; return; }
+    if (listaDe[frente] === mus && carregado[frente]) { alvo[frente] = +c.mv || 0; alvo[tras] = 0; try { if (P[frente].getPlayerState() !== 1) P[frente].playVideo(); } catch (e) {} }
+    else { alvo[frente] = 0; carregar(tras, mus); alvo[tras] = +c.mv || 0; musAtiva = tras; }
+  }
+  function pintarImagens(lista) {
+    const ok = (Array.isArray(lista) ? lista : []).filter(x => x && imgOk(x.img));
+    const sig = JSON.stringify(ok.map(x => [x.img, x.cap || ""])); if (sig === sigImg) return; sigImg = sig;
+    $("imgs").innerHTML = ok.length ? ok.map(x => `<figure class="${x.wide ? "wide" : ""}"><img alt="${esc(x.cap || "")}" src="${esc(x.img)}">${x.cap ? `<figcaption>${esc(x.cap)}</figcaption>` : ""}</figure>`).join("")
+      : '<p class="vazio">Ninguém novo em cena.</p>';
+  }
+
+  // --- leitura da cena (a cada 1 s) ---
+  async function ler() {
+    try {
+      const H = { apikey: KEY, Authorization: "Bearer " + KEY };
+      const um = async p => { const r = await fetch(URL + "/rest/v1/gmrpg_docs?path=eq." + encodeURIComponent(p) + "&select=data", { headers: H, cache: "no-store" }); const j = await r.json(); return j && j[0] ? j[0].data : null; };
+      const by = {}; [by[CENA], by[PRESETS]] = await Promise.all([um(CENA), um(PRESETS)]);
+      const pr = by[PRESETS];
+      if (pr) {
+        if (pr.faixas) Object.entries(pr.faixas).forEach(([k, v]) => { if (v && Array.isArray(v.ids) && v.ids.length && v.ids.every(idOk)) FAIXAS[k] = v; });
+        if (pr.cenas) Object.assign(CENAS, pr.cenas);
+      }
+      $("estado").textContent = ligado ? "Som ligado. Seguindo a narração." : "Aperte Ligar o som uma vez para o navegador deixar tocar.";
+      const d = by[CENA]; if (!d) return;
+      $("titulo").textContent = d.titulo || "Na cena"; $("nota").textContent = d.nota || "";
+      pintarImagens(d.imagens);
+      const c = resolverSom(d); const sig = JSON.stringify([c, d.at]);
+      if (c && sig !== sigSom) { sigSom = sig; aplicarSom(c); }
+    } catch (e) { $("estado").textContent = "Sem conexão com a narração agora. Tento de novo em instantes."; }
+  }
+  setInterval(ler, 1000); ler();
+
+  $("ligar").onclick = () => {
+    if (ligado) { ligado = false; ["amb", "a", "b"].forEach(k => { alvo[k] = 0; atual[k] = 0; try { P[k].setVolume(0); P[k].pauseVideo(); } catch (e) {} }); $("ligar").textContent = "Ligar o som"; return; }
+    ligado = true; $("ligar").textContent = "Desligar o som";
+    if (apiPronta && cenaAtual) aplicarSom(cenaAtual);
+  };
+  $("vol").oninput = e => { master = e.target.value / 100; };
+})();
+</script>
+</body>
+</html>
