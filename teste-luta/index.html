@@ -82,20 +82,21 @@
   const KEY = "sb_publishable_U3KwXKnyb92OQyEjYwSBHA_qs9nfImW";
   const PATH = "teste/luta";
 
-  // Faixas. Ambiente: vento de montanha, sem música. Luta: uma obra só (Elden Ring).
+  // Faixas. Ambiente: vento de montanha. Estrada: Frieren, baixo. Encontro: a música some e fica o vento. Luta: só Elden Ring.
   const AMB = {
     serra: { nome: "Vento na serra", ids: ["zndV6ZuSofk", "hEC_4oAfw7A", "vpzdhPJ_vWo"] }
   };
   const MUS = {
-    malenia: { nome: "Malenia, Blade of Miquella · Elden Ring", ids: ["W3SWV8tvu18"], busca: "Malenia Blade of Miquella Elden Ring OST" }
+    malenia: { nome: "Malenia, Blade of Miquella · Elden Ring", ids: ["W3SWV8tvu18"], busca: "Malenia Blade of Miquella Elden Ring OST" },
+    jornada: { nome: "Journey of a Lifetime · Frieren", ids: ["sSmK6-O-0gk"], busca: "Journey of a Lifetime Frieren Evan Call" }
   };
 
   // Cenas: ambiente, volume do ambiente, música, volume da música, cor.
   const CENAS = {
-    estrada:  { nome: "Na estrada",            amb: "serra", av: 70, mus: null,      mv: 0,  cor: "var(--cal)" },
+    estrada:  { nome: "Na estrada",            amb: "serra", av: 55, mus: "jornada", mv: 45,  cor: "var(--cal)" },
     encontro: { nome: "Alguém no caminho",     amb: "serra", av: 40, mus: null,      mv: 0,  cor: "var(--ten)" },
     luta:     { nome: "Luta",                  amb: "serra", av: 18, mus: "malenia", mv: 85, cor: "var(--luta)" },
-    depois:   { nome: "Depois da luta",        amb: "serra", av: 60, mus: null,      mv: 0,  cor: "var(--cal)" },
+    depois:   { nome: "Depois da luta",        amb: "serra", av: 60, mus: "jornada", mv: 35,  cor: "var(--cal)" },
     silencio: { nome: "Silêncio",              amb: null,    av: 0,  mus: null,      mv: 0,  cor: "var(--mut)" }
   };
 
