@@ -122,7 +122,7 @@
         playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0 },
         events: {
           onReady: () => { P[k].setVolume(0); if (++prontos === 3) { apiPronta = true; if (ligado && cenaAtual) aplicar(cenaAtual, true); } },
-          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { P[k].seekTo(0); P[k].playVideo(); } },
+          onStateChange: e => { if (e.data === 0 && alvo[k] > 0 && carregado[k]) { P[k].loadVideoById(carregado[k]); } },
           onError: () => proximaTentativa(k)
         }
       });
@@ -135,6 +135,7 @@
     listaDe[k] = item; tentativa[k] = 0;
     tocar(k);
   }
+  function forcar(k, item) { listaDe[k] = item; tentativa[k] = 0; tocar(k); }
   function tocar(k) {
     const item = listaDe[k]; const id = item.ids[tentativa[k]];
     carregado[k] = id; atual[k] = 0; P[k].setVolume(0);
@@ -149,6 +150,40 @@
     $("erro").hidden = false;
     $("erro").innerHTML = "Não consegui tocar “" + item.nome + "” aqui. Se quiser, abra no YouTube Music: <a target='_blank' rel='noopener' href='https://music.youtube.com/search?q=" + encodeURIComponent(busca) + "'>procurar a faixa</a>.";
   }
+
+  // Vigia: emenda a música antes do fim, com troca suave entre os dois players,
+  // e retoma qualquer faixa que a cena pede e que parou sozinha.
+  const parado = { amb: 0, a: 0, b: 0 };
+  let emendaAte = 0;
+  function vigiar() {
+    if (!apiPronta || !ligado) return;
+    const agora = Date.now();
+    const frente = musAtiva, tras = frente === "a" ? "b" : "a";
+    try {
+      const item = listaDe[frente];
+      if (item && carregado[frente] && alvo[frente] > 0 && agora > emendaAte) {
+        const dur = P[frente].getDuration(), t = P[frente].getCurrentTime();
+        if (dur > 20 && dur - t < 8) {
+          const vol = alvo[frente];
+          forcar(tras, item); alvo[tras] = vol; alvo[frente] = 0; musAtiva = tras;
+          emendaAte = agora + 15000;
+        }
+      }
+    } catch (e) {}
+    ["amb", "a", "b"].forEach(k => {
+      try {
+        if (!(alvo[k] > 0) || !carregado[k]) { parado[k] = 0; return; }
+        const st = P[k].getPlayerState();
+        if (st === 1 || st === 3) { parado[k] = 0; return; }
+        parado[k]++;
+        if (parado[k] >= 2) {
+          parado[k] = 0;
+          if (st === 0) P[k].loadVideoById(carregado[k]); else P[k].playVideo();
+        }
+      } catch (e) {}
+    });
+  }
+  setInterval(vigiar, 1000);
 
   // Volume suave: cada player anda até o alvo em passos pequenos.
   setInterval(() => {
@@ -206,7 +241,7 @@
       $("estadoConexao").textContent = "Sem conexão com a narração agora. Tento de novo em instantes.";
     }
   }
-  setInterval(ler, 3000); ler();
+  setInterval(ler, 1000); ler();
 
   // --- Controles ---
   $("ligar").onclick = () => {
