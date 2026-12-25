@@ -81,6 +81,13 @@
   const P = {}, alvo = { amb: 0, a: 0, b: 0 }, atual = { amb: 0, a: 0, b: 0 };
   const carregado = { amb: null, a: null, b: null }, tentativa = { amb: 0, a: 0, b: 0 }, listaDe = { amb: null, a: null, b: null }, parado = { amb: 0, a: 0, b: 0 };
   let musAtiva = "a", emendaAte = 0;
+  const primando = { amb: false, a: false, b: false };
+  // Ao ligar (com o clique), os dois players de música começam uma vez, sem som,
+  // para o navegador não barrar depois quando a aba estiver atrás do chat.
+  function primar() {
+    const it = (cenaAtual && cenaAtual.mus && FAIXAS[cenaAtual.mus]) || FAIXAS.malenia || Object.values(FAIXAS).find(x => x.obra);
+    ["a", "b"].forEach(k => { if (carregado[k] || !it) return; listaDe[k] = it; tentativa[k] = 0; carregado[k] = it.ids[0]; primando[k] = true; try { P[k].setVolume(0); P[k].loadVideoById(it.ids[0]); } catch (e) {} });
+  }
 
   // --- YouTube ---
   const tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
@@ -89,8 +96,12 @@
     ["amb", "a", "b"].forEach(k => {
       P[k] = new YT.Player("p_" + k, { width: 200, height: 120, playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0 },
         events: {
-          onReady: () => { P[k].setVolume(0); if (++n === 3) { apiPronta = true; if (ligado && cenaAtual) aplicarSom(cenaAtual); } },
-          onStateChange: e => { if (e.data === 0 && alvo[k] > 0 && carregado[k]) P[k].loadVideoById(carregado[k]); },
+          onReady: () => { P[k].setVolume(0); if (++n === 3) { apiPronta = true; if (ligado) { if (cenaAtual) aplicarSom(cenaAtual); primar(); } } },
+          onStateChange: e => {
+            if (e.data === 1 && primando[k]) { primando[k] = false; if (!(alvo[k] > 0)) { P[k].setVolume(0); P[k].pauseVideo(); } return; }
+            if (e.data === 1 && document.hidden && alvo[k] > 0) { atual[k] = alvo[k]; P[k].setVolume(Math.round(alvo[k] * master)); }   // aba atrás: sem esperar o fade
+            if (e.data === 0 && alvo[k] > 0 && carregado[k]) P[k].loadVideoById(carregado[k]);   // acabou: o mesmo player recomeça
+          },
           onError: () => proxima(k) } });
     });
   };
@@ -106,7 +117,7 @@
   setInterval(() => {   // volume suave
     if (!apiPronta || !ligado) return;
     ["amb", "a", "b"].forEach(k => {
-      const passo = k === "amb" ? 2 : 3;
+      const passo = document.hidden ? 100 : (k === "amb" ? 2 : 3);
       if (atual[k] < alvo[k]) atual[k] = Math.min(alvo[k], atual[k] + passo); else if (atual[k] > alvo[k]) atual[k] = Math.max(alvo[k], atual[k] - passo);
       try { P[k].setVolume(Math.round(atual[k] * master)); } catch (e) {}
       if (atual[k] === 0 && alvo[k] === 0 && carregado[k]) { try { P[k].pauseVideo(); } catch (e) {} }
@@ -116,7 +127,7 @@
     if (!apiPronta || !ligado) return;
     const agora = Date.now(), frente = musAtiva, tras = frente === "a" ? "b" : "a";
     try { const it = listaDe[frente];
-      if (it && carregado[frente] && alvo[frente] > 0 && agora > emendaAte) {
+      if (!document.hidden && it && carregado[frente] && alvo[frente] > 0 && agora > emendaAte) {   // com a aba atrás, quem emenda é o próprio player (evento de fim)
         const dur = P[frente].getDuration(), t = P[frente].getCurrentTime();
         if (dur > 20 && dur - t < 8) { const v = alvo[frente]; forcar(tras, it); alvo[tras] = v; alvo[frente] = 0; musAtiva = tras; emendaAte = agora + 15000; } }
     } catch (e) {}
@@ -178,7 +189,7 @@
   $("ligar").onclick = () => {
     if (ligado) { ligado = false; ["amb", "a", "b"].forEach(k => { alvo[k] = 0; atual[k] = 0; try { P[k].setVolume(0); P[k].pauseVideo(); } catch (e) {} }); $("ligar").textContent = "Ligar o som"; return; }
     ligado = true; $("ligar").textContent = "Desligar o som";
-    if (apiPronta && cenaAtual) aplicarSom(cenaAtual);
+    if (apiPronta) { if (cenaAtual) aplicarSom(cenaAtual); primar(); }
   };
   $("vol").oninput = e => { master = e.target.value / 100; };
   $("imgs").addEventListener("click", e => { const im = e.target.closest("img"); if (!im) return; const z = $("zoom"); z.querySelector("img").src = im.src; z.querySelector("img").alt = im.alt; z.hidden = false; });
