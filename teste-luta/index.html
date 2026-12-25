@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de luta · som da cena</title>
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#2a2f3a; --txt:#e8e6e1; --mut:#9a9da6; --acc:#d9a441; --cal:#5f8fbf; --ten:#b85c5c; --luta:#c4473f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--txt); }
+  main { max-width:720px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--mut); margin:0 0 22px; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  #ligar { width:100%; padding:16px; font-size:18px; border:0; border-radius:10px; background:var(--acc); color:#1a1408; font-weight:700; cursor:pointer; }
+  #ligar[disabled] { opacity:.5; cursor:default; }
+  .cena { display:flex; align-items:center; gap:14px; }
+  .dot { width:16px; height:16px; border-radius:50%; background:var(--mut); flex:none; transition:background 1.5s, box-shadow 1.5s; }
+  .cena b { font-size:20px; }
+  .linha { color:var(--mut); font-size:14px; margin-top:6px; }
+  .faixas div { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .faixas div:last-child { border-bottom:0; }
+  .faixas span:last-child { color:var(--mut); text-align:right; }
+  label { display:block; font-size:14px; color:var(--mut); margin-bottom:6px; }
+  input[type=range] { width:100%; }
+  .manual { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .manual button { background:transparent; color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:8px 10px; cursor:pointer; font-size:14px; }
+  .manual button.on { border-color:var(--acc); color:var(--acc); }
+  .aviso { color:#e0a0a0; font-size:14px; margin-top:8px; }
+  .aviso a { color:var(--acc); }
+  #yt { position:fixed; left:-9999px; top:0; width:200px; height:120px; overflow:hidden; }
+  details summary { cursor:pointer; color:var(--mut); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teste de luta · som da cena</h1>
+  <p class="sub">Parte separada, só para testar. Deixe esta aba aberta no computador enquanto eu narro no chat. O som muda sozinho quando a cena muda.</p>
+
+  <div class="card">
+    <button id="ligar">Ligar o som</button>
+    <div class="linha" id="estadoConexao">Aperte uma vez para o navegador deixar tocar.</div>
+  </div>
+
+  <div class="card">
+    <div class="cena"><div class="dot" id="dot"></div><div><b id="cenaNome">Esperando a narração</b><div class="linha" id="cenaNota"></div></div></div>
+  </div>
+
+  <div class="card faixas">
+    <div><span>Ambiente</span><span id="tAmb">nada</span></div>
+    <div><span>Música</span><span id="tMus">nada</span></div>
+  </div>
+
+  <div class="card">
+    <label for="vol">Volume geral</label>
+    <input id="vol" type="range" min="0" max="100" value="80">
+    <div class="aviso" id="erro" hidden></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Trocar na mão (se o som atrasar)</summary>
+      <div class="manual" id="manual"></div>
+    </details>
+  </div>
+</main>
+<div id="yt"><div id="p_amb"></div><div id="p_a"></div><div id="p_b"></div></div>
+
+<script>
+(() => {
+  const URL = "https://bfommmrznwqhxnkpfjla.supabase.co";
+  const KEY = "sb_publishable_U3KwXKnyb92OQyEjYwSBHA_qs9nfImW";
+  const PATH = "teste/luta";
+
+  // Faixas. Ambiente: vento de montanha, sem música. Luta: uma obra só (Elden Ring).
+  const AMB = {
+    serra: { nome: "Vento na serra", ids: ["zndV6ZuSofk", "hEC_4oAfw7A", "vpzdhPJ_vWo"] }
+  };
+  const MUS = {
+    malenia: { nome: "Malenia, Blade of Miquella · Elden Ring", ids: ["W3SWV8tvu18"], busca: "Malenia Blade of Miquella Elden Ring OST" }
+  };
+
+  // Cenas: ambiente, volume do ambiente, música, volume da música, cor.
+  const CENAS = {
+    estrada:  { nome: "Na estrada",            amb: "serra", av: 70, mus: null,      mv: 0,  cor: "var(--cal)" },
+    encontro: { nome: "Alguém no caminho",     amb: "serra", av: 40, mus: null,      mv: 0,  cor: "var(--ten)" },
+    luta:     { nome: "Luta",                  amb: "serra", av: 18, mus: "malenia", mv: 85, cor: "var(--luta)" },
+    depois:   { nome: "Depois da luta",        amb: "serra", av: 60, mus: null,      mv: 0,  cor: "var(--cal)" },
+    silencio: { nome: "Silêncio",              amb: null,    av: 0,  mus: null,      mv: 0,  cor: "var(--mut)" }
+  };
+
+  const $ = id => document.getElementById(id);
+  let ligado = false, apiPronta = false, cenaAtual = null, ultimoAt = null;
+  let master = 0.8;
+  const P = {};            // players: amb, a, b
+  const alvo = { amb: 0, a: 0, b: 0 };   // volume desejado 0..100 (antes do master)
+  const atual = { amb: 0, a: 0, b: 0 };
+  const carregado = { amb: null, a: null, b: null };
+  const tentativa = { amb: 0, a: 0, b: 0 };
+  const listaDe = { amb: null, a: null, b: null };
+  let musAtiva = "a";      // qual player de música está na frente
+
+  // --- YouTube ---
+  const tag = document.createElement("script");
+  tag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(tag);
+  window.onYouTubeIframeAPIReady = () => {
+    let prontos = 0;
+    ["amb", "a", "b"].forEach(k => {
+      P[k] = new YT.Player("p_" + k, {
+        width: 200, height: 120,
+        playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0 },
+        events: {
+          onReady: () => { P[k].setVolume(0); if (++prontos === 3) { apiPronta = true; if (ligado && cenaAtual) aplicar(cenaAtual, true); } },
+          onStateChange: e => { if (e.data === YT.PlayerState.ENDED) { P[k].seekTo(0); P[k].playVideo(); } },
+          onError: () => proximaTentativa(k)
+        }
+      });
+    });
+  };
+
+  function carregar(k, item) {
+    if (!item) { carregado[k] = null; return; }
+    if (listaDe[k] === item && carregado[k]) return;
+    listaDe[k] = item; tentativa[k] = 0;
+    tocar(k);
+  }
+  function tocar(k) {
+    const item = listaDe[k]; const id = item.ids[tentativa[k]];
+    carregado[k] = id; atual[k] = 0; P[k].setVolume(0);
+    P[k].loadVideoById(id);
+  }
+  function proximaTentativa(k) {
+    const item = listaDe[k]; if (!item) return;
+    tentativa[k]++;
+    if (tentativa[k] < item.ids.length) { tocar(k); return; }
+    carregado[k] = null;
+    const busca = item.busca || item.nome;
+    $("erro").hidden = false;
+    $("erro").innerHTML = "Não consegui tocar “" + item.nome + "” aqui. Se quiser, abra no YouTube Music: <a target='_blank' rel='noopener' href='https://music.youtube.com/search?q=" + encodeURIComponent(busca) + "'>procurar a faixa</a>.";
+  }
+
+  // Volume suave: cada player anda até o alvo em passos pequenos.
+  setInterval(() => {
+    if (!apiPronta || !ligado) return;
+    ["amb", "a", "b"].forEach(k => {
+      const passo = k === "amb" ? 2 : 3;
+      if (atual[k] < alvo[k]) atual[k] = Math.min(alvo[k], atual[k] + passo);
+      else if (atual[k] > alvo[k]) atual[k] = Math.max(alvo[k], atual[k] - passo);
+      try { P[k].setVolume(Math.round(atual[k] * master)); } catch (e) {}
+      if (atual[k] === 0 && alvo[k] === 0 && carregado[k]) { try { P[k].pauseVideo(); } catch (e) {} }
+    });
+  }, 150);
+
+  function aplicar(chave, forcar) {
+    const c = CENAS[chave]; if (!c) return;
+    cenaAtual = chave;
+    $("cenaNome").textContent = c.nome;
+    $("dot").style.background = c.cor;
+    $("dot").style.boxShadow = "0 0 14px " + c.cor;
+    document.querySelectorAll("#manual button").forEach(b => b.classList.toggle("on", b.dataset.k === chave));
+    $("tAmb").textContent = c.amb ? AMB[c.amb].nome : "nada";
+    $("tMus").textContent = c.mus ? MUS[c.mus].nome : "nada";
+    if (!apiPronta || !ligado) return;
+
+    // Ambiente
+    if (c.amb) { carregar("amb", AMB[c.amb]); if (P.amb.getPlayerState && P.amb.getPlayerState() !== 1) P.amb.playVideo(); }
+    alvo.amb = c.av;
+
+    // Música: se for a mesma obra, só muda o volume; se for outra, cruza entre os dois players.
+    const item = c.mus ? MUS[c.mus] : null;
+    const frente = musAtiva, tras = musAtiva === "a" ? "b" : "a";
+    if (!item) { alvo.a = 0; alvo.b = 0; return; }
+    if (listaDe[frente] === item && carregado[frente]) {
+      alvo[frente] = c.mv; alvo[tras] = 0;
+      if (P[frente].getPlayerState() !== 1) P[frente].playVideo();
+    } else {
+      alvo[frente] = 0;
+      carregar(tras, item); alvo[tras] = c.mv; musAtiva = tras;
+    }
+  }
+
+  // --- Leitura da cena (o narrador grava teste/luta) ---
+  async function ler() {
+    try {
+      const r = await fetch(URL + "/rest/v1/gmrpg_docs?path=eq." + encodeURIComponent(PATH) + "&select=data", {
+        headers: { apikey: KEY, Authorization: "Bearer " + KEY }, cache: "no-store"
+      });
+      const j = await r.json();
+      const d = j && j[0] && j[0].data;
+      $("estadoConexao").textContent = ligado ? "Som ligado. Seguindo a narração." : "Aperte uma vez para o navegador deixar tocar.";
+      if (!d) return;
+      $("cenaNota").textContent = d.nota || "";
+      if (d.at !== ultimoAt) { ultimoAt = d.at; aplicar(d.cena); }
+    } catch (e) {
+      $("estadoConexao").textContent = "Sem conexão com a narração agora. Tento de novo em instantes.";
+    }
+  }
+  setInterval(ler, 3000); ler();
+
+  // --- Controles ---
+  $("ligar").onclick = () => {
+    ligado = true; $("ligar").textContent = "Som ligado"; $("ligar").disabled = true;
+    $("estadoConexao").textContent = "Som ligado. Seguindo a narração.";
+    if (apiPronta && cenaAtual) aplicar(cenaAtual, true);
+  };
+  $("vol").oninput = e => { master = e.target.value / 100; };
+  const m = $("manual");
+  Object.entries(CENAS).forEach(([k, c]) => {
+    const b = document.createElement("button"); b.textContent = c.nome; b.dataset.k = k;
+    b.onclick = () => aplicar(k); m.appendChild(b);
+  });
+})();
+</script>
+</body>
+</html>
