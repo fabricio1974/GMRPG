@@ -1042,6 +1042,220 @@ main{padding-top:18px}
   #view-pipas .status{margin-top:7px;padding:7px 9px;font-size:12.5px;line-height:1.3}
 }
 
+/* Puzzle 7 O Chão que Estala — Astrolábio-Grade Two-Column Museum Tabletop + Portrait Mobile Grid */
+#view-chao .panel{padding:12px 18px 12px}
+#view-chao .panel-head{margin-bottom:8px}
+#view-chao .controls{margin-top:8px}
+#view-chao .status{margin-top:7px;padding:7px 12px}
+.chao-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.34fr) minmax(0,0.76fr);
+  gap:16px;
+  align-items:stretch;
+}
+.chao-stage-col{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#view-chao .stage-wrap{
+  margin:0;
+  max-width:none;
+  height:100%;
+  display:flex;
+  align-items:stretch;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+}
+#view-chao .stage-wrap svg{
+  width:100%;
+  height:100%;
+  display:block;
+  box-shadow:0 16px 34px rgba(0,0,0,.62);
+}
+.chao-folio{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:12px 14px 11px;
+}
+.chao-folio h3{
+  font-size:18.5px;
+  margin-bottom:5px;
+  padding-bottom:4px;
+}
+.chao-folio .folio-rule{
+  font-size:14.5px;
+  line-height:1.28;
+  margin:3px 0;
+}
+.chao-load-banner{
+  margin:6px 0 5px;
+  padding:5px 8px;
+  border-radius:4px;
+  background:rgba(76,46,16,.13);
+  border:1px solid rgba(110,68,24,.36);
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:14px;
+  font-weight:700;
+  color:#3c2208;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.chao-seals-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  margin:5px 0 7px;
+}
+.chao-seal-btn{
+  padding:3px 2px;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  cursor:pointer;
+}
+.chao-seal-btn:hover{filter:brightness(1.08);box-shadow:none}
+.chao-seal-disc{
+  width:42px;
+  height:42px;
+  border-radius:47% 53% 49% 51% / 52% 48% 52% 48%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:Marcellus,Georgia,serif;
+  font-size:14.5px;
+  font-weight:700;
+  color:#f8d9b8;
+  background:radial-gradient(circle at 34% 28%,#a13524 0%,#681b11 68%,#3e0d08 100%);
+  border:2px solid #b5733e;
+  box-shadow:0 3px 7px rgba(48,14,6,.42), inset 0 2px 3px rgba(255,212,168,.28), inset 0 -3px 5px rgba(28,6,3,.55);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  line-height:1;
+}
+.chao-seal-btn.selected .chao-seal-disc{
+  transform:scale(1.08);
+  border-color:#ffea9e;
+  box-shadow:0 0 0 2.5px rgba(188,126,34,.58), 0 5px 10px rgba(48,14,6,.5);
+}
+.chao-seal-btn.crossed .chao-seal-disc{
+  color:#2b1504;
+  border-color:#fff2bd;
+  background:radial-gradient(circle at 34% 26%,#fff2b8 0%,#e2a53e 58%,#945b14 100%);
+  box-shadow:0 0 0 2px rgba(212,150,48,.5), 0 4px 10px rgba(58,34,8,.5), inset 0 2px 4px rgba(255,250,224,.68);
+}
+.chao-seal-disc .seal-chk{
+  display:none;
+  font-size:10px;
+  margin-top:1px;
+}
+.chao-seal-btn.crossed .chao-seal-disc .seal-chk{display:block}
+.chao-seal-lbl{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:12.5px;
+  font-weight:700;
+  color:#4c2d0b;
+  line-height:1.05;
+  white-space:nowrap;
+}
+.chao-console{
+  margin-top:4px;
+  padding:9px 8px 8px;
+}
+.chao-cmd-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+  padding:4px;
+  border-radius:4px;
+  background:rgba(16,10,4,.62);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.72);
+}
+.chao-cmd-btn{
+  min-height:48px;
+  padding:5px 6px;
+  border-radius:4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  cursor:pointer;
+  background:
+    linear-gradient(180deg,rgba(78,51,21,.92) 0%,rgba(44,28,11,.97) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border:1.5px solid #8c6028;
+  color:#ead2a6;
+  box-shadow:inset 0 1px 0 rgba(255,232,184,.24), 0 3px 6px rgba(0,0,0,.5);
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.chao-cmd-btn:hover:not(:disabled){border-color:#eec476;color:#fff4d8}
+.chao-cmd-btn.active{
+  background:
+    linear-gradient(180deg,rgba(208,146,52,.94) 0%,rgba(136,82,21,.96) 58%,rgba(84,48,11,.98) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border-color:#ffeaac;
+  color:#fff8e0;
+  box-shadow:0 0 0 1.5px rgba(255,222,138,.45), inset 0 1px 0 rgba(255,248,220,.58), 0 4px 11px rgba(220,152,44,.36);
+}
+.chao-cmd-btn .cm-t{
+  font-family:Marcellus,Georgia,serif;
+  font-size:12.5px;
+  font-weight:700;
+  line-height:1.1;
+  white-space:nowrap;
+  text-shadow:0 1px 2px rgba(18,9,2,.85);
+}
+.chao-cmd-btn .cm-s{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  opacity:.88;
+  line-height:1;
+}
+@media (max-width:860px){
+  .chao-layout{grid-template-columns:1fr;gap:9px}
+  #view-chao .stage-wrap{height:auto}
+  #view-chao .stage-wrap svg{height:auto}
+  .chao-folio{padding:10px 10px 9px}
+  .chao-folio h3{font-size:17px;margin-bottom:4px;padding-bottom:3px}
+  .chao-folio .folio-rule{font-size:14px;margin:3px 0}
+}
+@media (max-width:540px){
+  #view-chao .panel{padding:8px 9px 9px}
+  #view-chao .panel-head{margin-bottom:5px;gap:4px;flex-direction:row;align-items:center;justify-content:space-between}
+  #view-chao .panel-head .kicker,#view-chao .panel-head .brief{display:none}
+  #view-chao .panel-head h2{font-size:18px;margin:0}
+  #view-chao .stat-pill{font-size:11.5px;padding:3px 8px}
+  .chao-folio{padding:7px 7px 7px}
+  .chao-folio h3,.chao-folio .folio-rule{display:none}
+  .chao-load-banner{margin:0 0 5px;padding:4px 7px;font-size:12.5px;text-align:center}
+  .chao-seals-row{display:none}
+  .chao-console{margin-top:0;padding:6px 5px 5px}
+  .chao-console .cryptex-title{display:none}
+  .chao-cmd-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px}
+  .chao-cmd-btn{min-height:48px;padding:5px 2px;gap:3px}
+  .chao-cmd-btn .cm-t{font-size:11px;letter-spacing:0}
+  .chao-cmd-btn .cm-s{font-size:9px;letter-spacing:.02em}
+  #view-chao .controls{margin-top:6px;gap:4px;flex-wrap:nowrap;justify-content:space-between}
+  #view-chao .controls-group{gap:4px;flex-wrap:nowrap}
+  #view-chao .controls button{min-height:42px;padding:5px 8px;font-size:12.5px;white-space:nowrap}
+  #view-chao .status{margin-top:5px;padding:6px 8px;font-size:12px;line-height:1.25}
+}
+
 /* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
 .peg-layout{
   display:grid;
@@ -1343,6 +1557,10 @@ body.solo-mode .btn-next{display:none!important}
     <!-- Hand-painted coopered aged oak wood-stave pattern -->
     <pattern id="pat-oak" patternUnits="userSpaceOnUse" width="240" height="240">
       <image href="./assets/puzzles-teste/tex-oak-stave.jpg" x="0" y="0" width="240" height="240" preserveAspectRatio="xMidYMid slice"/>
+    </pattern>
+    <!-- Hand-painted weathered ancient Mediterranean travertine limestone pattern -->
+    <pattern id="pat-stone" patternUnits="userSpaceOnUse" width="240" height="240">
+      <image href="./assets/puzzles-teste/tex-limestone.jpg" x="0" y="0" width="240" height="240" preserveAspectRatio="xMidYMid slice"/>
     </pattern>
     <!-- Subtle organic hand-inked reed-pen nib bleed -->
     <filter id="f-ink-bleed" x="-8%" y="-8%" width="116%" height="116%">
@@ -2023,31 +2241,47 @@ body.solo-mode .btn-next{display:none!important}
   </section>
 
   <!-- ==================== LEVA 1 · 7. O CHÃO QUE ESTALA (MASMORRAS) ==================== -->
-  <section class="puzzle-view stage-compact" id="view-chao" aria-labelledby="t-chao">
+  <section class="puzzle-view" id="view-chao" aria-labelledby="t-chao">
     <div class="panel">
       <div class="panel-head">
         <div>
           <span class="kicker">Masmorras · Peso &amp; Estrutura</span>
           <h2 id="t-chao">O Chão que Estala</h2>
-          <p class="brief" id="chao-brief">Leve o grupo e a carga até a porta do outro lado sem quebrar as lajes. Menos rachaduras significa laje mais forte.</p>
+          <p class="brief" id="chao-brief">Leve o grupo e a carga até a porta de bronze sem romper as lajes. O número esculpido mostra quanto peso cada laje suporta.</p>
         </div>
-        <span class="stat-pill" id="chao-stat">Passos: 0</span>
+        <span class="stat-pill" id="chao-stat">Do outro lado: 0/3 · Passos: 0</span>
       </div>
-      <div class="stage-wrap">
-        <svg id="chao-svg" viewBox="0 0 960 660" role="group" aria-label="Corredor de pedra com lajes rachadas"></svg>
-        <canvas id="chao-canvas" class="stage-canvas" width="960" height="660"></canvas>
+      <div class="chao-layout">
+        <div class="chao-stage-col">
+          <div class="stage-wrap">
+            <svg id="chao-svg" viewBox="0 0 900 646" role="group" aria-label="Corredor de cripta sobre abismo com lajes de calcário trincadas"></svg>
+            <canvas id="chao-canvas" class="stage-canvas" width="900" height="646"></canvas>
+          </div>
+        </div>
+        <aside class="folio-parchment chao-folio" aria-label="Fólio do Explorador e console de travessia">
+          <div>
+            <h3>Fólio do Explorador</h3>
+            <p class="folio-rule" id="chao-rule-1"><strong>I. Lajes &amp; Peso:</strong> O número talhado (<strong>4</strong> a <strong>1</strong>) indica o limite da laje; se o peso somado ultrapassar, ela desaba.</p>
+            <p class="folio-rule" id="chao-rule-2"><strong>II. Tábua &amp; Desgaste:</strong> A tábua reparte a carga (<strong>2+2</strong>) em duas lajes vizinhas. No Nível 3, sair de uma laje reduz sua força em <strong>−1</strong>.</p>
+            <div class="chao-load-banner" id="chao-load-info" role="status">Passo ativo: Guia (peso 1)</div>
+            <div class="chao-seals-row" id="chao-seals" aria-label="Lacres de travessia"></div>
+          </div>
+          <div class="cryptex-housing chao-console" aria-label="Comando da Travessia — peças e tábua">
+            <div class="cryptex-title">Comando da Travessia</div>
+            <div class="chao-cmd-grid" id="chao-cmd-grid"></div>
+          </div>
+        </aside>
       </div>
       <div class="controls">
         <div class="controls-group">
-          <button id="chao-plank" type="button" class="btn-bronze" hidden>Usar tábua (divide carga)</button>
           <button id="chao-undo" type="button">↶ Desfazer</button>
+          <button id="chao-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
         <div class="controls-group">
           <button id="chao-hint" type="button">Dica (0/3)</button>
-          <button id="chao-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
       </div>
-      <div class="status info" id="chao-status" role="status">Toque em uma pessoa e depois numa laje vizinha. As pedrinhas ao lado mostram o peso somado.</div>
+      <div class="status info" id="chao-status" role="status">Escolha Guia ou Guarda, pegue a Carga e toque numa laje vizinha iluminada para atravessar.</div>
       <div class="hints" id="chao-hints"></div>
       <div class="victory" id="chao-victory" hidden></div>
     </div>

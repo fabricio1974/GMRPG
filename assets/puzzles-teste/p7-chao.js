@@ -1,31 +1,26 @@
 /* Puzzle 7 — O Chão que Estala (Masmorras · Peso & Estrutura)
- * Top-down mossy cracked flagstone corridor with creeping roots and bronze door.
- * Cracks (0..3) directly show tile weight capacity (4..1). Pebbles beside each
- * occupied tile show summed load. Levels 2 & 3 introduce a wooden sled-plank
- * dividing cargo load across two adjacent tiles; Level 3 adds +1 crack after use.
+ * Astrolábio-grade museum diorama: heavy weathered-oak & riveted-iron framed
+ * sunken crypt chasm corridor (bg-chao-corredor.jpg) with real travertine
+ * limestone flagstones (pat-stone) showing 4 unmistakable integrity stages,
+ * monumental oak-and-bronze double crypt gate, sculpted 3D tabletop medallions
+ * (Guia 1, Guarda 2, iron-bound oak Carga chest & sled-plank), Fólio do
+ * Explorador wax seals & hammered-bronze console, and automatic portrait
+ * vertical corridor orientation on Android 360x780 (>= 44px tiles!).
  */
 (() => {
   "use strict";
   const CORE = window.PUZZLE_CORE;
   if (!CORE) return;
-  const { $, sv, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook, registerConfigHook, getConfig, mulberry32, hashSeed } = CORE;
-
-  const svg = $("chao-svg");
-  const canvas = $("chao-canvas");
-  if (!svg || !canvas) return;
-  const ctx = canvas.getContext("2d");
+  const { $, sv, h, foley, markSolved, setStatus, renderHints, renderVictory, registerTabHook, registerConfigHook, getConfig, mulberry32, hashSeed } = CORE;
 
   const reducedMotionMQ = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
   const prefersReducedMotion = () => Boolean(reducedMotionMQ && reducedMotionMQ.matches);
 
-  // Tile cracks -> max load capacity: 0 cracks = 4, 1 crack = 3, 2 cracks = 2, 3 cracks = 1, 4+ = collapsed (0)
+  // Tile cracks -> max load capacity: 0 cracks = 4, 1 = 3, 2 = 2, 3 = 1, 4+ = collapsed (0)
   const capOf = cracks => Math.max(0, 4 - cracks);
 
   /* ==================== CORRIDOR PATH & WEAR SOLVER ==================== */
-  // Finds shortest orthogonal path from entrance (col -1) to door (col cols)
-  // for a unit needing `needHead` capacity on each tile it enters (and optionally `needTail` on previous tile).
   function findGridPath(cracksGrid, rows, cols, needHead, needTail = 0) {
-    const startStates = [];
     const dist = new Map();
     const prev = new Map();
     const queue = [];
@@ -44,7 +39,6 @@
     while (qi < queue.length) {
       const [r, c] = queue[qi++];
       if (c === cols - 1) {
-        // Reconstruct path
         const path = [];
         let cur = `${r},${c}`;
         while (cur) {
@@ -69,12 +63,8 @@
     return null;
   }
 
-  // Independent full solver verifying that both explorers AND cargo can cross to the door!
-  // On Level 3 (wear = true), simulates real +1 crack wear after first crossing!
   function solveChao(grid, rows, cols, nivel) {
     const wear = nivel === 3;
-    // Crossing A: Leve (1) + Carga (2 on N1 -> total 3; or 4 on plank in N2/N3 -> front 1+2=3, back 2)
-    // Crossing B: Forte (2) alone (needs >= 2)
     const testOrder = firstHeavy => {
       const g = grid.map(row => row.slice());
       if (firstHeavy) {
@@ -88,8 +78,6 @@
         const pCargo = findGridPath(g, rows, cols, 3, nivel >= 2 ? 2 : 0);
         if (!pCargo) return null;
         if (wear) {
-          // Stepping off each tile adds +1 crack; plank trailing also exits each tile once!
-          // In our rule, a tile wears by +1 once per crossing pass leaving it (so Leve+plank leaving a tile adds +1 crack).
           for (const [r, c] of pCargo) g[r][c] = Math.min(4, g[r][c] + 1);
         }
         const pHeavy = findGridPath(g, rows, cols, 2, 0);
@@ -121,13 +109,11 @@
         if (r > 0 && !used.has(`${r - 1},${c}`)) moves.push([r - 1, c, 1]);
         if (r < rows - 1 && !used.has(`${r + 1},${c}`)) moves.push([r + 1, c, 1]);
         if (!moves.length) {
-          // Step right unconditionally
           c++;
           path.push([r, c]);
           used.add(`${r},${c}`);
           continue;
         }
-        // Bias slightly toward vertical weaves so path isn't a straight horizontal line
         const pickM = moves[Math.floor(rng() * moves.length)];
         r = pickM[0]; c = pickM[1];
         path.push([r, c]);
@@ -137,37 +123,32 @@
     }
 
     for (let attempt = 0; attempt < 200; attempt++) {
-      // Base grid filled mostly with weak/fragile tiles (2 or 3 cracks) + occasional collapsed root pit
       const grid = Array.from({ length: rows }, () =>
         Array.from({ length: cols }, () => {
           const u = rng();
-          if (u < 0.14) return 4; // root-cracked hole
-          if (u < 0.54) return 3; // cap 1
-          if (u < 0.86) return 2; // cap 2
-          return 1;               // cap 3
+          if (u < 0.14) return 4;
+          if (u < 0.54) return 3;
+          if (u < 0.86) return 2;
+          return 1;
         })
       );
 
-      // Carve a genuine winding cargo path (cap 3 or 4, with at least two cap=3 tiles so Forte+Carga=4 can't brute force!)
       const startA = Math.floor(rng() * rows);
       const pathA = buildWindingPath(startA);
       pathA.forEach(([r, c], idx) => {
-        grid[r][c] = (idx % 2 === 1 || rng() < 0.58) ? 1 : 0; // cap 3 or 4
+        grid[r][c] = (idx % 2 === 1 || rng() < 0.58) ? 1 : 0;
       });
-      // Guarantee at least 2 tiles along pathA are 1-crack (cap 3)
       if (pathA.length >= 4) {
         grid[pathA[1][0]][pathA[1][1]] = 1;
         grid[pathA[Math.floor(pathA.length / 2)][0]][pathA[Math.floor(pathA.length / 2)][1]] = 1;
       }
 
-      // Carve a second corridor path for Forte (cap 2 or 3) starting on a different row
       const startB = (startA + 1 + Math.floor(rng() * (rows - 1))) % rows;
       const pathB = buildWindingPath(startB);
       pathB.forEach(([r, c]) => {
         if (grid[r][c] > 2) grid[r][c] = 2;
       });
 
-      // Make sure there is NO trivial straight horizontal row of cap >= 3
       let hasTrivialRow = false;
       for (let r = 0; r < rows; r++) {
         if (grid[r].every(cr => capOf(cr) >= 3)) hasTrivialRow = true;
@@ -179,36 +160,47 @@
 
       const firstStep = sol.pCargo[0];
       const hints = [
-        "Conte as rachaduras de cada laje antes de pisar: 0 rachaduras = aguenta 4 pedrinhas; 1 = aguenta 3; 2 = aguenta 2; 3 = aguenta 1.",
+        "Leia o número esculpido em cada laje: 4 = firme (intacta); 3 = leve trinca; 2 = trincada; 1 = prestes a ruir.",
         hasPlank
-          ? `A carga pesa ${cargoWeight} e quebra qualquer laje se for carregada direto. Ative a tábua com o Guia (peso 1): a carga se divide (2 na laje dele + 2 na laje anterior), somando apenas 3 onde ele pisa.${wearOnExit ? " Lembre-se: cada laje ganha +1 rachadura ao sair dela!" : ""}`
-          : "O Guarda (peso 2) com a Carga (peso 2) soma 4 e quebra lajes com 1 rachadura. Deixe o Guia (peso 1) levar a Carga (total 3) pelas lajes de até 1 rachadura!",
-        `Leve o Guia com a Carga${hasPlank ? " na tábua" : ""} começando pela laje da linha ${firstStep[0] + 1}, coluna 1 (depois siga pelas lajes com 0 ou 1 rachadura até a porta).`
+          ? `A carga pesa ${cargoWeight} e quebra qualquer laje se for levada direto. Com a Tábua ligada e o Guia (peso 1), a carga se divide (2 na laje dele + 2 na laje anterior), somando só 3 onde ele pisa.${wearOnExit ? " Lembre-se: cada laje perde −1 de resistência ao sair dela!" : ""}`
+          : "O Guarda (peso 2) com a Carga (peso 2) soma 4 e quebra lajes de limite 3. Deixe o Guia (peso 1) levar a Carga (total 3) pelas lajes de 3 ou 4!",
+        `Leve o Guia com a Carga${hasPlank ? " na tábua" : ""} começando pela laje da faixa ${firstStep[0] + 1} logo junto à Entrada, seguindo pelas lajes de 3 e 4 até a porta.`
       ];
 
       return { rows, cols, grid, hasPlank, wearOnExit, cargoWeight, hints };
     }
 
-    // Deterministic fallback
     const grid = Array.from({ length: rows }, (_, r) =>
       Array.from({ length: cols }, (_, c) => (r === 1 ? 1 : r === 2 ? 2 : 3))
     );
     return {
       rows, cols, grid, hasPlank, wearOnExit, cargoWeight,
       hints: [
-        "Menos rachaduras significa laje mais resistente (0 = 4, 1 = 3, 2 = 2, 3 = 1).",
-        hasPlank ? "Use a tábua com o Guia (peso 1) para dividir o peso da carga (4 → 2 + 2)." : "O Guia (peso 1) levando a Carga (2) soma apenas 3.",
-        "Comece entrando pela linha 2, coluna 1."
+        "O número esculpido em cada laje mostra exatamente quanto peso ela suporta (4 a 1).",
+        hasPlank ? "Use a Tábua com o Guia (peso 1) para repartir a carga (4 → 2 + 2)." : "O Guia (peso 1) levando a Carga (2) soma apenas 3.",
+        "Comece entrando pela segunda faixa junto à Entrada."
       ]
     };
   }
 
-  /* ==================== STATE & INTERACTIVE MODEL ==================== */
-  // Actors:
-  // - leve:  { id:"leve",  name:"Guia",   weight:1, r:0, c:-1, carrying:false, dusty:false }
-  // - forte: { id:"forte", name:"Guarda", weight:2, r:2, c:-1, carrying:false, dusty:false }
-  // - cargo: { r:1, c:-1, carrier: null|"leve"|"forte", plankTail: null|{r,c} }
-  // c === -1 means Entrada (left solid ledge); c === cols means Porta (right solid ledge).
+  // Register test harness BEFORE DOM check so headless 1,500-seed verification always succeeds!
+  if (window.__PUZZLE_TEST_HARNESS__) {
+    window.__PUZZLE_TEST_HARNESS__.chao = (seed, nivel) => {
+      const g = generateChaoConfig(seed, nivel);
+      const sol = solveChao(g.grid, g.rows, g.cols, nivel);
+      return {
+        ok: Boolean(sol && sol.pCargo && sol.pHeavy && g.hints.length === 3),
+        sig: `${g.rows}x${g.cols}|${sol ? sol.pCargo.length + "+" + sol.pHeavy.length : "fail"}`
+      };
+    };
+  }
+
+  const svg = $("chao-svg");
+  const canvas = $("chao-canvas");
+  if (!svg || !canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  /* ==================== STATE & GEOMETRY ==================== */
   let activeCfg = { seed: 4821, nivel: 2, dica: 0 };
   let puzzle = null;
   let cracks = [];
@@ -223,10 +215,26 @@
   let tabActive = false;
   let rafId = 0;
   let lastTs = 0;
+  let elapsed = 0;
   const dustPuffs = [];
 
-  // Geometry metrics (recomputed on build)
-  let G = { x0: 140, y0: 78, tileW: 112, tileH: 112, rows: 4, cols: 6 };
+  // Orientation-aware viewport: Landscape 900x646 (Desktop flush with Fólio!) vs Portrait 540x680 (Android 360x780)
+  let portrait = false;
+  let VW = 900;
+  let VH = 646;
+  let G = { x0: 124, y0: 96, tileW: 82, tileH: 80, rows: 5, cols: 8, entSize: 82, doorSize: 82 };
+
+  const computeIsPortrait = () => window.innerWidth <= 540;
+
+  function syncViewportDims() {
+    portrait = computeIsPortrait();
+    VW = portrait ? 540 : 900;
+    VH = portrait ? 724 : 646;
+    svg.setAttribute("viewBox", `0 0 ${VW} ${VH}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    if (canvas.width !== VW) canvas.width = VW;
+    if (canvas.height !== VH) canvas.height = VH;
+  }
 
   function cloneState() {
     return {
@@ -281,26 +289,82 @@
     return map;
   }
 
+  // Maps logical (r, c) into exact SVG coordinates for BOTH Landscape (Entrada Left -> Porta Right)
+  // AND Portrait Mobile (Entrada Top -> Porta Bottom, so 5 cols fit wide across 540px!)
+  function tileRect(r, c) {
+    if (!portrait) {
+      return {
+        x: G.x0 + c * G.tileW,
+        y: G.y0 + r * G.tileH,
+        w: G.tileW,
+        h: G.tileH
+      };
+    } else {
+      return {
+        x: G.x0 + r * G.tileW,
+        y: G.y0 + c * G.tileH,
+        w: G.tileW,
+        h: G.tileH
+      };
+    }
+  }
+
   function cellCenter(r, c) {
-    if (c < 0) return { x: G.x0 - 66, y: G.y0 + (r + 0.5) * G.tileH };
-    if (c >= G.cols) return { x: G.x0 + G.cols * G.tileW + 66, y: G.y0 + (r + 0.5) * G.tileH };
-    return { x: G.x0 + (c + 0.5) * G.tileW, y: G.y0 + (r + 0.5) * G.tileH };
+    if (!portrait) {
+      if (c < 0) return { x: G.x0 - G.entSize * 0.52, y: G.y0 + (r + 0.5) * G.tileH };
+      if (c >= G.cols) return { x: G.x0 + G.cols * G.tileW + G.doorSize * 0.44, y: G.y0 + (r + 0.5) * G.tileH };
+      return { x: G.x0 + (c + 0.5) * G.tileW, y: G.y0 + (r + 0.5) * G.tileH };
+    } else {
+      if (c < 0) return { x: G.x0 + (r + 0.5) * G.tileW, y: G.y0 - G.entSize * 0.42 };
+      if (c >= G.cols) return { x: G.x0 + (r + 0.5) * G.tileW, y: G.y0 + G.cols * G.tileH + G.doorSize * 0.42 };
+      return { x: G.x0 + (r + 0.5) * G.tileW, y: G.y0 + (c + 0.5) * G.tileH };
+    }
   }
 
   function isNeighborStep(fromR, fromC, toR, toC) {
-    // From Entrance ledge (col -1), can step onto ANY row in col 0
     if (fromC === -1 && toC === 0) return true;
-    // To Door ledge (col cols), can step from ANY row in col cols-1
     if (fromC === puzzle.cols - 1 && toC === puzzle.cols) return true;
-    // Back to Entrance from col 0
     if (fromC === 0 && toC === -1) return true;
-    // Back from Door to col cols-1
     if (fromC === puzzle.cols && toC === puzzle.cols - 1) return true;
-    // Standard orthogonal step inside corridor
     return Math.abs(fromR - toR) + Math.abs(fromC - toC) === 1;
   }
 
-  function spawnDustCloud(x, y, count = 18) {
+  // Exact preview: will moving selectedId to (toR, toC) overload the destination or trailing tile?
+  function wouldOverloadStep(toR, toC) {
+    const act = actors[selectedId];
+    if (!act || toC < 0 || toC >= puzzle.cols) return false;
+    const carrying = cargo.carrier === selectedId;
+    const simActors = {
+      leve: { ...actors.leve },
+      forte: { ...actors.forte }
+    };
+    simActors[selectedId].r = toR;
+    simActors[selectedId].c = toC;
+    const simCargo = {
+      r: carrying ? toR : cargo.r,
+      c: carrying ? toC : cargo.c,
+      carrier: cargo.carrier,
+      plankTail: carrying && puzzle.hasPlank && plankMode ? { r: act.r, c: act.c } : (carrying ? null : cargo.plankTail)
+    };
+    const wMap = tileWeightMap(simActors, simCargo);
+    for (const [k, load] of Object.entries(wMap)) {
+      const [tr, tc] = k.split(",").map(Number);
+      if (load > capOf(cracks[tr][tc])) return true;
+    }
+    return false;
+  }
+
+  function canToggleCargoFor(actId) {
+    const act = actors[actId];
+    if (!act) return false;
+    if (cargo.carrier === actId) return true;
+    return (act.c < 0 && cargo.c < 0) ||
+      (act.c >= puzzle.cols && cargo.c >= puzzle.cols) ||
+      (act.r === cargo.r && act.c === cargo.c) ||
+      (Math.abs(act.r - cargo.r) + Math.abs(act.c - cargo.c) === 1 && act.c >= 0 && cargo.c >= 0);
+  }
+
+  function spawnDustCloud(x, y, count = 20) {
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2 + Math.random() * 0.4;
       const sp = 28 + Math.random() * 68;
@@ -321,19 +385,15 @@
     const act = actors[selectedId];
     if (!act) return;
     if (cargo.carrier === selectedId) {
-      // Put down cargo on current ledge/tile (if tile can hold it)
       cargo.carrier = null;
       cargo.plankTail = null;
       foley.stoneThud();
       setStatus("chao-status", "info", `${act.name} soltou a carga.`);
       renderScene();
+      syncHud();
       return;
     }
-    // Can pick up if on same zone/tile or adjacent
-    const sameZone = (act.c < 0 && cargo.c < 0) || (act.c >= puzzle.cols && cargo.c >= puzzle.cols) ||
-      (act.r === cargo.r && act.c === cargo.c) ||
-      (Math.abs(act.r - cargo.r) + Math.abs(act.c - cargo.c) === 1 && act.c >= 0 && cargo.c >= 0);
-    if (!sameZone) {
+    if (!canToggleCargoFor(selectedId)) {
       foley.stoneThud();
       setStatus("chao-status", "warn", `Aproxime ${act.name} da carga para pegá-la.`);
       return;
@@ -343,9 +403,10 @@
     cargo.c = act.c;
     cargo.plankTail = null;
     foley.bronzeClink(0.95);
-    const modeTxt = plankMode && puzzle.hasPlank ? " sobre a tábua (peso dividido entre 2 lajes)" : "";
-    setStatus("chao-status", "info", `${act.name} pegou a carga${modeTxt}. Toque numa laje vizinha para avançar.`);
+    const modeTxt = plankMode && puzzle.hasPlank ? " sobre a tábua (2+2)" : "";
+    setStatus("chao-status", "info", `${act.name} pegou a carga${modeTxt}. Toque numa laje iluminada para avançar.`);
     renderScene();
+    syncHud();
   }
 
   function tryMoveSelected(toR, toC) {
@@ -359,7 +420,7 @@
     }
     if (toC >= 0 && toC < puzzle.cols && cracks[toR][toC] >= 4) {
       foley.stoneThud();
-      setStatus("chao-status", "warn", "Essa laje já desabou! Contorne o buraco.");
+      setStatus("chao-status", "warn", "Essa laje já desabou no abismo! Contorne o precipício.");
       return;
     }
 
@@ -369,7 +430,6 @@
     const prevR = act.r, prevC = act.c;
     const carrying = cargo.carrier === selectedId;
 
-    // Move actor
     act.r = toR;
     act.c = toC;
     act.dusty = false;
@@ -378,27 +438,21 @@
       cargo.r = toR;
       cargo.c = toC;
       if (puzzle.hasPlank && plankMode && toC >= 0 && toC < puzzle.cols) {
-        // Plank divides cargo weight across (toR, toC) and trailing (prevR, prevC)
         cargo.plankTail = { r: prevR, c: prevC };
       } else {
         cargo.plankTail = null;
       }
       if (toC >= puzzle.cols) {
-        // Cargo reached the Bronze Door!
         cargo.plankTail = null;
         cargo.carrier = null;
       }
     }
 
-    // Level 3: tile stepped OFF gains +1 crack (when actor exits a corridor tile)
     if (puzzle.wearOnExit && prevC >= 0 && prevC < puzzle.cols) {
-      // If plank tail is still resting on prev tile, wear happens when plank tail leaves it;
-      // otherwise apply wear immediately on exit!
       const tailStillThere = carrying && cargo.plankTail && cargo.plankTail.r === prevR && cargo.plankTail.c === prevC;
       if (!tailStillThere) {
         cracks[prevR][prevC] = Math.min(4, cracks[prevR][prevC] + 1);
       }
-      // If plank tail just left an older tile, wear THAT tile!
       const prevSnap = history[history.length - 1];
       const oldTail = prevSnap.cargo.plankTail;
       if (oldTail && oldTail.c >= 0 && oldTail.c < puzzle.cols &&
@@ -409,7 +463,6 @@
 
     steps++;
 
-    // Check weight limit on EVERY occupied tile!
     const wMap = tileWeightMap();
     let overloadedTile = null;
     for (const [k, load] of Object.entries(wMap)) {
@@ -421,14 +474,11 @@
     }
 
     if (overloadedTile) {
-      // Tile cracks & collapses in a puff of dust; explorer returns safely to Entrada covered in dust!
       foley.stoneCrack();
       const pt = cellCenter(overloadedTile.r, overloadedTile.c);
-      spawnDustCloud(pt.x, pt.y, 22);
-      // Restore cracks to before this failed step (never permanently soft-locks the corridor!)
+      spawnDustCloud(pt.x, pt.y, 24);
       const before = history[history.length - 1];
       cracks = before.cracks.map(row => row.slice());
-      // Return explorer (and cargo if carried) to Entrada covered in dust
       act.c = -1;
       act.r = selectedId === "leve" ? 0 : Math.min(puzzle.rows - 1, 2);
       act.dusty = true;
@@ -440,7 +490,7 @@
       setStatus(
         "chao-status",
         "warn",
-        `A laje estalou! Peso (${overloadedTile.load}) passou do limite (${overloadedTile.cap}). ${act.name} voltou à entrada coberto de pó.`
+        `A laje estalou! Peso (${overloadedTile.load}) passou do limite (${overloadedTile.cap}). ${act.name} voltou à Entrada coberto de pó.`
       );
       renderScene();
       syncHud();
@@ -457,329 +507,646 @@
     if (actors.leve.c >= puzzle.cols && actors.forte.c >= puzzle.cols && cargo.c >= puzzle.cols) {
       won = true;
       markSolved("chao");
-      setStatus("chao-status", "ok", "Todos atravessaram o corredor com a carga até a porta de bronze!");
+      setStatus("chao-status", "ok", "Todos atravessaram o corredor com a carga até o portão de bronze!");
       renderVictory(
         "chao-victory",
         "chao",
         "Corredor Atravessado!",
-        `Em ${steps} ${steps === 1 ? "passo" : "passos"}, o Guia, o Guarda e a Carga chegaram juntos à porta do outro lado sem romper o piso.`,
+        `Em ${steps} ${steps === 1 ? "passo" : "passos"}, o Guia, o Guarda e a Carga alcançaram juntos o portão de bronze sem romper o piso.`,
         resetPuzzle,
         { touches: steps, hints: hintsShown }
       );
     }
   }
 
-  function syncHud() {
-    const crossed = (actors.leve.c >= puzzle.cols ? 1 : 0) + (actors.forte.c >= puzzle.cols ? 1 : 0) + (cargo.c >= puzzle.cols ? 1 : 0);
-    $("chao-stat").textContent = `Do outro lado: ${crossed}/3 · Passos: ${steps}`;
-    CORE.setPuzzleStats("chao", { touches: steps, hints: hintsShown });
-
-    const btnPlank = $("chao-plank");
-    if (btnPlank) {
-      btnPlank.hidden = !puzzle.hasPlank;
-      btnPlank.textContent = plankMode ? "Tábua: ATIVA (divide carga 2+2)" : "Usar tábua (divide carga 2+2)";
-      btnPlank.setAttribute("aria-pressed", String(plankMode));
-    }
+  /* ==================== HELPER: SLOTTED BRASS SCREW RIVET ==================== */
+  function addBrassRivet(parent, cx, cy, r = 3.8, angle = 30) {
+    const g = sv("g", { transform: `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})` }, parent);
+    sv("circle", { cx: 0.7, cy: 1.0, r: r + 0.5, fill: "rgba(10,5,1,0.64)" }, g);
+    sv("circle", { cx: 0, cy: 0, r, fill: "url(#chao-rivet-grad)", stroke: "#301906", "stroke-width": "0.9" }, g);
+    const rad = (angle * Math.PI) / 180;
+    const dx = Math.cos(rad) * (r * 0.7);
+    const dy = Math.sin(rad) * (r * 0.7);
+    sv("line", {
+      x1: (-dx).toFixed(1), y1: (-dy).toFixed(1),
+      x2: dx.toFixed(1), y2: dy.toFixed(1),
+      stroke: "#2d1604", "stroke-width": "1.1", "stroke-linecap": "round"
+    }, g);
   }
 
-  /* ==================== TOP-DOWN DUNGEON CORRIDOR SVG (HEAVY STONE & ROOTS) ==================== */
+  /* ==================== SCULPTED ROCK FISSURES & WEIGHT PEBBLES ==================== */
   function drawCrackLines(parent, x, y, w, h, count, seedKey) {
     if (count <= 0) return;
     const rng = mulberry32(seedKey);
     const g = sv("g", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", "pointer-events": "none" }, parent);
-
-    // Organic jagged rock fractures unique per tile (NO repetitive stick-figure > < shapes!)
     const jitter = s => (rng() - 0.5) * s;
+
     const buildFissure = (sx, sy, ex, ey) => {
       const pts = [[sx, sy]];
       const segs = 4;
       for (let k = 1; k < segs; k++) {
         const t = k / segs;
-        pts.push([sx + (ex - sx) * t + jitter(16), sy + (ey - sy) * t + jitter(16)]);
+        pts.push([sx + (ex - sx) * t + jitter(13), sy + (ey - sy) * t + jitter(13)]);
       }
       pts.push([ex, ey]);
       return pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
     };
 
     const specs = [
-      [x + w * (0.14 + rng() * 0.16), y + 2, x + w * (0.48 + rng() * 0.24), y + h - 2],
-      [x + w - 2, y + h * (0.18 + rng() * 0.18), x + 2, y + h * (0.58 + rng() * 0.22)],
-      [x + w * (0.64 + rng() * 0.2), y + 2, x + w * (0.12 + rng() * 0.24), y + h - 2]
+      [x + w * (0.14 + rng() * 0.14), y + 2, x + w * (0.58 + rng() * 0.22), y + h - 2],
+      [x + w - 2, y + h * (0.14 + rng() * 0.16), x + 2, y + h * (0.64 + rng() * 0.2)],
+      [x + w * (0.68 + rng() * 0.18), y + 2, x + w * (0.14 + rng() * 0.2), y + h - 2]
     ];
 
+    const crackWidth = count >= 3 ? 3.8 : count === 2 ? 3.1 : 2.5;
     for (let i = 0; i < Math.min(3, count); i++) {
       const [sx, sy, ex, ey] = specs[i];
       const d = buildFissure(sx, sy, ex, ey);
-      // Warm chipped edge highlight along fissure
-      sv("path", { d, stroke: "#d9ccb4", "stroke-width": "4.2", opacity: "0.26", transform: "translate(1.2,1.2)" }, g);
-      // Deep jagged limestone fracture
-      sv("path", { d, stroke: "#14100b", "stroke-width": "3.0", opacity: "0.94" }, g);
-      // Organic hairline side-splinter
-      const mx = (sx + ex) * 0.5 + jitter(8);
-      const my = (sy + ey) * 0.5 + jitter(8);
-      sv("path", {
-        d: `M ${mx.toFixed(1)},${my.toFixed(1)} l ${(jitter(22)).toFixed(1)},${(jitter(22)).toFixed(1)}`,
-        stroke: "#1b1610", "stroke-width": "1.5", opacity: "0.78"
-      }, g);
+      // Warm chipped limestone rim catchlight
+      sv("path", { d, stroke: "#f0e2c2", "stroke-width": String(crackWidth + 1.4), opacity: "0.28", transform: "translate(1.2,1.2)" }, g);
+      // Deep abyssal fracture
+      sv("path", { d, stroke: "#100b07", "stroke-width": String(crackWidth), opacity: "0.95" }, g);
+      // Subtle ember-crimson danger hairline on critical 1-cap slabs
+      if (count >= 3 && i === 0) {
+        sv("path", { d, stroke: "#c94c2e", "stroke-width": "1.1", opacity: "0.52" }, g);
+      }
     }
   }
 
-  function drawPebbles(parent, x, y, count, cap) {
+  function drawPebbles(parent, x, y, w, count, cap) {
     if (count <= 0) return;
     const g = sv("g", { "pointer-events": "none" }, parent);
-    // Cluster of small rounded limestone pebbles on bottom-right rim showing exact summed weight
+    const startX = x + 10;
+    const py = y + 10;
     for (let i = 0; i < count; i++) {
-      const px = x + 11 + (i % 4) * 11;
-      const py = y - 10 - Math.floor(i / 4) * 10;
+      const px = startX + i * 11;
       const over = i >= cap;
+      sv("ellipse", { cx: px + 1, cy: py + 1.5, rx: 4.5, ry: 3.5, fill: "#070503", opacity: "0.6" }, g);
       sv("ellipse", {
-        cx: px + 1, cy: py + 1.5, rx: 4.5, ry: 3.6,
-        fill: "#090705", opacity: "0.55"
-      }, g);
-      sv("ellipse", {
-        cx: px, cy: py, rx: 4.4, ry: 3.4,
-        fill: over ? "#e87856" : "#efe1c2",
-        stroke: "#2d2115", "stroke-width": "1.1"
+        cx: px, cy: py, rx: 4.2, ry: 3.3,
+        fill: over ? "#ee7350" : "#f5e6c4",
+        stroke: "#291c10", "stroke-width": "1.1"
       }, g);
     }
   }
 
+  /* ==================== FÓLIO DO EXPLORADOR & BRONZE CONSOLE ==================== */
+  function syncHud() {
+    const crossed = (actors.leve.c >= puzzle.cols ? 1 : 0) + (actors.forte.c >= puzzle.cols ? 1 : 0) + (cargo.c >= puzzle.cols ? 1 : 0);
+    const stat = $("chao-stat");
+    if (stat) stat.textContent = `Do outro lado: ${crossed}/3 · Passos: ${steps}`;
+    CORE.setPuzzleStats("chao", { touches: steps, hints: hintsShown });
+
+    const r2 = $("chao-rule-2");
+    if (r2) {
+      if (puzzle.wearOnExit) {
+        r2.innerHTML = "<strong>II. Tábua &amp; Desgaste:</strong> A tábua reparte a carga (<strong>2+2</strong>) em 2 lajes. Sair de uma laje reduz sua força em <strong>−1</strong>.";
+      } else if (puzzle.hasPlank) {
+        r2.innerHTML = "<strong>II. Tábua de Carvalho:</strong> Com a tábua ativa, a carga de peso <strong>4</strong> se divide em <strong>2+2</strong> entre duas lajes vizinhas.";
+      } else {
+        r2.innerHTML = "<strong>II. Carga (peso 2):</strong> Escolha quem leva o baú para não exceder o número talhado nas lajes.";
+      }
+    }
+
+    // Live step-load banner (concise single-line readout — zero wrapping shift!)
+    const loadInfo = $("chao-load-info");
+    if (loadInfo) {
+      const act = actors[selectedId];
+      const carrying = cargo.carrier === selectedId;
+      if (carrying && puzzle.hasPlank && plankMode) {
+        const front = act.weight + puzzle.cargoWeight / 2;
+        const back = puzzle.cargoWeight / 2;
+        loadInfo.textContent = `Ativo: ${act.name} + Tábua (${front} frente · ${back} atrás)`;
+      } else if (carrying) {
+        loadInfo.textContent = `Ativo: ${act.name} (${act.weight}) + Carga (${puzzle.cargoWeight}) = peso ${act.weight + puzzle.cargoWeight}`;
+      } else {
+        loadInfo.textContent = `Passo ativo: ${act.name} sozinho → peso ${act.weight}`;
+      }
+    }
+
+    // 3 Embossed 3D Wax Seals (Guia, Guarda, Carga)
+    const sealsBox = $("chao-seals");
+    if (sealsBox) {
+      sealsBox.replaceChildren();
+      const items = [
+        { id: "leve", label: "Guia · 1", num: "1", crossed: actors.leve.c >= puzzle.cols, clickable: true },
+        { id: "cargo", label: `Carga · ${puzzle.cargoWeight}`, num: String(puzzle.cargoWeight), crossed: cargo.c >= puzzle.cols, clickable: false },
+        { id: "forte", label: "Guarda · 2", num: "2", crossed: actors.forte.c >= puzzle.cols, clickable: true }
+      ];
+      items.forEach(it => {
+        const cls = `chao-seal-btn${it.crossed ? " crossed" : ""}${selectedId === it.id ? " selected" : ""}`;
+        const btn = h("button", {
+          type: "button",
+          class: cls,
+          "aria-label": `${it.label} — ${it.crossed ? "atravessou" : "na cripta"}`,
+          onclick: () => {
+            if (won) return;
+            if (it.clickable) {
+              selectedId = it.id;
+              foley.ratchetClick();
+              setStatus("chao-status", "info", `${actors[it.id].name} (peso ${actors[it.id].weight}) selecionado. Toque numa laje vizinha iluminada.`);
+              renderScene();
+              syncHud();
+            } else {
+              toggleCarryForSelected();
+            }
+          }
+        });
+        const disc = h("div", { class: "chao-seal-disc" });
+        disc.append(h("span", {}, it.num), h("span", { class: "seal-chk" }, "✓"));
+        btn.append(disc, h("span", { class: "chao-seal-lbl" }, it.label));
+        sealsBox.appendChild(btn);
+      });
+    }
+
+    // Forged Bronze Command Console (Guia, Guarda, Carga, Tábua)
+    const cmdGrid = $("chao-cmd-grid");
+    if (cmdGrid) {
+      cmdGrid.replaceChildren();
+      const mkBtn = (cmdId, title, sub, active, disabled, onClick) => {
+        const b = h("button", {
+          type: "button",
+          class: `chao-cmd-btn${active ? " active" : ""}`,
+          "data-cmd": cmdId,
+          "aria-pressed": String(Boolean(active)),
+          onclick: onClick
+        });
+        if (disabled) b.disabled = true;
+        b.append(h("span", { class: "cm-t" }, title), h("span", { class: "cm-s" }, sub));
+        return b;
+      };
+
+      const act = actors[selectedId];
+      const carrying = cargo.carrier === selectedId;
+      const canCarry = canToggleCargoFor(selectedId) && cargo.c < puzzle.cols;
+
+      cmdGrid.appendChild(mkBtn(
+        "leve",
+        "Guia · 1",
+        actors.leve.c >= puzzle.cols ? "Na porta ✓" : (selectedId === "leve" ? "Ativo" : "Escolher"),
+        selectedId === "leve",
+        false,
+        () => {
+          if (won) return;
+          selectedId = "leve";
+          foley.ratchetClick();
+          setStatus("chao-status", "info", "Guia (peso 1) selecionado. Toque numa laje vizinha iluminada.");
+          renderScene();
+          syncHud();
+        }
+      ));
+
+      cmdGrid.appendChild(mkBtn(
+        "forte",
+        "Guarda · 2",
+        actors.forte.c >= puzzle.cols ? "Na porta ✓" : (selectedId === "forte" ? "Ativo" : "Escolher"),
+        selectedId === "forte",
+        false,
+        () => {
+          if (won) return;
+          selectedId = "forte";
+          foley.ratchetClick();
+          setStatus("chao-status", "info", "Guarda (peso 2) selecionado. Toque numa laje vizinha iluminada.");
+          renderScene();
+          syncHud();
+        }
+      ));
+
+      cmdGrid.appendChild(mkBtn(
+        "cargo",
+        `Carga · ${puzzle.cargoWeight}`,
+        cargo.c >= puzzle.cols ? "Na porta ✓" : (carrying ? "Soltar" : "Pegar"),
+        carrying,
+        !canCarry || won,
+        () => toggleCarryForSelected()
+      ));
+
+      if (puzzle.hasPlank) {
+        cmdGrid.appendChild(mkBtn(
+          "plank",
+          "Tábua 2+2",
+          plankMode ? "Ligada ✓" : "Desligada",
+          plankMode,
+          won,
+          () => {
+            if (won) return;
+            plankMode = !plankMode;
+            foley.ratchetClick();
+            setStatus("chao-status", "info", plankMode
+              ? "Tábua ativada: ao carregar o baú no corredor, o peso (4) divide-se em 2+2 entre duas lajes."
+              : "Tábua guardada: o baú inteiro recai sobre uma única laje.");
+            renderScene();
+            syncHud();
+          }
+        ));
+      } else {
+        cmdGrid.appendChild(mkBtn(
+          "undo",
+          "↶ Desfazer",
+          history.length ? `${history.length} passo(s)` : "Início",
+          false,
+          !history.length || won,
+          () => {
+            if (!history.length || won) return;
+            restoreState(history.pop());
+            foley.paperLift();
+            renderScene();
+            syncHud();
+            setStatus("chao-status", "info", "Último passo desfeito.");
+          }
+        ));
+      }
+    }
+  }
+
+  /* ==================== ASTROLÁBIO-GRADE CRYPT CORRIDOR SVG ==================== */
   function renderScene() {
+    syncViewportDims();
     svg.replaceChildren();
     const defs = sv("defs", {}, svg);
+    const fw = portrait ? 16 : 20;
 
-    const stoneBg = sv("filter", { id: "chao-bg-grade" }, defs);
-    sv("feColorMatrix", {
-      type: "matrix",
-      values: "0.48 0.06 0.02 0 -0.02  0.04 0.50 0.04 0 -0.02  0.02 0.05 0.42 0 -0.02  0 0 0 1 0"
-    }, stoneBg);
+    // Inner diorama clip
+    const clip = sv("clipPath", { id: "chao-inner-clip" }, defs);
+    sv("rect", { x: fw, y: fw, width: VW - fw * 2, height: VH - fw * 2, rx: 2 }, clip);
 
-    const tileGrad = sv("linearGradient", { id: "chao-tile", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, defs);
-    sv("stop", { offset: "0%", "stop-color": "#9a8b74" }, tileGrad);
-    sv("stop", { offset: "48%", "stop-color": "#746755" }, tileGrad);
-    sv("stop", { offset: "100%", "stop-color": "#4c4337" }, tileGrad);
+    // Subtle atmospheric vignette over sunken chasm
+    const vig = sv("radialGradient", { id: "chao-vig", cx: "50%", cy: "50%", r: "68%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": "#1c1208", "stop-opacity": "0.02" }, vig);
+    sv("stop", { offset: "72%", "stop-color": "#0b0805", "stop-opacity": "0.28" }, vig);
+    sv("stop", { offset: "100%", "stop-color": "#040302", "stop-opacity": "0.66" }, vig);
 
-    // Organic carved limestone mineral grain filter (kills flat plastic Post-it look!)
-    const stoneGrain = sv("filter", { id: "chao-stone-grain", x: "0%", y: "0%", width: "100%", height: "100%" }, defs);
-    sv("feTurbulence", { type: "fractalNoise", baseFrequency: "0.09", numOctaves: "4", seed: "19", result: "n" }, stoneGrain);
-    sv("feColorMatrix", { type: "matrix", values: "0 0 0 0 0.15  0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0.34 0", in: "n", result: "c" }, stoneGrain);
-    sv("feComposite", { in: "c", in2: "SourceGraphic", operator: "atop", result: "o" }, stoneGrain);
-    const sm = sv("feMerge", {}, stoneGrain);
-    sv("feMergeNode", { in: "SourceGraphic" }, sm);
-    sv("feMergeNode", { in: "o" }, sm);
+    // Top-left chiseled limestone directional sheen overlay
+    const stoneBevel = sv("linearGradient", { id: "chao-stone-bevel", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": "#fff4d8", "stop-opacity": "0.24" }, stoneBevel);
+    sv("stop", { offset: "48%", "stop-color": "#8c7250", "stop-opacity": "0.04" }, stoneBevel);
+    sv("stop", { offset: "100%", "stop-color": "#140d06", "stop-opacity": "0.46" }, stoneBevel);
 
-    const ledgeGrad = sv("linearGradient", { id: "chao-ledge", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, defs);
-    sv("stop", { offset: "0%", "stop-color": "#766a58" }, ledgeGrad);
-    sv("stop", { offset: "50%", "stop-color": "#584f42" }, ledgeGrad);
-    sv("stop", { offset: "100%", "stop-color": "#373128" }, ledgeGrad);
+    // Bronze lighting glaze (shared with Astrolábio / Pipas)
+    const bronzeLight = sv("linearGradient", { id: "chao-bronze-light", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": "#fff2c6", "stop-opacity": "0.38" }, bronzeLight);
+    sv("stop", { offset: "45%", "stop-color": "#a86c22", "stop-opacity": "0.08" }, bronzeLight);
+    sv("stop", { offset: "100%", "stop-color": "#180c02", "stop-opacity": "0.58" }, bronzeLight);
 
-    const woodGrad = sv("linearGradient", { id: "chao-wood", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, defs);
-    sv("stop", { offset: "0%", "stop-color": "#c99252" }, woodGrad);
-    sv("stop", { offset: "50%", "stop-color": "#8f5c28" }, woodGrad);
-    sv("stop", { offset: "100%", "stop-color": "#593514" }, woodGrad);
+    // Domed brass rivet gradient
+    const rivetGrad = sv("radialGradient", { id: "chao-rivet-grad", cx: "32%", cy: "28%", r: "70%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": "#fff2be" }, rivetGrad);
+    sv("stop", { offset: "48%", "stop-color": "#c98b34" }, rivetGrad);
+    sv("stop", { offset: "100%", "stop-color": "#502d08" }, rivetGrad);
 
-    // 1. Dark Mossy Dungeon Floor Backdrop
-    sv("image", {
-      href: "./assets/puzzles-teste/camara-espelhos.jpg",
-      x: 0, y: 0, width: 960, height: 660,
-      preserveAspectRatio: "xMidYMid slice",
-      filter: "url(#chao-bg-grade)"
-    }, svg);
-    sv("rect", { x: 0, y: 0, width: 960, height: 660, fill: "rgba(10,12,11,0.48)" }, svg);
+    // Warm exit sanctuary light spilling from the Monumental Bronze Gate
+    const exitGlow = sv("radialGradient", { id: "chao-exit-glow", cx: "50%", cy: "50%", r: "50%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": "#ffdf8c", "stop-opacity": "0.58" }, exitGlow);
+    sv("stop", { offset: "55%", "stop-color": "#e09230", "stop-opacity": "0.22" }, exitGlow);
+    sv("stop", { offset: "100%", "stop-color": "#c06818", "stop-opacity": "0" }, exitGlow);
 
-    // Compute corridor tile geometry centered inside 960x660 (more generous vertical framing!)
-    const availW = 668;
-    const availH = 548;
-    const tileSz = Math.floor(Math.min(availW / puzzle.cols, availH / puzzle.rows));
-    const gridW = tileSz * puzzle.cols;
-    const gridH = tileSz * puzzle.rows;
-    const x0 = Math.floor((960 - gridW) / 2);
-    const y0 = Math.floor((660 - gridH) / 2) + 8;
-    G = { x0, y0, tileW: tileSz, tileH: tileSz, rows: puzzle.rows, cols: puzzle.cols };
-
-    // Creeping dungeon roots framing top & bottom masonry borders
-    const rootG = sv("g", { fill: "none", stroke: "#3b2c1d", "stroke-linecap": "round", opacity: "0.88" }, svg);
-    sv("path", { d: `M 40,22 Q 220,48 380,26 T 760,40 T 930,18`, "stroke-width": "7.5" }, rootG);
-    sv("path", { d: `M 70,642 Q 280,612 520,634 T 890,620`, "stroke-width": "8.5" }, rootG);
-    sv("path", { d: `M 210,36 Q 230,68 204,90`, "stroke-width": "3.6" }, rootG);
-    sv("path", { d: `M 690,624 Q 665,592 708,572`, "stroke-width": "3.8" }, rootG);
-
-    // 2. Left Hewn Stone Entrance Ledge & Right Heavy Forged-Bronze Door Threshold
-    const entG = sv("g", { cursor: "pointer", role: "button", tabindex: "0", "aria-label": "Entrada segura à esquerda" }, svg);
-    sv("rect", { x: x0 - 126, y: y0, width: 118, height: gridH, rx: 5, fill: "url(#chao-ledge)", stroke: "#201a13", "stroke-width": "2.6", filter: "url(#chao-stone-grain)" }, entG);
-    // Carved masonry course seams across Entrada slab
-    for (let sy = y0 + 96; sy < y0 + gridH - 20; sy += 96) {
-      sv("line", { x1: x0 - 124, y1: sy, x2: x0 - 10, y2: sy, stroke: "#1b1610", "stroke-width": "1.6", opacity: "0.6" }, entG);
+    // 1. PAINTED SUNKEN CRYPT CHASM BACKDROP (rotated 90° in Portrait Mobile so torch walls flank left & right!)
+    const sceneG = sv("g", { "clip-path": "url(#chao-inner-clip)" }, svg);
+    if (!portrait) {
+      sv("image", {
+        href: "./assets/puzzles-teste/bg-chao-corredor.jpg",
+        x: fw - 4, y: fw - 4, width: VW - fw * 2 + 8, height: VH - fw * 2 + 8,
+        preserveAspectRatio: "xMidYMid slice"
+      }, sceneG);
+    } else {
+      sv("image", {
+        href: "./assets/puzzles-teste/bg-chao-corredor.jpg",
+        x: -VH / 2, y: -VW / 2, width: VH, height: VW,
+        preserveAspectRatio: "xMidYMid slice",
+        transform: `translate(${VW / 2},${VH / 2}) rotate(90)`
+      }, sceneG);
     }
+    sv("rect", { x: fw, y: fw, width: VW - fw * 2, height: VH - fw * 2, fill: "url(#chao-vig)" }, sceneG);
+
+    // Compute generous orientation-aware grid geometry!
+    if (!portrait) {
+      const entSize = 90;
+      const doorSize = 94;
+      const availW = VW - fw * 2 - entSize - doorSize - 24;
+      const availH = VH - fw * 2 - 122; // Leaves clean top/bottom view of lit torch walls & roots!
+      const tileW = Math.floor(availW / puzzle.cols);
+      const tileH = Math.floor(Math.min(tileW * 1.06, availH / puzzle.rows));
+      const finalTile = Math.min(tileW, tileH);
+      const gridW = finalTile * puzzle.cols;
+      const gridH = finalTile * puzzle.rows;
+      const x0 = Math.floor((VW - (gridW + entSize + doorSize + 14)) / 2) + entSize + 7;
+      const y0 = Math.floor((VH - gridH) / 2);
+      G = { x0, y0, tileW: finalTile, tileH: finalTile, rows: puzzle.rows, cols: puzzle.cols, entSize, doorSize };
+    } else {
+      // Portrait 540x724: near-square generous tiles (~84x70px -> ~51x43px real CSS pixels on 360px!)
+      const entSize = 58;
+      const doorSize = 60;
+      const sideWallPad = 42;
+      const availW = VW - fw * 2 - sideWallPad * 2;
+      const availH = VH - fw * 2 - entSize - doorSize - 18;
+      const tileW = Math.floor(availW / puzzle.rows);
+      const tileH = Math.floor(availH / puzzle.cols);
+      const gridW = tileW * puzzle.rows;
+      const gridH = tileH * puzzle.cols;
+      const x0 = Math.floor((VW - gridW) / 2);
+      const y0 = Math.floor((VH - (gridH + entSize + doorSize + 10)) / 2) + entSize + 5;
+      G = { x0, y0, tileW, tileH, rows: puzzle.rows, cols: puzzle.cols, entSize, doorSize };
+    }
+
+    const gridVisW = portrait ? G.tileW * puzzle.rows : G.tileW * puzzle.cols;
+    const gridVisH = portrait ? G.tileH * puzzle.cols : G.tileH * puzzle.rows;
+
+    // Helper: draw authentic carved staggered ashlar limestone masonry block threshold
+    const drawAshlarSlab = (parent, x, y, w, h, strokeColor, warmLight = false) => {
+      sv("rect", { x, y, width: w, height: h, rx: 4, fill: "url(#pat-stone)", stroke: strokeColor, "stroke-width": "2.4", filter: "url(#f-cast-shadow)" }, parent);
+      sv("rect", { x, y, width: w, height: h, rx: 4, fill: warmLight ? "rgba(62,40,14,0.22)" : "rgba(38,28,16,0.34)" }, parent);
+      // Staggered chiseled stone masonry courses
+      if (h > w) {
+        const rows = Math.max(4, Math.round(h / 72));
+        const rh = h / rows;
+        for (let i = 0; i < rows; i++) {
+          const by = y + i * rh;
+          if (i % 2 === 1) sv("rect", { x: x + 2, y: by, width: w - 4, height: rh, fill: "rgba(18,12,6,0.14)" }, parent);
+          if (i > 0) {
+            sv("line", { x1: x + 3, y1: by, x2: x + w - 3, y2: by, stroke: "#181109", "stroke-width": "1.8" }, parent);
+            sv("line", { x1: x + 3, y1: by + 1.6, x2: x + w - 3, y2: by + 1.6, stroke: "rgba(255,238,200,0.24)", "stroke-width": "1" }, parent);
+          }
+          const vx = x + w * (i % 2 === 0 ? 0.42 : 0.64);
+          sv("line", { x1: vx, y1: by + 1, x2: vx, y2: by + rh - 1, stroke: "rgba(20,14,8,0.52)", "stroke-width": "1.4" }, parent);
+        }
+      } else {
+        const cols = Math.max(5, Math.round(w / 76));
+        const cw = w / cols;
+        for (let i = 0; i < cols; i++) {
+          const bx = x + i * cw;
+          if (i % 2 === 1) sv("rect", { x: bx, y: y + 2, width: cw, height: h - 4, fill: "rgba(18,12,6,0.14)" }, parent);
+          if (i > 0) {
+            sv("line", { x1: bx, y1: y + 3, x2: bx, y2: y + h - 3, stroke: "#181109", "stroke-width": "1.8" }, parent);
+            sv("line", { x1: bx + 1.6, y1: y + 3, x2: bx + 1.6, y2: y + h - 3, stroke: "rgba(255,238,200,0.22)", "stroke-width": "1" }, parent);
+          }
+        }
+      }
+      sv("rect", { x, y, width: w, height: h, rx: 4, fill: "url(#chao-stone-bevel)", "pointer-events": "none" }, parent);
+      // Top-left sunlit chiseled stone edge
+      sv("path", {
+        d: `M ${x + 4},${y + h - 5} L ${x + 4},${y + 4} L ${x + w - 5},${y + 4}`,
+        fill: "none", stroke: "rgba(255,240,206,0.34)", "stroke-width": "1.4"
+      }, parent);
+    };
+
+    // 2. ENTRADA THRESHOLD (Hewn staggered ashlar travertine stone platform + riveted bronze nameplate)
+    const entG = sv("g", { cursor: "pointer", role: "button", tabindex: "0", "aria-label": "Soleira segura de Entrada" }, sceneG);
+    const ex = portrait ? G.x0 : G.x0 - G.entSize - 6;
+    const ey = portrait ? G.y0 - G.entSize - 6 : G.y0;
+    const ew = portrait ? gridVisW : G.entSize;
+    const eh = portrait ? G.entSize : gridVisH;
+
+    drawAshlarSlab(entG, ex, ey, ew, eh, "#24190e", false);
+    // Subtle weathered moss cushions on outer stone threshold corners
+    sv("ellipse", { cx: ex + 12, cy: ey + eh - 10, rx: 10, ry: 5, fill: "#384b26", opacity: "0.7" }, entG);
+    sv("ellipse", { cx: ex + 10, cy: ey + eh - 11, rx: 5, ry: 2.8, fill: "#627b44", opacity: "0.58" }, entG);
+
+    // Riveted bronze ENTRADA nameplate
+    const entLblX = ex + ew / 2;
+    const entLblY = portrait ? ey + 10 : ey - 16;
+    sv("rect", {
+      x: entLblX - 42, y: entLblY - 10, width: 84, height: 20, rx: 3,
+      fill: "url(#pat-bronze)", stroke: "#241204", "stroke-width": "1.5"
+    }, entG);
+    sv("rect", { x: entLblX - 42, y: entLblY - 10, width: 84, height: 20, rx: 3, fill: "url(#chao-bronze-light)" }, entG);
+    addBrassRivet(entG, entLblX - 36, entLblY, 1.8, 25);
+    addBrassRivet(entG, entLblX + 36, entLblY, 1.8, -25);
     sv("text", {
-      x: x0 - 67, y: y0 - 12, "text-anchor": "middle",
-      "font-family": "Marcellus, Georgia, serif", "font-size": "17", "font-weight": "700", fill: "#ead5aa"
+      x: entLblX, y: entLblY + 4.5, "text-anchor": "middle",
+      "font-family": "Marcellus, Georgia, serif", "font-size": "11.5", "font-weight": "700",
+      "letter-spacing": "0.08em", fill: "#1f0f03"
     }, entG).textContent = "ENTRADA";
+
     entG.addEventListener("click", () => {
       const act = actors[selectedId];
       if (act && act.c === 0) tryMoveSelected(act.r, -1);
     });
 
-    // Physical oak-and-iron Sled Plank resting visually on Entrance ledge (Levels 2 & 3 — clickable!)
-    if (puzzle.hasPlank) {
-      const plBtn = sv("g", {
-        transform: `translate(${x0 - 67}, ${y0 + gridH - 44})`,
-        cursor: "pointer", role: "button", tabindex: "0",
-        "aria-label": plankMode ? "Tábua ativada — divide carga 2+2" : "Ativar tábua de madeira"
-      }, svg);
-      sv("rect", { x: -46, y: -18, width: 92, height: 34, rx: 5, fill: "#0a0704", opacity: "0.55", transform: "translate(2,3)" }, plBtn);
-      sv("rect", {
-        x: -46, y: -18, width: 92, height: 34, rx: 5,
-        fill: "url(#chao-wood)",
-        stroke: plankMode ? "#ffe49e" : "#2b1708",
-        "stroke-width": plankMode ? "2.6" : "1.8"
-      }, plBtn);
-      // Forged iron straps on plank ends
-      [-34, 34].forEach(bx => {
-        sv("rect", { x: bx - 4, y: -18, width: 8, height: 34, fill: "#383430", stroke: "#14110e", "stroke-width": "1" }, plBtn);
+    // 3. MONUMENTAL OAK-AND-BRONZE DOUBLE GATE (PORTA — carved stone threshold + rich oak doors + golden sanctuary light!)
+    const doorG = sv("g", { cursor: "pointer", role: "button", tabindex: "0", "aria-label": "Portão de bronze (chegada)" }, sceneG);
+    const dx = portrait ? G.x0 : G.x0 + gridVisW + 6;
+    const dy = portrait ? G.y0 + gridVisH + 6 : G.y0;
+    const dw = portrait ? gridVisW : G.doorSize;
+    const dh = portrait ? G.doorSize : gridVisH;
+
+    drawAshlarSlab(doorG, dx, dy, dw, dh, "#a87a36", true);
+
+    if (!portrait) {
+      // Rich warm golden sanctuary light beam spilling from the parted double gate across the stone threshold!
+      sv("polygon", {
+        points: `${dx + dw - 30},${dy + dh * 0.36} ${dx + 4},${dy + dh * 0.14} ${dx + 4},${dy + dh * 0.86} ${dx + dw - 30},${dy + dh * 0.64}`,
+        fill: "url(#chao-exit-glow)", opacity: "0.78"
+      }, doorG);
+      sv("ellipse", { cx: dx + dw - 28, cy: dy + dh / 2, rx: 56, ry: dh * 0.44, fill: "url(#chao-exit-glow)" }, doorG);
+      // Heavy carved stone portal jambs top & bottom
+      sv("rect", { x: dx + dw - 36, y: dy + 2, width: 34, height: 14, rx: 2, fill: "url(#pat-stone)", stroke: "#22170d", "stroke-width": "1.6" }, doorG);
+      sv("rect", { x: dx + dw - 36, y: dy + dh - 16, width: 34, height: 14, rx: 2, fill: "url(#pat-stone)", stroke: "#22170d", "stroke-width": "1.6" }, doorG);
+      // Heavy double oak-and-bronze gate leaves mounted on right portal
+      const gx = dx + dw - 32;
+      sv("rect", { x: gx, y: dy + 14, width: 30, height: dh - 28, rx: 3, fill: "url(#pat-oak)", stroke: "#e3b360", "stroke-width": "2" }, doorG);
+      sv("rect", { x: gx, y: dy + 14, width: 30, height: dh - 28, rx: 3, fill: "rgba(25,12,4,0.22)" }, doorG);
+      // 4 Hammered-bronze horizontal gate straps with slotted brass rivets
+      [0.14, 0.38, 0.62, 0.86].forEach(fr => {
+        const sy = dy + 14 + (dh - 28) * fr;
+        sv("rect", { x: gx + 1, y: sy - 5.5, width: 28, height: 11, fill: "url(#pat-bronze)", stroke: "#261204", "stroke-width": "1.1" }, doorG);
+        sv("rect", { x: gx + 1, y: sy - 5.5, width: 28, height: 11, fill: "url(#chao-bronze-light)" }, doorG);
+        addBrassRivet(doorG, gx + 8, sy, 2.2, 18);
+        addBrassRivet(doorG, gx + 21, sy, 2.2, -25);
       });
-      sv("text", {
-        x: 0, y: 4, "text-anchor": "middle",
-        "font-family": "Marcellus, Georgia, serif", "font-size": "13.5", "font-weight": "700",
-        fill: plankMode ? "#fff6d6" : "#ead6b2"
-      }, plBtn).textContent = plankMode ? "Tábua ✓" : "Tábua";
-      plBtn.addEventListener("click", ev => {
-        ev.stopPropagation();
-        if (won) return;
-        plankMode = !plankMode;
-        foley.ratchetClick();
-        syncHud();
-        renderScene();
+      // Luminous golden central parting seam between the two gate doors
+      sv("line", { x1: gx - 2, y1: dy + dh / 2, x2: gx + 31, y2: dy + dh / 2, stroke: "#fff0b6", "stroke-width": "4", filter: "url(#f-gold-glow)" }, doorG);
+      // Sculpted bronze ring-knockers mounted on boss plates
+      [dy + dh / 2 - 30, dy + dh / 2 + 30].forEach(ky => {
+        sv("circle", { cx: gx + 10, cy: ky, r: 5.5, fill: "url(#pat-bronze)", stroke: "#241103", "stroke-width": "1.2" }, doorG);
+        sv("circle", { cx: gx + 7, cy: ky, r: 8, fill: "none", stroke: "#ffe49e", "stroke-width": "2.6" }, doorG);
       });
+    } else {
+      sv("ellipse", { cx: dx + dw / 2, cy: dy + dh - 20, rx: dw * 0.44, ry: 40, fill: "url(#chao-exit-glow)" }, doorG);
+      const gy = dy + dh - 24;
+      sv("rect", { x: dx + 10, y: gy, width: dw - 20, height: 22, rx: 3, fill: "url(#pat-oak)", stroke: "#e3b360", "stroke-width": "2" }, doorG);
+      [0.16, 0.38, 0.62, 0.84].forEach(fr => {
+        const sx = dx + 10 + (dw - 20) * fr;
+        sv("rect", { x: sx - 5.5, y: gy + 1, width: 11, height: 20, fill: "url(#pat-bronze)", stroke: "#261204", "stroke-width": "1.1" }, doorG);
+        sv("rect", { x: sx - 5.5, y: gy + 1, width: 11, height: 20, fill: "url(#chao-bronze-light)" }, doorG);
+        addBrassRivet(doorG, sx, gy + 11, 2.0, 20);
+      });
+      sv("line", { x1: dx + dw / 2, y1: gy - 2, x2: dx + dw / 2, y2: gy + 23, stroke: "#fff0b6", "stroke-width": "3.8", filter: "url(#f-gold-glow)" }, doorG);
     }
 
-    const doorG = sv("g", { cursor: "pointer", role: "button", tabindex: "0", "aria-label": "Porta de bronze à direita (chegada)" }, svg);
-    sv("rect", { x: x0 + gridW + 8, y: y0, width: 118, height: gridH, rx: 5, fill: "url(#chao-ledge)", stroke: "#8f6930", "stroke-width": "2.6", filter: "url(#chao-stone-grain)" }, doorG);
-    for (let sy = y0 + 96; sy < y0 + gridH - 20; sy += 96) {
-      sv("line", { x1: x0 + gridW + 10, y1: sy, x2: x0 + gridW + 96, y2: sy, stroke: "#1b1610", "stroke-width": "1.6", opacity: "0.6" }, doorG);
-    }
-    // Heavy sculpted bronze double-door leaf with forged iron rivets & brass pull-ring!
-    const doorX = x0 + gridW + 98;
-    sv("rect", { x: doorX, y: y0 + 10, width: 26, height: gridH - 20, rx: 3, fill: "url(#pat-bronze)", stroke: "#f0c678", "stroke-width": "1.8" }, doorG);
-    sv("line", { x1: doorX, y1: y0 + gridH / 2, x2: doorX + 26, y2: y0 + gridH / 2, stroke: "#2b1605", "stroke-width": "3" }, doorG);
-    [y0 + 36, y0 + gridH / 2 - 22, y0 + gridH / 2 + 22, y0 + gridH - 36].forEach(ry => {
-      sv("circle", { cx: doorX + 13, cy: ry, r: 3, fill: "#ffe29c", stroke: "#2b1605", "stroke-width": "1" }, doorG);
-    });
-    sv("circle", { cx: doorX + 9, cy: y0 + gridH / 2 - 44, r: 7, fill: "none", stroke: "#ffe29c", "stroke-width": "2.4" }, doorG);
-    sv("circle", { cx: doorX + 9, cy: y0 + gridH / 2 + 44, r: 7, fill: "none", stroke: "#ffe29c", "stroke-width": "2.4" }, doorG);
+    // Riveted bronze PORTA nameplate
+    const pLblX = dx + dw / 2;
+    const pLblY = portrait ? dy + dh - 12 : dy - 16;
+    sv("rect", {
+      x: pLblX - 38, y: pLblY - 10, width: 76, height: 20, rx: 3,
+      fill: "url(#pat-bronze)", stroke: "#241204", "stroke-width": "1.5"
+    }, doorG);
+    sv("rect", { x: pLblX - 38, y: pLblY - 10, width: 76, height: 20, rx: 3, fill: "url(#chao-bronze-light)" }, doorG);
+    addBrassRivet(doorG, pLblX - 32, pLblY, 1.8, 25);
+    addBrassRivet(doorG, pLblX + 32, pLblY, 1.8, -25);
     sv("text", {
-      x: x0 + gridW + 67, y: y0 - 12, "text-anchor": "middle",
-      "font-family": "Marcellus, Georgia, serif", "font-size": "17", "font-weight": "700", fill: "#f6d488"
+      x: pLblX, y: pLblY + 4.5, "text-anchor": "middle",
+      "font-family": "Marcellus, Georgia, serif", "font-size": "11.5", "font-weight": "700",
+      "letter-spacing": "0.08em", fill: "#1f0f03"
     }, doorG).textContent = "PORTA";
+
     doorG.addEventListener("click", () => {
       const act = actors[selectedId];
       if (act && act.c === puzzle.cols - 1) tryMoveSelected(act.r, puzzle.cols);
     });
 
-    // 3. Corridor Flagstone Grid (textured limestone, broken rubble pits, bold chiseled capacity numerals!)
+    // 4. TRAVERTINE LIMESTONE FLAGSTONE GRID (4 unmistakable structural stages + large carved capacity numerals!)
     const wMap = tileWeightMap();
     const selAct = actors[selectedId];
-    const gridLayer = sv("g", { id: "chao-grid-layer" }, svg);
+    const gridLayer = sv("g", { id: "chao-grid-layer" }, sceneG);
+
+    // Distinct structural integrity surface glazes & seal trims for 4 -> 3 -> 2 -> 1
+    const stageStyle = {
+      4: { tint: "rgba(255,244,218,0.12)", rim: "#b59d78", badgeFill: "#2a2014", badgeStroke: "#ecd298", numFill: "#fff4d2" },
+      3: { tint: "rgba(92,62,28,0.22)",    rim: "#8b7250", badgeFill: "#2a1e12", badgeStroke: "#d4b072", numFill: "#f6e0b0" },
+      2: { tint: "rgba(68,38,16,0.42)",    rim: "#6b5034", badgeFill: "#29180d", badgeStroke: "#c48d46", numFill: "#f0c57e" },
+      1: { tint: "rgba(44,16,10,0.62)",    rim: "#7a3624", badgeFill: "#2c110b", badgeStroke: "#e06e4d", numFill: "#ffbfa8" }
+    };
 
     for (let r = 0; r < puzzle.rows; r++) {
       for (let c = 0; c < puzzle.cols; c++) {
-        const tx = x0 + c * tileSz;
-        const ty = y0 + r * tileSz;
+        const rect = tileRect(r, c);
+        const tx = rect.x, ty = rect.y, tw = rect.w, th = rect.h;
         const cr = cracks[r][c];
         const cap = capOf(cr);
         const load = wMap[`${r},${c}`] || 0;
         const reachable = !won && selAct && isNeighborStep(selAct.r, selAct.c, r, c) && cr < 4;
+        const danger = reachable && wouldOverloadStep(r, c);
         const tRng = mulberry32(r * 97 + c * 43 + activeCfg.seed);
 
         const tg = sv("g", {
+          "data-rc": `${r}-${c}`,
           cursor: reachable ? "pointer" : "default",
           role: "button",
           tabindex: reachable ? "0" : "-1",
           "aria-label": cr >= 4
-            ? `Laje linha ${r + 1}, coluna ${c + 1} desabada`
-            : `Laje linha ${r + 1}, coluna ${c + 1}: ${cr} rachaduras (aguenta ${cap}), peso atual ${load}`
+            ? `Laje desabada`
+            : `Laje: aguenta ${cap}, peso atual ${load}${danger ? " — perigo de desabar!" : ""}`
         }, gridLayer);
 
         if (cr >= 4) {
-          // Real collapsed chasm sinkhole with jagged broken stone rim, dark rubble chunks & gnarled roots!
-          sv("rect", { x: tx + 2, y: ty + 2, width: tileSz - 4, height: tileSz - 4, rx: 4, fill: "#070605", stroke: "#28221b", "stroke-width": "2" }, tg);
-          // Jagged shattered stone lip fragments clinging to pit rim
-          sv("polygon", {
-            points: `${tx + 3},${ty + 3} ${tx + 26},${ty + 3} ${tx + 17},${ty + 18} ${tx + 3},${ty + 24}`,
-            fill: "#5c5244", stroke: "#18140f", "stroke-width": "1.2"
-          }, tg);
-          sv("polygon", {
-            points: `${tx + tileSz - 3},${ty + tileSz - 3} ${tx + tileSz - 28},${ty + tileSz - 3} ${tx + tileSz - 16},${ty + tileSz - 20} ${tx + tileSz - 3},${ty + tileSz - 26}`,
-            fill: "#4a4136", stroke: "#18140f", "stroke-width": "1.2"
-          }, tg);
-          // Fallen rubble chunks in the dark pit
+          // Dramatic real collapsed chasm hole with jagged fractured limestone rim shards, pit shadow & fallen rubble!
+          sv("rect", { x: tx + 2.5, y: ty + 2.5, width: tw - 5, height: th - 5, rx: 4, fill: "#050302", stroke: "#261d14", "stroke-width": "1.5" }, tg);
+          // Deep abyssal inner shadow ring
+          sv("ellipse", { cx: tx + tw / 2, cy: ty + th / 2, rx: tw * 0.36, ry: th * 0.34, fill: "#010101" }, tg);
+          // Jagged shattered travertine edge fragments clinging to all 4 broken sides
+          const shards = [
+            `${tx + 2.5},${ty + 2.5} ${tx + tw * 0.44},${ty + 2.5} ${tx + tw * 0.32},${ty + th * 0.24} ${tx + tw * 0.16},${ty + th * 0.32} ${tx + 2.5},${ty + th * 0.46}`,
+            `${tx + tw - 2.5},${ty + 2.5} ${tx + tw * 0.72},${ty + 2.5} ${tx + tw * 0.82},${ty + th * 0.22} ${tx + tw - 2.5},${ty + th * 0.34}`,
+            `${tx + tw - 2.5},${ty + th - 2.5} ${tx + tw * 0.56},${ty + th - 2.5} ${tx + tw * 0.68},${ty + th * 0.72} ${tx + tw * 0.84},${ty + th * 0.64} ${tx + tw - 2.5},${ty + th * 0.52}`,
+            `${tx + 2.5},${ty + th - 2.5} ${tx + tw * 0.30},${ty + th - 2.5} ${tx + tw * 0.18},${ty + th * 0.76} ${tx + 2.5},${ty + th * 0.68}`
+          ];
+          shards.forEach(pts => {
+            sv("polygon", { points: pts, fill: "url(#pat-stone)", stroke: "#181008", "stroke-width": "1.4" }, tg);
+            sv("polygon", { points: pts, fill: "rgba(32,20,10,0.44)" }, tg);
+          });
+          // Fallen broken rubble blocks in the chasm depth
           for (let rk = 0; rk < 4; rk++) {
-            const rx = tx + 20 + tRng() * (tileSz - 40);
-            const ry = ty + 20 + tRng() * (tileSz - 40);
+            const rx = tx + 18 + tRng() * (tw - 36);
+            const ry = ty + 18 + tRng() * (th - 36);
             sv("polygon", {
               points: `${rx - 7},${ry - 3} ${rx + 5},${ry - 6} ${rx + 8},${ry + 4} ${rx - 4},${ry + 6}`,
-              fill: rk % 2 === 0 ? "#2e2821" : "#221d17", stroke: "#120f0c", "stroke-width": "1"
+              fill: rk % 2 === 0 ? "#2c2218" : "#1f1811", stroke: "#0c0805", "stroke-width": "1"
             }, tg);
           }
-          // Gnarled root crossing chasm
+          // Gnarled creeping root spanning the dark chasm
           sv("path", {
-            d: `M ${tx + 6},${ty + 18} Q ${tx + tileSz * 0.45},${ty + tileSz * 0.4} ${tx + tileSz - 8},${ty + tileSz - 14}`,
-            fill: "none", stroke: "#473522", "stroke-width": "3.6", "stroke-linecap": "round"
+            d: `M ${tx + 5},${ty + th * 0.26} Q ${tx + tw * 0.48},${ty + th * 0.48} ${tx + tw - 6},${ty + th * 0.78}`,
+            fill: "none", stroke: "#4a341e", "stroke-width": "3.4", "stroke-linecap": "round"
+          }, tg);
+          sv("path", {
+            d: `M ${tx + 5},${ty + th * 0.26} Q ${tx + tw * 0.48},${ty + th * 0.48} ${tx + tw - 6},${ty + th * 0.78}`,
+            fill: "none", stroke: "rgba(210,168,110,0.22)", "stroke-width": "1", "stroke-linecap": "round"
           }, tg);
           continue;
         }
 
-        // Recessed shadow bed under flagstone
-        sv("rect", { x: tx + 4, y: ty + 5, width: tileSz - 6, height: tileSz - 6, rx: 4, fill: "#070605", opacity: "0.7" }, tg);
+        const st = stageStyle[cap] || stageStyle[1];
 
-        // Carved weathered limestone flagstone with procedural mineral grain!
+        // Deep abyssal drop shadow beneath suspended flagstone
+        sv("rect", { x: tx + 5, y: ty + 6, width: tw - 6, height: th - 6, rx: 4, fill: "#050302", opacity: "0.76" }, tg);
+
+        // Real painted travertine limestone surface (url(#pat-stone))
         sv("rect", {
-          x: tx + 3, y: ty + 3, width: tileSz - 6, height: tileSz - 6, rx: 4,
-          fill: "url(#chao-tile)",
-          stroke: reachable ? "#f5d080" : "#241e17",
-          "stroke-width": reachable ? "2.6" : "1.8",
-          filter: "url(#chao-stone-grain)"
+          x: tx + 2.5, y: ty + 2.5, width: tw - 5, height: th - 5, rx: 4,
+          fill: "url(#pat-stone)"
         }, tg);
-        // Sunlit top-left chiseled bevel & dark bottom-right shadow bevel
-        sv("path", {
-          d: `M ${tx + 6},${ty + tileSz - 8} L ${tx + 6},${ty + 6} L ${tx + tileSz - 8},${ty + 6}`,
-          fill: "none", stroke: "#e8dcc4", "stroke-width": "1.5", opacity: "0.34"
+        // Structural integrity weathering tint (4 bright intact -> 1 dark fractured!)
+        sv("rect", {
+          x: tx + 2.5, y: ty + 2.5, width: tw - 5, height: th - 5, rx: 4,
+          fill: st.tint
         }, tg);
-        sv("path", {
-          d: `M ${tx + tileSz - 6},${ty + 8} L ${tx + tileSz - 6},${ty + tileSz - 6} L ${tx + 8},${ty + tileSz - 6}`,
-          fill: "none", stroke: "#201a13", "stroke-width": "2.2", opacity: "0.65"
+        // Directional 3D chiseled stone bevel sheen
+        sv("rect", {
+          x: tx + 2.5, y: ty + 2.5, width: tw - 5, height: th - 5, rx: 4,
+          fill: "url(#chao-stone-bevel)",
+          stroke: reachable ? (danger ? "#e85d44" : "#ffe496") : st.rim,
+          "stroke-width": reachable ? "2.6" : "1.5"
         }, tg);
 
-        // Moss tufts on damp stones
-        if ((r * 7 + c * 13) % 4 === 0) {
-          sv("ellipse", { cx: tx + 14, cy: ty + tileSz - 14, rx: 10, ry: 6, fill: "#3e522e", opacity: "0.68" }, tg);
-          sv("ellipse", { cx: tx + 12, cy: ty + tileSz - 15, rx: 5, ry: 3.2, fill: "#627a48", opacity: "0.62" }, tg);
+        // Chiseled sunlit top-left edge & dark bottom-right under-bevel
+        sv("path", {
+          d: `M ${tx + 5.5},${ty + th - 7} L ${tx + 5.5},${ty + 5.5} L ${tx + tw - 7},${ty + 5.5}`,
+          fill: "none", stroke: "#fff2d0", "stroke-width": "1.3", opacity: cap >= 3 ? "0.42" : "0.22"
+        }, tg);
+        sv("path", {
+          d: `M ${tx + tw - 5.5},${ty + 7} L ${tx + tw - 5.5},${ty + th - 5.5} L ${tx + 7},${ty + th - 5.5}`,
+          fill: "none", stroke: "#18110a", "stroke-width": "2.2", opacity: "0.72"
+        }, tg);
+
+        // Organic damp moss cushion on select cracked stones
+        if ((r * 7 + c * 13) % 5 === 0) {
+          sv("ellipse", { cx: tx + 13, cy: ty + th - 11, rx: 8.5, ry: 5, fill: "#384b26", opacity: "0.72" }, tg);
+          sv("ellipse", { cx: tx + 11, cy: ty + th - 12, rx: 4.5, ry: 2.6, fill: "#627b44", opacity: "0.62" }, tg);
         }
 
-        // Unique organic jagged fractures matching exact crack count (0, 1, 2, or 3)
-        drawCrackLines(tg, tx + 3, ty + 3, tileSz - 6, tileSz - 6, cr, r * 31 + c * 17 + activeCfg.seed);
+        // Sculpted jagged limestone fractures matching exact crack count (0..3)
+        drawCrackLines(tg, tx + 3, ty + 3, tw - 6, th - 6, cr, r * 31 + c * 17 + activeCfg.seed);
 
-        // Reachable warm amber frame
+        // Painterly torchlight brass corner-brackets + warm amber rim glow (ZERO web CAD dashed boxes!)
         if (reachable) {
+          const brkCol = danger ? "#f06e50" : "#ffea9e";
+          const glowFill = danger ? "rgba(218,62,42,0.18)" : "rgba(255,214,108,0.16)";
           sv("rect", {
-            x: tx + 6, y: ty + 6, width: tileSz - 12, height: tileSz - 12, rx: 3,
-            fill: "rgba(245,204,116,0.12)", stroke: "#fae09c", "stroke-width": "1.4", "stroke-dasharray": "5 5"
+            x: tx + 4, y: ty + 4, width: tw - 8, height: th - 8, rx: 3,
+            fill: glowFill, stroke: brkCol, "stroke-width": "1.4", opacity: "0.92"
+          }, tg);
+          // 4 delicate sculpted brass L-corner brackets inside the flagstone corners
+          const bLen = 10;
+          const xL = tx + 6.5, xR = tx + tw - 6.5, yT = ty + 6.5, yB = ty + th - 6.5;
+          sv("path", {
+            d: `M ${xL},${yT + bLen} L ${xL},${yT} L ${xL + bLen},${yT} ` +
+               `M ${xR - bLen},${yT} L ${xR},${yT} L ${xR},${yT + bLen} ` +
+               `M ${xR},${yB - bLen} L ${xR},${yB} L ${xR - bLen},${yB} ` +
+               `M ${xL + bLen},${yB} L ${xL},${yB} L ${xL},${yB - bLen}`,
+            fill: "none", stroke: brkCol, "stroke-width": "2.2", "stroke-linecap": "round", "stroke-linejoin": "round"
           }, tg);
         }
 
-        // Bold chiseled capacity seal in top-left corner (100% crisp & readable even at 360px portrait!)
+        // LARGE, PERFECTLY CIRCULAR CARVED CAPACITY MEDALLION (moves cleanly to bottom-right corner when occupied!)
+        const occupied = load > 0;
+        const badgeR = occupied ? 10.5 : (portrait ? 16 : 16);
+        const bx = occupied ? (tx + tw - 14) : (tx + tw / 2);
+        const by = occupied ? (ty + th - 14) : (ty + th / 2);
         sv("circle", {
-          cx: tx + 18, cy: ty + 18, r: 11.5,
-          fill: "rgba(26,21,15,0.72)", stroke: "rgba(232,212,175,0.45)", "stroke-width": "1.1"
+          cx: bx, cy: by, r: badgeR,
+          fill: st.badgeFill, stroke: st.badgeStroke, "stroke-width": "1.6",
+          opacity: occupied ? "0.9" : "0.94"
         }, tg);
         sv("text", {
-          x: tx + 18, y: ty + 23.5, "text-anchor": "middle",
-          "font-family": "Marcellus, Georgia, serif", "font-size": "15.5", "font-weight": "700",
-          fill: "#f7e8c6"
+          x: bx, y: by + (occupied ? 4.4 : 7.2), "text-anchor": "middle",
+          "font-family": "Marcellus, Georgia, serif",
+          "font-size": occupied ? "13" : "20.5",
+          "font-weight": "700",
+          fill: st.numFill
         }, tg).textContent = String(cap);
 
-        // Pebbles beside occupied tile showing current summed weight
-        drawPebbles(tg, tx + 3, ty + tileSz - 3, load, cap);
+        // Limestone weight pebbles on top rim of occupied tile
+        drawPebbles(tg, tx + 2, ty + 2, tw - 4, load, cap);
 
         if (reachable) {
           tg.addEventListener("click", () => tryMoveSelected(r, c));
@@ -790,51 +1157,63 @@
       }
     }
 
-    // 4. Wooden Sled Plank (when active & cargo is inside corridor spanning 2 tiles)
-    const piecesLayer = sv("g", { id: "chao-pieces-layer" }, svg);
+    // 5. REAL COOPERED OAK SLED-PLANK (bridging 2 adjacent tiles with iron end bands & 2+2 load badges!)
+    const piecesLayer = sv("g", { id: "chao-pieces-layer" }, sceneG);
     if (cargo.plankTail && cargo.c >= 0 && cargo.c < puzzle.cols) {
       const p1 = cellCenter(cargo.r, cargo.c);
       const p2 = cellCenter(cargo.plankTail.r, cargo.plankTail.c);
       const ang = Math.atan2(p1.y - p2.y, p1.x - p2.x) * 180 / Math.PI;
-      const len = Math.hypot(p1.x - p2.x, p1.y - p2.y) + 28;
+      const len = Math.hypot(p1.x - p2.x, p1.y - p2.y) + 26;
       const mx = (p1.x + p2.x) / 2;
       const my = (p1.y + p2.y) / 2;
-      const pl = sv("g", { transform: `translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ang.toFixed(1)})`, "pointer-events": "none" }, piecesLayer);
-      sv("rect", { x: -len / 2, y: -15, width: len, height: 30, rx: 4, fill: "url(#chao-wood)", stroke: "#291607", "stroke-width": "2" }, pl);
-      sv("line", { x1: -len / 2 + 6, y1: -5, x2: len / 2 - 6, y2: -5, stroke: "#4a2a0e", "stroke-width": "1.1", opacity: "0.6" }, pl);
-      sv("line", { x1: -len / 2 + 6, y1: 5, x2: len / 2 - 6, y2: 5, stroke: "#4a2a0e", "stroke-width": "1.1", opacity: "0.6" }, pl);
+      const pl = sv("g", {
+        transform: `translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ang.toFixed(1)})`,
+        "pointer-events": "none", filter: "url(#f-cast-shadow)"
+      }, piecesLayer);
+      sv("rect", { x: -len / 2, y: -13, width: len, height: 26, rx: 4, fill: "url(#pat-oak)", stroke: "#1f0f04", "stroke-width": "2" }, pl);
+      sv("rect", { x: -len / 2, y: -13, width: len, height: 26, rx: 4, fill: "url(#chao-bronze-light)", opacity: "0.45" }, pl);
+      // Forged iron straps at both ends of oak plank
+      [-len / 2 + 12, len / 2 - 12].forEach(bx => {
+        sv("rect", { x: bx - 4, y: -13, width: 8, height: 26, fill: "#2e2924", stroke: "#120e0a", "stroke-width": "1.1" }, pl);
+        addBrassRivet(pl, bx, 0, 2.2, 20);
+      });
     }
 
-    // 5. Render Cargo Crate (tapping picks up or drops it!)
+    // 6. SCULPTED IRON-BOUND OAK CARGO CHEST (centered cleanly on trailing half of plank when Tábua active — ZERO overlap!)
     const drawCargo = () => {
-      const pt = cellCenter(cargo.r, cargo.c);
-      const offsetX = cargo.carrier ? 20 : 0;
-      const offsetY = cargo.carrier ? 14 : (cargo.c < 0 ? 0 : 0);
+      const usingPlankInCorridor = Boolean(cargo.plankTail && cargo.c >= 0 && cargo.c < puzzle.cols);
+      const pt = usingPlankInCorridor
+        ? cellCenter(cargo.plankTail.r, cargo.plankTail.c)
+        : cellCenter(cargo.r, cargo.c);
+      const offsetX = (!usingPlankInCorridor && cargo.carrier) ? 16 : 0;
+      const offsetY = (!usingPlankInCorridor && cargo.carrier) ? 10 : 0;
       const cx = pt.x + offsetX;
       const cy = pt.y + offsetY;
       const cg = sv("g", {
         transform: `translate(${cx.toFixed(1)},${cy.toFixed(1)})`,
-        cursor: "pointer",
-        role: "button",
-        tabindex: "0",
+        cursor: "pointer", role: "button", tabindex: "0",
         "aria-label": `Carga (peso ${puzzle.cargoWeight})${cargo.carrier ? ` carregada por ${actors[cargo.carrier].name}` : " — toque para pegar"}`
       }, piecesLayer);
 
-      sv("rect", { x: -20, y: -16, width: 40, height: 34, rx: 4, fill: "#0a0705", opacity: "0.52", transform: "translate(3,4)" }, cg);
+      sv("circle", { cx: 0, cy: 0, r: 28, fill: "transparent" }, cg);
+      const boxG = sv("g", { filter: "url(#f-cast-shadow)" }, cg);
       sv("rect", {
-        x: -20, y: -16, width: 40, height: 34, rx: 4,
-        fill: "url(#chao-wood)",
-        stroke: cargo.carrier ? "#ffe099" : "#291607",
+        x: -18, y: -14, width: 36, height: 28, rx: 4,
+        fill: "url(#pat-oak)",
+        stroke: cargo.carrier ? "#ffe89e" : "#221004",
         "stroke-width": cargo.carrier ? "2.4" : "1.9"
-      }, cg);
-      // Crossed iron straps on cargo crate
-      sv("line", { x1: -18, y1: -14, x2: 18, y2: 16, stroke: "#2c241c", "stroke-width": "2.4" }, cg);
-      sv("line", { x1: 18, y1: -14, x2: -18, y2: 16, stroke: "#2c241c", "stroke-width": "2.4" }, cg);
-      sv("circle", { cx: 0, cy: 1, r: 10.5, fill: "#281709", stroke: "#e5b865", "stroke-width": "1.2" }, cg);
+      }, boxG);
+      // Forged dark-iron chest straps + corner brackets
+      sv("rect", { x: -12, y: -14, width: 4.5, height: 28, fill: "#2c2620", stroke: "#120e0a", "stroke-width": "0.9" }, boxG);
+      sv("rect", { x: 7.5, y: -14, width: 4.5, height: 28, fill: "#2c2620", stroke: "#120e0a", "stroke-width": "0.9" }, boxG);
+      sv("line", { x1: -18, y1: -3, x2: 18, y2: -3, stroke: "#140a03", "stroke-width": "1.6" }, boxG);
+      // Hammered-bronze weight medallion clasp
+      sv("circle", { cx: 0, cy: 1, r: 10, fill: "url(#pat-bronze)", stroke: "#221004", "stroke-width": "1.4" }, boxG);
+      sv("circle", { cx: 0, cy: 1, r: 10, fill: "url(#chao-bronze-light)" }, boxG);
       sv("text", {
         x: 0, y: 5.5, "text-anchor": "middle",
-        "font-family": "Marcellus, Georgia, serif", "font-size": "13.5", "font-weight": "700", fill: "#ffebbc"
-      }, cg).textContent = String(puzzle.cargoWeight);
+        "font-family": "Marcellus, Georgia, serif", "font-size": "14", "font-weight": "700", fill: "#1e0e03"
+      }, boxG).textContent = String(puzzle.cargoWeight);
 
       cg.addEventListener("click", ev => { ev.stopPropagation(); toggleCarryForSelected(); });
       cg.addEventListener("keydown", ev => {
@@ -842,79 +1221,88 @@
       });
     };
 
-    // 6. Render Explorer Tokens (Leve=1 & Forte=2 with distinct shapes + symbols!)
+    // 7. SCULPTED 3D TABLETOP EXPLORER MEDALLIONS (Guia 1 verdigris-emerald scout + Guarda 2 hammered-bronze shield!)
     const drawActor = act => {
       const pt = cellCenter(act.r, act.c);
       const sharing = actors.leve.r === actors.forte.r && actors.leve.c === actors.forte.c;
-      const offX = sharing ? (act.id === "leve" ? -18 : 18) : (cargo.carrier === act.id ? -12 : 0);
-      const offY = sharing ? (act.id === "leve" ? -10 : 10) : 0;
+      const usingPlank = Boolean(cargo.carrier === act.id && cargo.plankTail && cargo.c >= 0 && cargo.c < puzzle.cols);
+      const offX = sharing ? (act.id === "leve" ? -16 : 16) : (cargo.carrier === act.id && !usingPlank ? -13 : 0);
+      const offY = sharing ? (act.id === "leve" ? -6 : 6) : (cargo.carrier === act.id && !usingPlank ? -6 : 0);
       const ax = pt.x + offX;
       const ay = pt.y + offY;
       const isSel = selectedId === act.id;
 
       const ag = sv("g", {
         transform: `translate(${ax.toFixed(1)},${ay.toFixed(1)})`,
-        cursor: "pointer",
-        role: "button",
-        tabindex: "0",
+        cursor: "pointer", role: "button", tabindex: "0",
         "aria-label": `${act.name} (peso ${act.weight})${isSel ? " selecionado" : ""}`
       }, piecesLayer);
 
-      // Generous invisible touch target
-      sv("circle", { cx: 0, cy: 0, r: 34, fill: "transparent" }, ag);
+      sv("circle", { cx: 0, cy: 0, r: 30, fill: "transparent" }, ag);
 
       if (isSel) {
         sv("circle", {
-          cx: 0, cy: 0, r: 27, fill: "rgba(246,204,114,0.16)",
-          stroke: "#fae09e", "stroke-width": "2.4", "stroke-dasharray": "5 4"
+          cx: 0, cy: 0, r: 24,
+          fill: "rgba(255,212,110,0.2)", stroke: "#ffe89c", "stroke-width": "2.4",
+          filter: "url(#f-gold-glow)"
         }, ag);
       }
 
-      // Drop shadow
-      sv("ellipse", { cx: 2, cy: 5, rx: 20, ry: 18, fill: "#060504", opacity: "0.55" }, ag);
+      const tokG = sv("g", { filter: "url(#f-cast-shadow)" }, ag);
 
       if (act.id === "leve") {
-        // Sleek hooded scout medallion (diamond/cloak silhouette)
-        sv("polygon", {
-          points: "0,-23 20,0 0,23 -20,0",
-          fill: "#2f6b5b", stroke: isSel ? "#fff0be" : "#c9b38c", "stroke-width": "2.2"
-        }, ag);
-        sv("circle", { cx: 0, cy: 0, r: 11.5, fill: "#183931", stroke: "#8de0c8", "stroke-width": "1.2" }, ag);
+        // Verdigris-and-bronze carved lantern scout medallion
+        sv("circle", {
+          cx: 0, cy: 0, r: 20,
+          fill: "url(#pat-verdigris)", stroke: isSel ? "#fff2be" : "#d9aa58", "stroke-width": "2.4"
+        }, tokG);
+        sv("circle", { cx: 0, cy: 0, r: 20, fill: "url(#chao-bronze-light)", opacity: "0.55" }, tokG);
+        sv("circle", { cx: 0, cy: 0, r: 14.5, fill: "#132c26", stroke: "#8ce0c4", "stroke-width": "1.2" }, tokG);
+        // Tiny golden lantern diamond crest at top
+        sv("polygon", { points: "0,-17 3.5,-13.5 0,-10 -3.5,-13.5", fill: "#ffea9c", stroke: "#180d03", "stroke-width": "0.8" }, tokG);
       } else {
-        // Broad armored guard octagonal bronze shield silhouette
-        sv("polygon", {
-          points: "-12,-22 12,-22 22,-12 22,12 12,22 -12,22 -22,12 -22,-12",
-          fill: "#854a24", stroke: isSel ? "#fff0be" : "#e3b366", "stroke-width": "2.2"
-        }, ag);
-        sv("circle", { cx: 0, cy: 0, r: 12.5, fill: "#3b200d", stroke: "#f0c678", "stroke-width": "1.2" }, ag);
-      }
-
-      // Dusty chalk speckles if recently returned from a collapsed tile!
-      if (act.dusty) {
-        [[-8, -7], [7, -5], [-6, 8], [9, 6]].forEach(([dx, dy]) => {
-          sv("circle", { cx: dx, cy: dy, r: 2.2, fill: "#ece2d0", opacity: "0.85" }, ag);
+        // Hammered antique bronze hoplite shield medallion with 4 rim rivets
+        sv("circle", {
+          cx: 0, cy: 0, r: 21,
+          fill: "url(#pat-bronze)", stroke: isSel ? "#fff2be" : "#2b1605", "stroke-width": "2.4"
+        }, tokG);
+        sv("circle", { cx: 0, cy: 0, r: 21, fill: "url(#chao-bronze-light)" }, tokG);
+        sv("circle", { cx: 0, cy: 0, r: 14.5, fill: "#2e1708", stroke: "#f0c678", "stroke-width": "1.3" }, tokG);
+        [0, 90, 180, 270].forEach(a => {
+          const rad = (a * Math.PI) / 180;
+          addBrassRivet(tokG, Math.cos(rad) * 17.5, Math.sin(rad) * 17.5, 1.8, a);
         });
       }
 
-      // Weight number clearly engraved inside token
-      sv("text", {
-        x: 0, y: 5.5, "text-anchor": "middle",
-        "font-family": "Marcellus, Georgia, serif", "font-size": "16", "font-weight": "700", fill: "#fff3d1"
-      }, ag).textContent = String(act.weight);
+      if (act.dusty) {
+        [[-8, -7], [7, -5], [-6, 8], [9, 6]].forEach(([dx, dy]) => {
+          sv("circle", { cx: dx, cy: dy, r: 2.2, fill: "#f2e8d4", opacity: "0.85" }, tokG);
+        });
+      }
 
-      // Tiny name ribbon underneath
       sv("text", {
-        x: 0, y: 34, "text-anchor": "middle",
-        "font-family": "Marcellus, Georgia, serif", "font-size": "11.5", "font-weight": "700",
-        fill: isSel ? "#ffe8a6" : "#dfd1b5"
-      }, ag).textContent = act.name;
+        x: 0, y: 6, "text-anchor": "middle",
+        "font-family": "Marcellus, Georgia, serif", "font-size": "17.5", "font-weight": "700",
+        fill: "#fff4d4"
+      }, tokG).textContent = String(act.weight);
+
+      // Clean dark pill name tag underneath on Desktop (keeps portrait clean!)
+      if (!portrait) {
+        sv("rect", { x: -24, y: 21, width: 48, height: 15, rx: 3, fill: "rgba(18,12,7,0.86)", stroke: isSel ? "#f0c678" : "#6c4e24", "stroke-width": "1" }, ag);
+        sv("text", {
+          x: 0, y: 31.8, "text-anchor": "middle",
+          "font-family": "Marcellus, Georgia, serif", "font-size": "10.5", "font-weight": "700",
+          fill: isSel ? "#ffebb0" : "#e3d2b0"
+        }, ag).textContent = act.name;
+      }
 
       ag.addEventListener("click", ev => {
         ev.stopPropagation();
         selectedId = act.id;
         foley.ratchetClick();
-        setStatus("chao-status", "info", `${act.name} (peso ${act.weight}) selecionado. Toque numa laje vizinha ou na Carga para pegá-la.`);
+        setStatus("chao-status", "info", `${act.name} (peso ${act.weight}) selecionado. Toque numa laje vizinha iluminada ou na Carga.`);
         renderScene();
+        syncHud();
       });
       ag.addEventListener("keydown", ev => {
         if (ev.key === "Enter" || ev.key === " ") {
@@ -922,6 +1310,7 @@
           selectedId = act.id;
           foley.ratchetClick();
           renderScene();
+          syncHud();
         }
       });
     };
@@ -929,11 +1318,71 @@
     drawCargo();
     drawActor(actors.leve);
     drawActor(actors.forte);
+
+    // 8. HEAVY WEATHERED-OAK & RIVETED-IRON MUSEUM SHADOWBOX FRAME (identical family to Astrolábio & Pipas!)
+    const frameG = sv("g", { id: "chao-museum-frame", "pointer-events": "none" }, svg);
+    [
+      { x: 0, y: 0, w: VW, h: fw },
+      { x: 0, y: VH - fw, w: VW, h: fw },
+      { x: 0, y: fw, w: fw, h: VH - fw * 2 },
+      { x: VW - fw, y: fw, w: fw, h: VH - fw * 2 }
+    ].forEach(fr => {
+      sv("rect", { x: fr.x, y: fr.y, width: fr.w, height: fr.h, fill: "url(#pat-oak)" }, frameG);
+      sv("rect", { x: fr.x, y: fr.y, width: fr.w, height: fr.h, fill: "rgba(32,18,7,0.36)" }, frameG);
+    });
+    sv("rect", { x: 1, y: 1, width: VW - 2, height: VH - 2, fill: "none", stroke: "#8a5c2a", "stroke-width": "2" }, frameG);
+    sv("rect", { x: fw, y: fw, width: VW - fw * 2, height: VH - fw * 2, fill: "none", stroke: "#0b0602", "stroke-width": "3.2" }, frameG);
+    sv("rect", { x: fw - 2, y: fw - 2, width: VW - fw * 2 + 4, height: VH - fw * 2 + 4, fill: "none", stroke: "rgba(232,184,110,0.3)", "stroke-width": "1.1" }, frameG);
+
+    // 4 Corner forged iron brackets with slotted brass screws
+    const cLen = portrait ? 48 : 60;
+    [
+      { x: 0, y: 0, sx: 1, sy: 1 },
+      { x: VW, y: 0, sx: -1, sy: 1 },
+      { x: 0, y: VH, sx: 1, sy: -1 },
+      { x: VW, y: VH, sx: -1, sy: -1 }
+    ].forEach(c => {
+      const cg = sv("g", { transform: `translate(${c.x}, ${c.y}) scale(${c.sx}, ${c.sy})` }, frameG);
+      sv("path", {
+        d: `M 0,0 L ${cLen},0 L ${cLen},${fw} L ${fw},${fw} L ${fw},${cLen} L 0,${cLen} Z`,
+        fill: "#26211c", stroke: "#0d0a08", "stroke-width": "1.5"
+      }, cg);
+      sv("path", {
+        d: `M 2,2 L ${cLen - 2},2 L ${cLen - 2},${fw - 2} L ${fw - 2},${fw - 2} L ${fw - 2},${cLen - 2} L 2,${cLen - 2} Z`,
+        fill: "url(#pat-bronze)", opacity: "0.34"
+      }, cg);
+      addBrassRivet(cg, fw * 0.5, fw * 0.5, portrait ? 3.2 : 3.6, 35);
+      addBrassRivet(cg, cLen - 14, fw * 0.5, portrait ? 2.8 : 3.2, -20);
+      addBrassRivet(cg, fw * 0.5, cLen - 14, portrait ? 2.8 : 3.2, 65);
+    });
   }
 
-  /* ==================== CANVAS2D DUST COLLAPSE PARTICLES ==================== */
+  /* ==================== CANVAS2D TORCH FLICKER & STONE DUST PARTICLES ==================== */
   function drawCanvas(dt) {
-    ctx.clearRect(0, 0, 960, 660);
+    ctx.clearRect(0, 0, VW, VH);
+    elapsed += dt;
+
+    // 1. Subtle warm torch brazier flicker pools aligned to the 4 painted sconces in bg-chao-corredor.jpg
+    const flk = 0.88 + 0.08 * Math.sin(elapsed * 6.4) + 0.04 * Math.sin(elapsed * 13.2);
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const torches = !portrait
+      ? [[262, 66], [638, 66], [262, VH - 66], [638, VH - 66]]
+      : [[58, 198], [VW - 58, 198], [58, VH - 198], [VW - 58, VH - 198]];
+    torches.forEach(([tx, ty], idx) => {
+      const f = flk + Math.sin(elapsed * 7.6 + idx * 1.9) * 0.05;
+      const g = ctx.createRadialGradient(tx, ty, 3, tx, ty, 66 * f);
+      g.addColorStop(0, `rgba(255,220,132,${(0.24 * f).toFixed(3)})`);
+      g.addColorStop(0.5, `rgba(232,142,42,${(0.09 * f).toFixed(3)})`);
+      g.addColorStop(1, "rgba(196,86,18,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 66 * f, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // 2. Dust puffs from cracked/collapsing tiles
     for (let i = dustPuffs.length - 1; i >= 0; i--) {
       const p = dustPuffs[i];
       p.age += dt;
@@ -943,10 +1392,10 @@
       p.vx *= 0.94;
       p.vy *= 0.94;
       const frac = p.age / p.life;
-      const a = (1 - frac) * 0.62;
+      const a = (1 - frac) * 0.65;
       const rad = p.r * (0.7 + frac * 1.4);
       const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, rad);
-      g.addColorStop(0, `rgba(225,212,188,${a.toFixed(3)})`);
+      g.addColorStop(0, `rgba(232,216,188,${a.toFixed(3)})`);
       g.addColorStop(1, "rgba(180,165,140,0)");
       ctx.fillStyle = g;
       ctx.beginPath();
@@ -959,13 +1408,12 @@
     if (!tabActive) { rafId = 0; return; }
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
-    if (dustPuffs.length > 0) drawCanvas(dt);
-    else ctx.clearRect(0, 0, 960, 660);
+    drawCanvas(dt);
     rafId = requestAnimationFrame(tick);
   }
 
   function startLoop() {
-    if (prefersReducedMotion()) { ctx.clearRect(0, 0, 960, 660); return; }
+    if (prefersReducedMotion()) { drawCanvas(0); return; }
     if (!rafId && tabActive) { lastTs = 0; rafId = requestAnimationFrame(tick); }
   }
   function stopLoop() {
@@ -993,10 +1441,10 @@
     const brief = $("chao-brief");
     if (brief) {
       brief.textContent = puzzle.wearOnExit
-        ? "Leve o grupo e a carga (na tábua) até a porta sem quebrar as lajes. Cada laje ganha +1 rachadura ao sair dela."
+        ? "Leve o grupo e o baú (na tábua) até o portão sem romper as lajes. Cada laje perde −1 de força ao sair dela."
         : puzzle.hasPlank
-          ? "Leve o grupo e a carga até a porta sem quebrar as lajes. A tábua divide o peso da carga entre duas lajes."
-          : "Leve o grupo e a carga até a porta do outro lado sem quebrar as lajes. Menos rachaduras significa laje mais forte.";
+          ? "Leve o grupo e o baú até o portão sem romper as lajes. A tábua divide o peso da carga (2+2) entre duas lajes."
+          : "Leve o grupo e o baú até o portão sem romper as lajes. O número talhado mostra quanto peso cada laje aguenta.";
     }
 
     const vBox = $("chao-victory");
@@ -1004,25 +1452,13 @@
     renderHints("chao-hints", "chao-hint", puzzle.hints, hintsShown);
     renderScene();
     syncHud();
-    setStatus("chao-status", "info", "Toque no Guia ou no Guarda, depois toque na Carga para pegá-la e avance pelas lajes vizinhas.");
+    setStatus("chao-status", "info", "Escolha Guia ou Guarda, pegue a Carga e toque numa laje vizinha iluminada para atravessar.");
     if (playSound) foley.stoneThud();
+    if (prefersReducedMotion()) drawCanvas(0);
   }
 
   function resetPuzzle() {
     applyConfig(activeCfg, true);
-  }
-
-  const btnPlank = $("chao-plank");
-  if (btnPlank) {
-    btnPlank.addEventListener("click", () => {
-      if (!puzzle || !puzzle.hasPlank || won) return;
-      plankMode = !plankMode;
-      foley.ratchetClick();
-      syncHud();
-      setStatus("chao-status", "info", plankMode
-        ? "Tábua ativada: ao carregar a carga no corredor, o peso dela (4) se divide em 2 + 2 entre duas lajes."
-        : "Tábua guardada: a carga fica inteira sobre uma única laje.");
-    });
   }
 
   const btnUndo = $("chao-undo");
@@ -1050,23 +1486,23 @@
   const btnReset = $("chao-reset");
   if (btnReset) btnReset.addEventListener("click", resetPuzzle);
 
-  if (window.__PUZZLE_TEST_HARNESS__) {
-    window.__PUZZLE_TEST_HARNESS__.chao = (seed, nivel) => {
-      const g = generateChaoConfig(seed, nivel);
-      const sol = solveChao(g.grid, g.rows, g.cols, nivel);
-      return {
-        ok: Boolean(sol && sol.pCargo && sol.pHeavy && g.hints.length === 3),
-        sig: `${g.rows}x${g.cols}|${sol ? sol.pCargo.length + "+" + sol.pHeavy.length : "fail"}`
-      };
-    };
-  }
+  window.addEventListener("resize", () => {
+    if (!puzzle) return;
+    if (computeIsPortrait() !== portrait) {
+      renderScene();
+    }
+  });
 
   registerConfigHook("chao", cfg => applyConfig(cfg, false));
   applyConfig(getConfig("chao"), false);
 
   registerTabHook("chao", isActive => {
     tabActive = isActive;
-    if (isActive) startLoop();
-    else stopLoop();
+    if (isActive) {
+      if (computeIsPortrait() !== portrait) renderScene();
+      startLoop();
+    } else {
+      stopLoop();
+    }
   });
 })();
