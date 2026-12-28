@@ -1454,6 +1454,209 @@ main{padding-top:18px}
   #view-tampa .status{margin-top:5px;padding:6px 8px;font-size:12px;line-height:1.25}
 }
 
+/* Puzzle 9 Os Sinos que Respondem — Astrolábio-Grade Two-Column Belfry Diptych + 3-Beam Mobile */
+#view-sinos .panel{padding:12px 18px 12px}
+#view-sinos .panel-head{margin-bottom:8px}
+#view-sinos .controls{margin-top:8px}
+#view-sinos .status{margin-top:7px;padding:7px 12px}
+.sin9-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.36fr) minmax(0,0.74fr);
+  gap:16px;
+  align-items:stretch;
+}
+.sin9-stage-col{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#view-sinos .stage-wrap{
+  margin:0;
+  max-width:none;
+  height:100%;
+  display:flex;
+  align-items:stretch;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+}
+#view-sinos .stage-wrap svg{
+  width:100%;
+  height:100%;
+  display:block;
+  box-shadow:0 16px 34px rgba(0,0,0,.64);
+}
+.sin9-folio{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:11px 14px 10px;
+}
+.sin9-folio h3{
+  font-size:19px;
+  margin-bottom:5px;
+  padding-bottom:4px;
+}
+.sin9-folio .folio-rule{
+  font-size:14.5px;
+  line-height:1.28;
+  margin:3px 0;
+}
+.sin9-folio .folio-sub{
+  font-size:13px;
+  margin:6px 0 4px;
+}
+.sin9-seals-row{
+  display:grid;
+  grid-template-columns:repeat(var(--s9-cols,6),minmax(0,1fr));
+  gap:4px;
+  margin:3px 0 7px;
+}
+.sin9-seal-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.sin9-seal-disc{
+  width:38px;
+  height:38px;
+  border-radius:47% 53% 49% 51% / 52% 48% 52% 48%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:Marcellus,Georgia,serif;
+  font-size:13px;
+  font-weight:700;
+  color:#f8d9b8;
+  background:radial-gradient(circle at 34% 28%,#a13524 0%,#681b11 68%,#3e0d08 100%);
+  border:2px solid #b5733e;
+  box-shadow:0 3px 7px rgba(48,14,6,.42), inset 0 2px 3px rgba(255,212,168,.28), inset 0 -3px 5px rgba(28,6,3,.55);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  line-height:1;
+}
+.sin9-seal-item.matched .sin9-seal-disc{
+  transform:scale(1.06);
+  color:#2b1504;
+  border-color:#fff2bd;
+  background:radial-gradient(circle at 34% 26%,#fff2b8 0%,#e2a53e 58%,#945b14 100%);
+  box-shadow:0 0 0 2px rgba(212,150,48,.5), 0 4px 10px rgba(58,34,8,.5), inset 0 2px 4px rgba(255,250,224,.68);
+}
+.sin9-seal-lbl{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:11.5px;
+  font-weight:700;
+  color:#4c2d0b;
+  line-height:1.05;
+  white-space:nowrap;
+}
+.sin9-console{
+  margin-top:4px;
+  padding:9px 8px 8px;
+}
+.sin9-scope-box{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 8px;
+  border-radius:4px;
+  background:rgba(9,16,24,.78);
+  border:1px solid rgba(168,206,232,.3);
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.72);
+  margin-bottom:7px;
+}
+.sin9-scope-svg{
+  width:88px;
+  height:42px;
+  flex:0 0 auto;
+  display:block;
+}
+.sin9-scope-meta{
+  flex:1 1 auto;
+  min-width:0;
+}
+.sin9-scope-title{
+  display:block;
+  font-family:Marcellus,Georgia,serif;
+  font-size:13px;
+  color:#ffeab8;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.sin9-scope-sub{
+  display:block;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:12.5px;
+  color:#b6d2e6;
+  line-height:1.2;
+  margin-top:2px;
+}
+.sin9-btn-row{
+  display:grid;
+  grid-template-columns:1.3fr 0.7fr;
+  gap:5px;
+}
+.sin9-act-btn{
+  min-height:42px;
+  padding:5px 6px;
+  border-radius:4px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.03em;
+  cursor:pointer;
+  background:
+    linear-gradient(180deg,rgba(78,51,21,.92) 0%,rgba(44,28,11,.97) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border:1.5px solid #8c6028;
+  color:#ead2a6;
+  box-shadow:inset 0 1px 0 rgba(255,232,184,.24), 0 3px 6px rgba(0,0,0,.5);
+}
+.sin9-act-btn.ready:not(:disabled){
+  background:
+    linear-gradient(180deg,rgba(202,142,50,.94) 0%,rgba(130,78,20,.96) 58%,rgba(80,45,10,.98) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border-color:#ffeaac;
+  color:#fff8e0;
+}
+.sin9-act-btn:disabled{opacity:.44;cursor:not-allowed}
+@media (max-width:860px){
+  .sin9-layout{grid-template-columns:1fr;gap:9px}
+  #view-sinos .stage-wrap{height:auto}
+  #view-sinos .stage-wrap svg{height:auto}
+  .sin9-folio{padding:10px 10px 9px}
+  .sin9-folio h3{font-size:17px;margin-bottom:4px;padding-bottom:3px}
+  .sin9-folio .folio-rule{font-size:14px;margin:3px 0}
+}
+@media (max-width:540px){
+  #view-sinos .panel{padding:8px 9px 9px}
+  #view-sinos .panel-head{margin-bottom:5px;gap:4px;flex-direction:row;align-items:center;justify-content:space-between}
+  #view-sinos .panel-head .kicker,#view-sinos .panel-head .brief{display:none}
+  #view-sinos .panel-head h2{font-size:17.5px;margin:0}
+  #view-sinos .stat-pill{font-size:11.5px;padding:3px 7px}
+  .sin9-folio{padding:7px 7px 7px}
+  .sin9-folio h3,.sin9-folio .folio-rule,.sin9-folio .folio-sub{display:none}
+  .sin9-seals-row{margin:0 0 6px;gap:3px}
+  .sin9-seal-disc{width:34px;height:34px;font-size:12px}
+  .sin9-seal-lbl{font-size:10.5px}
+  .sin9-console{margin-top:0;padding:6px 6px 5px}
+  .sin9-console .cryptex-title{display:none}
+  .sin9-scope-box{padding:4px 6px;margin-bottom:5px}
+  .sin9-scope-svg{width:72px;height:34px}
+  .sin9-scope-title{font-size:12px}
+  .sin9-scope-sub{font-size:11.5px}
+  .sin9-act-btn{min-height:40px;font-size:11.5px}
+  #view-sinos .controls{margin-top:6px;gap:4px;flex-wrap:nowrap;justify-content:space-between}
+  #view-sinos .controls-group{gap:4px;flex-wrap:nowrap}
+  #view-sinos .controls button{min-height:42px;padding:5px 9px;font-size:12.5px;white-space:nowrap}
+  #view-sinos .status{margin-top:5px;padding:6px 8px;font-size:12px;line-height:1.25}
+}
+
 /* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
 .peg-layout{
   display:grid;
@@ -2605,24 +2808,50 @@ body.solo-mode .btn-next{display:none!important}
         <div>
           <span class="kicker">Masmorras · Ressonância Acústica</span>
           <h2 id="t-sinos-m">Os Sinos que Respondem</h2>
-          <p class="brief" id="sin9-brief">Toque em um sino coberto de neve e observe qual outro sino <strong>treme sozinho</strong> e solta flocos — eles partilham a mesma nota. Toque cada par em sequência.</p>
+          <p class="brief" id="sin9-brief">Toque em um sino coberto de neve e observe qual outro <strong>treme sozinho</strong> e desenha anéis iguais na neve — eles partilham a mesma nota.</p>
         </div>
-        <span class="stat-pill" id="sin9-stat">Pares: 0/5</span>
+        <span class="stat-pill" id="sin9-stat">Pares: 0/6 · 1 rachado</span>
       </div>
-      <div class="stage-wrap" style="max-width:720px;margin:0 auto">
-        <svg id="sin9-svg" viewBox="0 0 960 660" role="group" aria-label="Campanário gelado com sinos de bronze cobertos de neve"></svg>
-        <canvas id="sin9-canvas" class="stage-canvas" width="960" height="660"></canvas>
+      <div class="sin9-layout">
+        <div class="sin9-stage-col">
+          <div class="stage-wrap">
+            <svg id="sin9-svg" viewBox="0 0 900 652" role="group" aria-label="Campanário gelado emoldurado com sinos de bronze patinado e bacias de neve"></svg>
+            <canvas id="sin9-canvas" class="stage-canvas" width="900" height="652"></canvas>
+          </div>
+        </div>
+        <aside class="folio-parchment sin9-folio" aria-label="Fólio do Sineiro e mesa de ressonância">
+          <div>
+            <h3>Fólio do Sineiro</h3>
+            <p class="folio-rule"><strong>I. Eco Simpático:</strong> Toque num sino e observe qual outro vibra, solta flocos e marca <strong>anéis idênticos na neve</strong>.</p>
+            <p class="folio-rule" id="sin9-rule-2"><strong>II. Pares &amp; Rachado:</strong> Una os <strong>6 pares</strong> harmônicos; o sino rachado não ressoa com nenhum outro.</p>
+            <p class="folio-sub">Lacres harmônicos (selam em ouro cada par encontrado):</p>
+            <div class="sin9-seals-row" id="sin9-seals" aria-label="Pares harmônicos selados"></div>
+          </div>
+          <div class="cryptex-housing sin9-console" aria-label="Mesa de Ressonância — leitor de ondas na neve">
+            <div class="cryptex-title">Mesa de Ressonância</div>
+            <div class="sin9-scope-box">
+              <svg id="sin9-scope" class="sin9-scope-svg" viewBox="0 0 110 52" aria-hidden="true"></svg>
+              <div class="sin9-scope-meta">
+                <span class="sin9-scope-title" id="sin9-scope-title">Nenhum sino ativo</span>
+                <span class="sin9-scope-sub" id="sin9-scope-sub">Toque num sino para ler os anéis</span>
+              </div>
+            </div>
+            <div class="sin9-btn-row">
+              <button id="sin9-replay" type="button" class="sin9-act-btn" disabled>↻ Re-tocar Sino</button>
+              <button id="sin9-clear" type="button" class="sin9-act-btn" disabled>Limpar</button>
+            </div>
+          </div>
+        </aside>
       </div>
       <div class="controls">
         <div class="controls-group">
-          <span style="font-size:13.5px;color:var(--mut)">As ondas desenhadas na neve têm o mesmo espaçamento nos sinos de mesma nota.</span>
+          <button id="sin9-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
         <div class="controls-group">
           <button id="sin9-hint" type="button">Dica (0/3)</button>
-          <button id="sin9-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
       </div>
-      <div class="status info" id="sin9-status" role="status">Toque em qualquer sino para fazê-lo soar e observe atentamente qual outro sino vibra na resposta.</div>
+      <div class="status info" id="sin9-status" role="status">Toque em qualquer sino para fazê-lo soar e observe qual outro sino vibra e marca anéis idênticos na neve.</div>
       <div class="hints" id="sin9-hints"></div>
       <div class="victory" id="sin9-victory" hidden></div>
     </div>
