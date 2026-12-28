@@ -2734,6 +2734,217 @@ main{padding-top:18px}
   #view-duna .status{margin-top:5px;padding:5px 8px;font-size:11.6px;line-height:1.2}
 }
 
+/* Puzzle 14 As Taças Afinadas — Astrolábio-Grade Banquet Hall Diptych + Acoustic Resonance Console */
+#view-tacas .panel{padding:12px 18px 12px}
+#view-tacas .panel-head{margin-bottom:8px}
+#view-tacas .controls{margin-top:8px}
+#view-tacas .status{margin-top:7px;padding:7px 12px}
+.tac-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.32fr) minmax(0,0.80fr);
+  gap:16px;
+  align-items:stretch;
+}
+.tac-stage-col{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#view-tacas .stage-wrap{
+  margin:0;
+  max-width:none;
+  height:100%;
+  display:flex;
+  align-items:stretch;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+}
+#view-tacas .stage-wrap svg{
+  width:100%;
+  height:100%;
+  display:block;
+  box-shadow:0 16px 34px rgba(0,0,0,.64);
+}
+.tac-folio{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:10px 13px 10px;
+}
+.tac-folio h3{
+  font-size:18px;
+  margin-bottom:4px;
+  padding-bottom:3px;
+}
+.tac-folio .folio-rule{
+  font-size:13.5px;
+  line-height:1.23;
+  margin:2px 0;
+}
+.tac-seals-row{
+  display:grid;
+  grid-template-columns:repeat(var(--tac-cols,7),minmax(0,1fr));
+  gap:4px;
+  margin:6px 0 6px;
+}
+.tac-seal-btn{
+  position:relative;
+  min-height:46px;
+  padding:3px 1px;
+  border-radius:50%;
+  aspect-ratio:1/1;
+  max-width:44px;
+  width:100%;
+  justify-self:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  background:radial-gradient(circle at 34% 28%, #d24b36 0%, #962116 58%, #581009 100%);
+  border:1.8px solid #d9a452;
+  color:#ffefc9;
+  box-shadow:inset 0 1px 2px rgba(255,224,174,.35), 0 3px 6px rgba(34,12,4,.48);
+  transition:transform .11s ease,border-color .15s ease,box-shadow .15s ease;
+}
+.tac-seal-btn strong{
+  font-family:Marcellus,Georgia,serif;
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1;
+  text-shadow:0 1px 2px rgba(36,8,4,.8);
+}
+.tac-seal-btn small{
+  font-family:Marcellus,Georgia,serif;
+  font-size:9px;
+  line-height:1.05;
+  opacity:.88;
+}
+.tac-seal-btn:hover{transform:translateY(-1px);border-color:#ffe69e}
+.tac-seal-btn.sel{
+  transform:translateY(-1px) scale(1.06);
+  border-color:#fff2bd;
+  box-shadow:0 0 0 2.5px rgba(245,198,96,.55), inset 0 1px 2px rgba(255,238,196,.45), 0 4px 10px rgba(42,20,4,.58);
+}
+.tac-seal-btn.ok{
+  background:radial-gradient(circle at 34% 28%, #3c9278 0%, #205c4c 60%, #11362c 100%);
+  border-color:#b2f0d8;
+  color:#e4fff5;
+}
+.tac-seal-btn.thick::after{
+  content:"";
+  position:absolute;
+  inset:-3.5px;
+  border-radius:50%;
+  border:1.5px dashed #82ccb6;
+  pointer-events:none;
+}
+.tac-console{
+  margin-top:2px;
+  padding:8px 8px 7px;
+}
+.tac-console .cryptex-title{
+  margin-bottom:5px;
+}
+.tac-scope-wrap{
+  border-radius:5px;
+  overflow:hidden;
+  border:1.5px solid #9c7438;
+  background:#121518;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.78), 0 1px 0 rgba(255,228,170,.16);
+  margin-bottom:6px;
+}
+.tac-scope-wrap svg{
+  width:100%;
+  height:auto;
+  display:block;
+}
+.tac-btn-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+}
+.tac-act-btn{
+  min-height:44px;
+  padding:4px 4px;
+  border-radius:5px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  cursor:pointer;
+  background:
+    linear-gradient(180deg,rgba(82,52,22,.93) 0%,rgba(42,25,10,.97) 100%),
+    url("./assets/puzzles-teste/tex-oak-stave.jpg") center/140px;
+  background-blend-mode:multiply;
+  border:1.5px solid #b58442;
+  color:#f8e8c4;
+  box-shadow:inset 0 1px 0 rgba(255,232,184,.24), 0 3px 6px rgba(20,10,4,.46);
+  transition:transform .1s ease,border-color .14s ease;
+}
+.tac-act-btn strong{
+  font-family:Marcellus,Georgia,serif;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.08;
+  white-space:nowrap;
+  text-shadow:0 1px 2px rgba(16,8,2,.85);
+}
+.tac-act-btn small{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.05;
+  color:#dec496;
+  white-space:nowrap;
+}
+.tac-act-btn:hover:not(:disabled){border-color:#f6cf7c;color:#fff9e4;transform:translateY(-1px)}
+.tac-act-btn.ring{
+  background:
+    linear-gradient(180deg,rgba(44,86,74,.92) 0%,rgba(22,48,40,.97) 100%),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/140px;
+  background-blend-mode:multiply;
+  border-color:#98d6c2;
+  color:#e4f8f0;
+}
+.tac-act-btn.ring small{color:#b6e6d5}
+.tac-act-btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+@media (max-width:860px){
+  .tac-layout{grid-template-columns:1fr;gap:8px}
+  #view-tacas .stage-wrap{height:auto}
+  #view-tacas .stage-wrap svg{height:auto}
+  .tac-folio{padding:9px 10px 9px}
+}
+@media (max-width:540px){
+  #view-tacas .panel{padding:6px 8px 7px}
+  #view-tacas .panel-head{margin-bottom:4px;gap:4px;flex-direction:row;align-items:center;justify-content:space-between}
+  #view-tacas .panel-head .kicker,#view-tacas .panel-head .brief{display:none}
+  #view-tacas .panel-head h2{font-size:17px;margin:0}
+  #view-tacas .stat-pill{font-size:10.8px;padding:2.5px 7px}
+  .tac-layout{gap:6px}
+  .tac-folio.folio-parchment{padding:6px 6px 6px!important;justify-content:flex-start;gap:5px}
+  .tac-folio h3,.tac-folio .folio-rule{display:none}
+  .tac-seals-row{margin:0;gap:3px}
+  .tac-seal-btn{min-height:40px;max-width:41px}
+  .tac-seal-btn strong{font-size:11px}
+  .tac-seal-btn small{font-size:8.5px}
+  .tac-console{margin-top:0;padding:6px 5px 5px}
+  .tac-console .cryptex-title{margin-bottom:4px;font-size:10px}
+  .tac-scope-wrap{margin-bottom:5px}
+  .tac-btn-row{gap:4px}
+  .tac-act-btn{min-height:44px;padding:3px 3px}
+  .tac-act-btn strong{font-size:11.5px}
+  .tac-act-btn small{font-size:10px}
+  #view-tacas .controls{margin-top:5px;gap:4px;flex-wrap:wrap;justify-content:space-between}
+  #view-tacas .controls-group{width:100%;gap:4px;flex-wrap:nowrap;justify-content:space-between}
+  #view-tacas .controls-group:first-child button{width:100%}
+  #view-tacas .controls-group:last-child button{flex:1}
+  #view-tacas .controls button{min-height:39px;padding:4px 6px;font-size:12.2px;white-space:nowrap}
+  #view-tacas .status{margin-top:4px;padding:5px 8px;font-size:11.5px;line-height:1.2}
+}
+
 /* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
 .peg-layout{
   display:grid;
@@ -4316,44 +4527,44 @@ body.solo-mode .btn-next{display:none!important}
 
   <!-- ==================== LEVA 3 · 14. AS TAÇAS AFINADAS (MASMORRAS) ==================== -->
   <section class="puzzle-view" id="view-tacas" aria-labelledby="t-tacas">
-    <style>
-      .tac-stage{max-width:640px;margin:0 auto}
-      .tac-deck{max-width:640px;margin:7px auto 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 10px;border-radius:8px;background:rgba(18,14,10,.92);border:1px solid rgba(196,150,82,.35)}
-      .tac-sel-lbl{font:600 13px/1.2 "Marcellus",Georgia,serif;color:#f0dca8}
-      .tac-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-      .tac-btns button{min-height:44px;padding:4px 11px;font-size:13px}
-      .tac-primary{background:linear-gradient(180deg,#b57d2c 0%,#784d14 62%,#4a2e08 100%)!important;border-color:#f7d588!important;color:#fff8e0!important;font-weight:700}
-      @media (max-width:560px){
-        .tac-deck{flex-direction:column;align-items:stretch;gap:5px;padding:6px 7px}
-        .tac-sel-lbl{text-align:center;font-size:12.5px}
-        .tac-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-        .tac-btns button{width:100%;min-height:44px;padding:4px 6px;font-size:12.5px}
-        #tac-ring{grid-column:1 / -1}
-      }
-    </style>
     <div class="panel">
       <div class="panel-head">
         <div>
           <span class="kicker">Masmorras · Acústica &amp; Batimento de Ondas</span>
           <h2 id="t-tacas">As Taças Afinadas</h2>
-          <p class="brief" id="tac-brief">Afine cada taça na nota do seu diapasão: pôr água abaixa a nota e tirar sobe. Observe o pulso de batimento diminuir até zerar e passe o dedo em todas em ordem.</p>
+          <p class="brief" id="tac-brief">Afine cada taça na nota do seu diapasão: pôr água abaixa a nota e tirar sobe. Observe o batimento diminuir até zerar e passe o dedo em todas em ordem.</p>
         </div>
         <span class="stat-pill" id="tac-stat">Afinadas: 0/5</span>
       </div>
-      <div class="stage-wrap tac-stage">
-        <svg id="tac-svg" viewBox="0 0 760 470" role="group" aria-label="Mesa com taças de cristal, diapasões, jarra e osciloscópio de batimento acústico"></svg>
-      </div>
-      <div class="tac-deck">
-        <span class="tac-sel-lbl" id="tac-sel-lbl">Taça #1 · Água —/10</span>
-        <div class="tac-btns">
-          <button id="tac-less" type="button">− Tirar Água (↑ nota)</button>
-          <button id="tac-more" type="button">+ Pôr Água (↓ nota)</button>
-          <button id="tac-ring" type="button" class="btn-ghost">♪ Comparar</button>
+      <div class="tac-layout">
+        <div class="tac-stage-col">
+          <div class="stage-wrap">
+            <svg id="tac-svg" viewBox="0 0 860 630" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Salão de banquete emoldurado com taças de cristal, diapasões de bronze e jarra"></svg>
+          </div>
         </div>
+        <aside class="folio-parchment tac-folio" aria-label="Fólio do Maestro, lacres musicais e visor de batimento acústico">
+          <div>
+            <h3>Fólio do Maestro</h3>
+            <p class="folio-rule"><strong>I. Água &amp; Altura:</strong> Pôr água <strong>abaixa</strong> a nota; tirar <strong>sobe</strong>. Alinhe as ondas no visor até zerar o batimento.</p>
+            <p class="folio-rule" id="tac-rule-2"><strong>II. Vidro Grosso:</strong> Uma taça de cristal espesso pede mais água. Afinadas todas, <strong>corra o dedo</strong> na frase!</p>
+            <div class="tac-seals-row" id="tac-seals" role="group" aria-label="Selecionar taça pelos lacres musicais"></div>
+          </div>
+          <div class="cryptex-housing tac-console">
+            <div class="cryptex-title">Diapasão &amp; Batimento</div>
+            <div class="tac-scope-wrap">
+              <svg id="tac-scope-svg" viewBox="0 0 340 112" aria-label="Visor de ondas acústicas comparando diapasão e taça"></svg>
+            </div>
+            <div class="tac-btn-row">
+              <button id="tac-less" type="button" class="tac-act-btn"><strong>− Tirar</strong><small>↑ sobe nota</small></button>
+              <button id="tac-more" type="button" class="tac-act-btn"><strong>+ Pôr</strong><small>↓ abaixa nota</small></button>
+              <button id="tac-ring" type="button" class="tac-act-btn ring"><strong>♪ Comparar</strong><small>ouvir pulso</small></button>
+            </div>
+          </div>
+        </aside>
       </div>
       <div class="controls">
         <div class="controls-group">
-          <button id="tac-sweep" type="button" class="tac-primary">♪ Correr o Dedo (Tocar Frase)</button>
+          <button id="tac-sweep" type="button" class="btn-bronze">♪ Correr o Dedo (Tocar Frase)</button>
         </div>
         <div class="controls-group">
           <button id="tac-hint" type="button">Dica (0/3)</button>
