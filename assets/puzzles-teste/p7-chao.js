@@ -1215,7 +1215,15 @@
         "font-family": "Marcellus, Georgia, serif", "font-size": "14", "font-weight": "700", fill: "#1e0e03"
       }, boxG).textContent = String(puzzle.cargoWeight);
 
-      cg.addEventListener("click", ev => { ev.stopPropagation(); toggleCarryForSelected(); });
+      cg.addEventListener("click", ev => {
+        ev.stopPropagation();
+        const mover = actors[selectedId];
+        if (!won && mover && cargo.c >= puzzle.cols && mover.c === puzzle.cols - 1) {
+          tryMoveSelected(mover.r, puzzle.cols);
+          return;
+        }
+        toggleCarryForSelected();
+      });
       cg.addEventListener("keydown", ev => {
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); toggleCarryForSelected(); }
       });
@@ -1298,6 +1306,12 @@
 
       ag.addEventListener("click", ev => {
         ev.stopPropagation();
+        // Quem já chegou não pode bloquear o toque no portão: o selecionado entra
+        const mover = actors[selectedId];
+        if (!won && mover && mover.id !== act.id && act.c >= puzzle.cols && mover.c === puzzle.cols - 1) {
+          tryMoveSelected(mover.r, puzzle.cols);
+          return;
+        }
         selectedId = act.id;
         foley.ratchetClick();
         setStatus("chao-status", "info", `${act.name} (peso ${act.weight}) selecionado. Toque numa laje vizinha iluminada ou na Carga.`);

@@ -4989,7 +4989,9 @@ body.solo-mode .btn-next{display:none!important}
     for (const [k, v] of Object.entries(attrs)) {
       if (k === "class") el.className = v;
       else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-      else el.setAttribute(k, v);
+      // disabled="false" ainda desliga o botão: atributo booleano falso não pode ser escrito
+      else if (v === false || v === null || v === undefined) continue;
+      else el.setAttribute(k, v === true ? "" : v);
     }
     if (text) el.textContent = text;
     return el;

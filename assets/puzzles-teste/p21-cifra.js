@@ -140,9 +140,14 @@
     }
 
     if (nivel === 2) {
-      const baseShift = 2 + Math.floor(rng() * 22);
-      const step = 1 + Math.floor(rng() * 5);
-      const wordShifts = words.map((_, wi) => (baseShift + wi * step) % 26 || 1);
+      // Sorteia até nenhuma palavra cair no deslocamento 0 (sairia sem cifra e quebraria o passo constante)
+      let baseShift, step, wordShifts;
+      let tries = 0;
+      do {
+        baseShift = 2 + Math.floor(rng() * 22);
+        step = 1 + Math.floor(rng() * 5);
+        wordShifts = words.map((_, wi) => (baseShift + wi * step) % 26);
+      } while (wordShifts.includes(0) && ++tries < 200);
       const encodedWords = words.map((w, wi) => w.split("").map(ch => shiftChar(ch, wordShifts[wi])).join(""));
       return { nivel, plain, words, encoded: encodedWords.join(" "), shift: baseShift, step, wordShifts, subMap: null, revealed: [] };
     }

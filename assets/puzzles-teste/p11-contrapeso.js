@@ -40,6 +40,8 @@
     const reqCW = curW / data.ma;
     const cw = weightSum(data.weights, st.cwMask);
     if (st.oldRope && !st.passIn) return true;
+    // Cesto travado = ponta da corda presa: a corda nova segura a cabine sozinha
+    if (st.newRope && st.cwLock) return true;
     if (st.newRope && !st.cwLock && cw === reqCW) return true;
     return false;
   }

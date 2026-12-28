@@ -180,6 +180,8 @@
       const seen = new Set([stateKey(initDepths, 0)]);
       const candidates = [];
       let qi = 0;
+      // Vinho abaixo do degrau não atravessa a pipa elevada vazia: descarta arranjos em que isso apareceria
+      let brokenColumn = false;
       while (qi < queue.length && seen.size < 1800) {
         const cur = queue[qi++];
         if (cur.dist >= minMoves && cur.dist <= maxMoves) {
@@ -198,12 +200,16 @@
           const nm = cur.m ^ (1 << e);
           const opening = Boolean(nm & (1 << e));
           const nd = opening ? applyOpenValves(cur.d, areas, bases, pipes, nm) : cur.d;
+          if (opening && elevatedIdx > 0 && nd[elevatedIdx] <= 0.001 &&
+              (nm & (1 << (elevatedIdx - 1))) && (nm & (1 << elevatedIdx)) &&
+              nd[elevatedIdx - 1] < bases[elevatedIdx] - 0.01) brokenColumn = true;
           const k = stateKey(nd, nm);
           if (seen.has(k)) continue;
           seen.add(k);
           queue.push({ d: nd, m: nm, dist: cur.dist + 1, path: cur.path.concat(e) });
         }
       }
+      if (brokenColumn) continue;
 
       if (!candidates.length) continue;
       candidates.sort((a, b) => b.dist - a.dist);
