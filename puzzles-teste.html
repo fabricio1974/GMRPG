@@ -829,6 +829,219 @@ main{padding-top:18px}
 #view-velas .stage-wrap{max-width:760px;margin:0 auto}
 #view-velas .stone-frieze{max-width:760px;margin:0 auto}
 
+/* Puzzle 6 As Pipas Ligadas — Astrolábio-Grade Two-Column Museum Tabletop */
+#view-pipas .panel{padding:13px 18px 13px}
+#view-pipas .panel-head{margin-bottom:9px}
+#view-pipas .controls{margin-top:9px}
+#view-pipas .status{margin-top:7px;padding:8px 12px}
+.pip-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.32fr) minmax(0,0.78fr);
+  gap:16px;
+  align-items:stretch;
+}
+.pip-stage-col{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#view-pipas .stage-wrap{
+  margin:0;
+  max-width:none;
+  height:100%;
+  display:flex;
+  align-items:stretch;
+  border:none;
+  background:#120b06;
+  box-shadow:0 16px 34px rgba(0,0,0,.62);
+}
+#view-pipas .stage-wrap svg{width:100%;height:100%;display:block}
+.pip-folio{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:13px 14px 12px;
+}
+.pip-folio h3{
+  font-size:19px;
+  margin-bottom:6px;
+  padding-bottom:4px;
+}
+.pip-folio .folio-rule{
+  font-size:15px;
+  line-height:1.3;
+  margin:4px 0;
+}
+.pip-folio .folio-sub{
+  font-size:13.5px;
+  margin:6px 0 4px;
+}
+.pip-seals-row{
+  display:grid;
+  grid-template-columns:repeat(var(--pip-cols,5),minmax(0,1fr));
+  gap:4px;
+  margin:4px 0 6px;
+}
+.pip-seal-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.pip-seal-disc{
+  width:40px;
+  height:40px;
+  border-radius:47% 53% 49% 51% / 52% 48% 52% 48%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:Marcellus,Georgia,serif;
+  font-size:15px;
+  font-weight:700;
+  color:#f8d9b8;
+  background:radial-gradient(circle at 34% 28%,#a13524 0%,#681b11 68%,#3e0d08 100%);
+  border:2px solid #b5733e;
+  box-shadow:0 3px 7px rgba(48,14,6,.42), inset 0 2px 3px rgba(255,212,168,.28), inset 0 -3px 5px rgba(28,6,3,.55);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease,background .2s ease;
+  line-height:1;
+}
+.pip-seal-disc .seal-chk{
+  display:none;
+  font-size:10px;
+  line-height:1;
+  margin-top:1px;
+}
+.pip-seal-item.matched .pip-seal-disc{
+  transform:scale(1.07);
+  font-size:13px;
+  color:#2b1504;
+  border-color:#fff2bd;
+  background:radial-gradient(circle at 34% 26%,#fff2b8 0%,#e2a53e 58%,#945b14 100%);
+  box-shadow:0 0 0 2.5px rgba(212,150,48,.52), 0 5px 12px rgba(58,34,8,.55), inset 0 2px 4px rgba(255,250,224,.68);
+}
+.pip-seal-item.matched .pip-seal-disc .seal-chk{
+  display:block;
+  color:#2b1504;
+}
+.pip-seal-lbl{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:12.5px;
+  font-weight:700;
+  color:#4c2d0b;
+  line-height:1.05;
+  white-space:nowrap;
+}
+.pip-manifold{
+  margin-top:4px;
+  padding:9px 7px 8px;
+}
+.pip-valves-grid{
+  display:grid;
+  grid-template-columns:repeat(var(--pip-vcols,4),minmax(0,1fr));
+  gap:4px;
+  padding:4px;
+  border-radius:4px;
+  background:rgba(16,10,4,.62);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.72);
+}
+.pip-valve-btn{
+  min-height:62px;
+  padding:5px 4px 4px;
+  border-radius:4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  cursor:pointer;
+  background:
+    linear-gradient(180deg,rgba(78,51,21,.92) 0%,rgba(44,28,11,.97) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border:1.5px solid #8c6028;
+  color:#e8cfa0;
+  box-shadow:inset 0 1px 0 rgba(255,232,184,.25), 0 3px 6px rgba(0,0,0,.5);
+  transition:transform .12s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.pip-valve-btn:hover:not(:disabled){
+  border-color:#eec476;
+  color:#fff2d0;
+}
+.pip-valve-btn:active:not(:disabled){
+  transform:translateY(1px);
+}
+.pip-valve-btn.open{
+  background:
+    linear-gradient(180deg,rgba(210,148,54,.94) 0%,rgba(138,84,22,.96) 58%,rgba(86,49,11,.98) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border-color:#ffeaac;
+  color:#fff8e0;
+  box-shadow:0 0 0 1.5px rgba(255,222,138,.45), inset 0 1px 0 rgba(255,248,220,.58), 0 4px 12px rgba(220,152,44,.38);
+}
+.pip-valve-btn .pv-lever{
+  width:26px;
+  height:26px;
+  display:block;
+  transition:transform .22s cubic-bezier(.22,1.25,.36,1);
+}
+.pip-valve-btn.open .pv-lever{
+  transform:rotate(90deg);
+}
+.pip-valve-btn .pv-lbl{
+  font-family:Marcellus,Georgia,serif;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.02em;
+  line-height:1;
+  text-shadow:0 1px 2px rgba(18,9,2,.85);
+}
+.pip-valve-btn .pv-st{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  opacity:.88;
+  line-height:1;
+}
+@media (max-width:860px){
+  .pip-layout{grid-template-columns:1fr;gap:10px}
+  #view-pipas .stage-wrap{height:auto}
+  #view-pipas .stage-wrap svg{height:auto}
+  .pip-folio{padding:12px 11px 11px}
+  .pip-folio h3{font-size:17px;margin-bottom:5px;padding-bottom:4px}
+  .pip-folio .folio-rule{font-size:14.5px;margin:4px 0}
+  .pip-folio .folio-sub{display:none}
+  .pip-seals-row{margin:4px 0 7px}
+  .pip-seal-disc{width:38px;height:38px;font-size:14px}
+  .pip-valve-btn{min-height:58px}
+}
+@media (max-width:440px){
+  #view-pipas .panel{padding:10px}
+  #view-pipas .panel-head{margin-bottom:6px;gap:4px}
+  #view-pipas .panel-head .brief{display:none}
+  #view-pipas .panel-head h2{font-size:19px}
+  .pip-folio{padding:9px 8px 9px}
+  .pip-folio h3{display:none}
+  .pip-folio .folio-rule{display:none}
+  .pip-seals-row{margin:0 0 7px;gap:3px}
+  .pip-seal-disc{width:36px;height:36px;font-size:13.5px}
+  .pip-seal-lbl{font-size:11px}
+  .pip-manifold{margin-top:0;padding:8px 6px 7px}
+  .pip-manifold .cryptex-title{margin-bottom:5px;font-size:11px}
+  .pip-valves-grid{gap:4px;padding:4px}
+  .pip-valve-btn{min-height:58px;padding:4px 2px}
+  .pip-valve-btn .pv-lever{width:24px;height:24px}
+  .pip-valve-btn .pv-lbl{font-size:11.5px}
+  .pip-valve-btn .pv-st{font-size:9px}
+  #view-pipas .controls{margin-top:7px;gap:5px;flex-wrap:nowrap;justify-content:space-between}
+  #view-pipas .controls-group{gap:5px;flex-wrap:nowrap}
+  #view-pipas .controls button{min-height:44px;padding:6px 10px;font-size:13px;white-space:nowrap}
+  #view-pipas .status{margin-top:7px;padding:7px 9px;font-size:12.5px;line-height:1.3}
+}
+
 /* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
 .peg-layout{
   display:grid;
@@ -1126,6 +1339,10 @@ body.solo-mode .btn-next{display:none!important}
     <!-- Hand-painted oxidized verdigris & dark slate pattern -->
     <pattern id="pat-verdigris" patternUnits="userSpaceOnUse" width="260" height="260">
       <image href="./assets/puzzles-teste/tex-verdigris-slate.jpg" x="0" y="0" width="260" height="260" preserveAspectRatio="xMidYMid slice"/>
+    </pattern>
+    <!-- Hand-painted coopered aged oak wood-stave pattern -->
+    <pattern id="pat-oak" patternUnits="userSpaceOnUse" width="240" height="240">
+      <image href="./assets/puzzles-teste/tex-oak-stave.jpg" x="0" y="0" width="240" height="240" preserveAspectRatio="xMidYMid slice"/>
     </pattern>
     <!-- Subtle organic hand-inked reed-pen nib bleed -->
     <filter id="f-ink-bleed" x="-8%" y="-8%" width="116%" height="116%">
@@ -1760,19 +1977,36 @@ body.solo-mode .btn-next{display:none!important}
   </section>
 
   <!-- ==================== LEVA 1 · 6. AS PIPAS LIGADAS (MASMORRAS) ==================== -->
-  <section class="puzzle-view stage-compact" id="view-pipas" aria-labelledby="t-pipas">
+  <section class="puzzle-view" id="view-pipas" aria-labelledby="t-pipas">
     <div class="panel">
       <div class="panel-head">
         <div>
-          <span class="kicker">Masmorras · Hidrostática</span>
+          <span class="kicker">Masmorras · Hidrostática &amp; Vasos Comunicantes</span>
           <h2 id="t-pipas">As Pipas Ligadas</h2>
-          <p class="brief" id="pip-brief">Toque nas torneiras de latão para igualar o nível de vinho entre pipas vizinhas. Pare o vinho na marca riscada de todas as pipas ao mesmo tempo.</p>
+          <p class="brief" id="pip-brief">Gire os registros de latão para igualar a altura do vinho entre pipas vizinhas e feche-os no momento certo até cada tubo estacionar exatamente nas garras douradas.</p>
         </div>
-        <span class="stat-pill" id="pip-stat">Marcas: 0/4</span>
+        <span class="stat-pill" id="pip-stat">Na marca: 0/5 · Toques: 0</span>
       </div>
-      <div class="stage-wrap">
-        <svg id="pip-svg" viewBox="0 0 960 620" role="group" aria-label="Adega de pedra com pipas de vinho ligadas por torneiras"></svg>
-        <canvas id="pip-canvas" class="stage-canvas" width="960" height="620"></canvas>
+      <div class="pip-layout">
+        <div class="pip-stage-col">
+          <div class="stage-wrap">
+            <svg id="pip-svg" viewBox="0 0 900 616" role="group" aria-label="Adega abobadada de pedra com pipas de carvalho ligadas por registros de latão"></svg>
+            <canvas id="pip-canvas" class="stage-canvas" width="900" height="616"></canvas>
+          </div>
+        </div>
+        <aside class="folio-parchment pip-folio" aria-label="Fólio do Tanoeiro e console de registros de bronze">
+          <div>
+            <h3>Fólio do Tanoeiro</h3>
+            <p class="folio-rule" id="pip-rule-1"><strong>I. Lei dos Vasos:</strong> Abrir um registro iguala a altura do vinho nas pipas ligadas; fechá-lo trava o nível conquistado.</p>
+            <p class="folio-rule" id="pip-rule-2"><strong>II. Capacidade &amp; Degrau:</strong> Pipa larga (<strong>4×</strong>) quase não desce; pipa estreita (<strong>1×</strong>) sobe rápido.</p>
+            <p class="folio-sub">Lacres de conferência (acendem em ouro na marca exata):</p>
+            <div class="pip-seals-row" id="pip-seals" role="status" aria-label="Estado das pipas na marca"></div>
+          </div>
+          <div class="cryptex-housing pip-manifold" aria-label="Registros da Adega — alavancas de latão">
+            <div class="cryptex-title">Registros da Adega</div>
+            <div class="pip-valves-grid" id="pip-valves-ui"></div>
+          </div>
+        </aside>
       </div>
       <div class="controls">
         <div class="controls-group">
@@ -1782,7 +2016,7 @@ body.solo-mode .btn-next{display:none!important}
           <button id="pip-hint" type="button">Dica (0/3)</button>
         </div>
       </div>
-      <div class="status info" id="pip-status" role="status">Toque numa torneira para abrir ou fechar a passagem. Pipa larga muda pouco; pipa estreita muda muito.</div>
+      <div class="status info" id="pip-status" role="status">Gire um registro na cena ou no console de bronze para igualar as pipas vizinhas. Feche para travar o nível.</div>
       <div class="hints" id="pip-hints"></div>
       <div class="victory" id="pip-victory" hidden></div>
     </div>
