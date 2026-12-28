@@ -1657,6 +1657,222 @@ main{padding-top:18px}
   #view-sinos .status{margin-top:5px;padding:6px 8px;font-size:12px;line-height:1.25}
 }
 
+/* Puzzle 10 As Escoras — Astrolábio-Grade Two-Column Mine Diptych + Tactile Bay Console */
+#view-escoras .panel{padding:12px 18px 12px}
+#view-escoras .panel-head{margin-bottom:8px}
+#view-escoras .controls{margin-top:8px}
+#view-escoras .status{margin-top:7px;padding:7px 12px}
+.esc-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.34fr) minmax(0,0.78fr);
+  gap:16px;
+  align-items:stretch;
+}
+.esc-stage-col{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#view-escoras .stage-wrap{
+  margin:0;
+  max-width:none;
+  height:100%;
+  display:flex;
+  align-items:stretch;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+}
+#view-escoras .stage-wrap svg{
+  width:100%;
+  height:100%;
+  display:block;
+  box-shadow:0 16px 34px rgba(0,0,0,.64);
+}
+.esc-folio{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:11px 14px 10px;
+}
+.esc-folio h3{
+  font-size:18.5px;
+  margin-bottom:5px;
+  padding-bottom:4px;
+}
+.esc-folio .folio-rule{
+  font-size:14.2px;
+  line-height:1.26;
+  margin:3px 0;
+}
+.esc-toras-row{
+  display:grid;
+  grid-template-columns:repeat(var(--esc-pcols,4),minmax(0,1fr));
+  gap:5px;
+  margin:6px 0 7px;
+}
+.esc-tora-btn{
+  padding:5px 2px 4px;
+  min-height:54px;
+  border-radius:5px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  cursor:pointer;
+  background:
+    linear-gradient(180deg,rgba(82,52,22,.92) 0%,rgba(44,26,10,.96) 100%),
+    url("./assets/puzzles-teste/tex-oak-stave.jpg") center/140px;
+  background-blend-mode:multiply;
+  border:1.8px solid #8f622c;
+  color:#f2dcb4;
+  box-shadow:inset 0 1px 0 rgba(255,232,184,.26), 0 3px 6px rgba(34,18,6,.42);
+  transition:transform .12s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.esc-tora-btn:hover{border-color:#f2c978;color:#fff6dc}
+.esc-tora-btn.sel{
+  transform:translateY(-1px);
+  border-color:#fff0b4;
+  background:
+    linear-gradient(180deg,rgba(196,136,48,.94) 0%,rgba(122,74,20,.96) 100%),
+    url("./assets/puzzles-teste/tex-oak-stave.jpg") center/140px;
+  background-blend-mode:multiply;
+  color:#fff9e4;
+  box-shadow:0 0 0 2px rgba(240,188,82,.48), 0 5px 11px rgba(58,34,8,.5);
+}
+.esc-tora-btn.placed{
+  background:
+    linear-gradient(180deg,rgba(46,84,72,.92) 0%,rgba(24,48,42,.96) 100%),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/140px;
+  background-blend-mode:multiply;
+  border-color:#98d8c4;
+  color:#dff8f0;
+}
+.esc-tora-btn.weak{
+  position:relative;
+  border-color:#c87a4a;
+  overflow:hidden;
+  padding-bottom:7px;
+}
+.esc-tora-btn.weak::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;height:4px;
+  background:repeating-linear-gradient(125deg,#e2be82 0 4px,#6b491c 4px 8px);
+  opacity:.92;
+  border-top:1px solid rgba(20,10,4,.82);
+}
+.esc-tora-btn .et-t{
+  font-family:Marcellus,Georgia,serif;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.05;
+  white-space:nowrap;
+  text-shadow:0 1px 2px rgba(16,8,2,.85);
+}
+.esc-tora-btn .et-s{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.05;
+  opacity:.92;
+  white-space:nowrap;
+}
+.esc-console{
+  margin-top:3px;
+  padding:8px 7px 7px;
+}
+.esc-bays-grid{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:4px;
+  padding:4px;
+  border-radius:4px;
+  background:rgba(16,10,4,.64);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.72);
+}
+.esc-bay-btn{
+  flex:0 0 calc(20% - 4px);
+  min-height:46px;
+  padding:4px 2px;
+  border-radius:4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  cursor:pointer;
+  background:
+    linear-gradient(180deg,rgba(78,42,22,.92) 0%,rgba(44,22,12,.97) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/150px;
+  background-blend-mode:multiply;
+  border:1.5px solid #a86432;
+  color:#f5d5b0;
+  box-shadow:inset 0 1px 0 rgba(255,220,178,.22), 0 2px 5px rgba(0,0,0,.5);
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.esc-bay-btn:hover{border-color:#f6cf80;color:#fff6dc}
+.esc-bay-btn.ok{
+  background:
+    linear-gradient(180deg,rgba(40,78,66,.92) 0%,rgba(22,44,38,.96) 100%),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/150px;
+  background-blend-mode:multiply;
+  border-color:#88cbb6;
+  color:#d8f8ee;
+}
+.esc-bay-btn.propped{
+  border-color:#ffea9e;
+  box-shadow:0 0 0 1.4px rgba(255,220,132,.48), inset 0 1px 0 rgba(255,244,200,.42), 0 3px 8px rgba(0,0,0,.52);
+}
+.esc-bay-btn .eb-n{
+  font-family:Marcellus,Georgia,serif;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+}
+.esc-bay-btn .eb-v{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1;
+  white-space:nowrap;
+}
+@media (max-width:860px){
+  .esc-layout{grid-template-columns:1fr;gap:9px}
+  #view-escoras .stage-wrap{height:auto}
+  #view-escoras .stage-wrap svg{height:auto}
+  .esc-folio{padding:10px 10px 9px}
+  .esc-folio h3{font-size:17px;margin-bottom:4px;padding-bottom:3px}
+  .esc-folio .folio-rule{font-size:13.8px;margin:3px 0}
+}
+@media (max-width:540px){
+  #view-escoras .panel{padding:8px 9px 9px}
+  #view-escoras .panel-head{margin-bottom:5px;gap:4px;flex-direction:row;align-items:center;justify-content:space-between}
+  #view-escoras .panel-head .kicker,#view-escoras .panel-head .brief{display:none}
+  #view-escoras .panel-head h2{font-size:18px;margin:0}
+  #view-escoras .stat-pill{font-size:11.5px;padding:3px 8px}
+  .esc-folio{padding:7px 7px 7px}
+  .esc-folio h3,.esc-folio .folio-rule{display:none}
+  .esc-toras-row{margin:0 0 6px;gap:4px}
+  .esc-tora-btn{min-height:48px;padding:4px 2px}
+  .esc-tora-btn .et-t{font-size:11px}
+  .esc-tora-btn .et-s{font-size:10px}
+  .esc-console{margin-top:0;padding:6px 5px 5px}
+  .esc-console .cryptex-title{margin-bottom:4px;font-size:10.5px}
+  .esc-bay-btn{min-height:46px}
+  .esc-bay-btn .eb-n{font-size:11.5px}
+  .esc-bay-btn .eb-v{font-size:11px}
+  #view-escoras .controls{margin-top:6px;gap:5px;flex-wrap:wrap;justify-content:space-between}
+  #view-escoras .controls-group{gap:5px;flex-wrap:nowrap;width:100%;justify-content:space-between}
+  #view-escoras .controls-group:first-child button:first-child{flex:1.4}
+  #view-escoras .controls-group:first-child button:last-child{flex:0.8}
+  #view-escoras .controls-group:last-child button{flex:1}
+  #view-escoras .controls button{min-height:42px;padding:5px 8px;font-size:12.5px;white-space:nowrap}
+  #view-escoras .status{margin-top:5px;padding:6px 8px;font-size:12px;line-height:1.25}
+}
+
 /* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
 .peg-layout{
   display:grid;
@@ -2859,45 +3075,46 @@ body.solo-mode .btn-next{display:none!important}
 
   <!-- ==================== LEVA 2 · 10. AS ESCORAS (MASMORRAS) ==================== -->
   <section class="puzzle-view" id="view-escoras" aria-labelledby="t-escoras">
-    <style>
-      .esc-rack{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px;margin:10px auto 2px;max-width:760px}
-      .esc-log-btn{display:flex;align-items:center;gap:10px;min-height:48px;padding:7px 12px;border-radius:9px;border:1.5px solid rgba(186,136,74,.45);background:linear-gradient(180deg,rgba(46,32,20,.92),rgba(24,16,10,.96));color:#f3e5c8;font:600 13.5px/1.2 "Alegreya Sans",sans-serif;cursor:pointer;text-align:left;transition:border-color .15s,transform .12s,box-shadow .15s}
-      .esc-log-btn:hover{border-color:#ecc071;transform:translateY(-1px)}
-      .esc-log-btn.sel{border-color:#ffe39a;background:linear-gradient(180deg,rgba(98,64,28,.95),rgba(48,30,14,.98));box-shadow:0 0 0 2px rgba(255,224,142,.28)}
-      .esc-log-btn.placed{border-color:rgba(123,196,178,.62);background:linear-gradient(180deg,rgba(26,42,38,.88),rgba(16,26,24,.94));color:#c8f0e4}
-      .esc-log-btn.weak{border-style:dashed;border-color:rgba(214,132,88,.68)}
-      .esc-log-icon{flex:none;width:30px;height:14px;border-radius:3px;background:linear-gradient(180deg,#a6723e,#69421e 60%,#3d240f);border:1px solid #d4a262;position:relative;box-shadow:inset 0 1px 0 rgba(255,230,180,.35)}
-      .esc-log-btn.weak .esc-log-icon{height:11px;background:linear-gradient(180deg,#8c6c4d,#543d29);border-color:#c2946a}
-      .esc-log-btn.weak .esc-log-icon::after{content:"";position:absolute;left:12px;top:-2px;width:5px;height:15px;background:#b99a6a;border-left:1px solid #2b1a0c;border-right:1px solid #2b1a0c}
-      .esc-log-btn small{display:block;font-weight:400;font-size:12px;color:#c2b298;margin-top:1px}
-      .esc-log-btn.placed small{color:#8fd3c2}
-      @media (max-width:520px){.esc-rack{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.esc-log-btn{padding:6px 9px;gap:7px;font-size:13px}}
-    </style>
     <div class="panel">
       <div class="panel-head">
         <div>
           <span class="kicker">Masmorras · Estática &amp; Carga</span>
           <h2 id="t-escoras">As Escoras</h2>
-          <p class="brief" id="esc-brief">Posicione as toras de madeira sob o teto rachado da mina. Cada escora sustenta o trecho acima dela e metade dos dois vizinhos. Depois puxe o carrinho até a saída.</p>
+          <p class="brief" id="esc-brief">Posicione as toras de carvalho sob o teto rachado da mina. Cada escora sustenta o trecho acima e metade dos dois vizinhos. Depois puxe o carrinho até a saída.</p>
         </div>
         <span class="stat-pill" id="esc-stat">Toras: 0/4</span>
       </div>
-      <div class="stage-wrap" style="max-width:760px;margin:0 auto">
-        <svg id="esc-svg" viewBox="0 0 960 520" role="group" aria-label="Galeria de mina em corte lateral com teto rachado, escoras e carrinho"></svg>
-        <canvas id="esc-canvas" class="stage-canvas" width="960" height="520"></canvas>
+      <div class="esc-layout">
+        <div class="esc-stage-col">
+          <div class="stage-wrap">
+            <svg id="esc-svg" viewBox="0 0 900 620" role="group" aria-label="Galeria de mina emoldurada com teto rachado, escoras de carvalho e carrinho"></svg>
+            <canvas id="esc-canvas" class="stage-canvas" width="900" height="620"></canvas>
+          </div>
+        </div>
+        <aside class="folio-parchment esc-folio" aria-label="Fólio do Mineiro e console dos vãos do túnel">
+          <div>
+            <h3>Fólio do Mineiro</h3>
+            <p class="folio-rule" id="esc-rule-1"><strong>I. Apoio &amp; Braços:</strong> Tora firme apoia <strong>4</strong> no vão e <strong>+2</strong> nos vizinhos; tora rachada apoia <strong>2</strong> e <strong>+1</strong> nos vizinhos.</p>
+            <p class="folio-rule"><strong>II. Teto Firme:</strong> Firme todos os vãos em risco (até a poeira cessar) e <strong>puxe o carrinho</strong> até a saída iluminada.</p>
+            <div id="esc-rack" class="esc-toras-row" role="group" aria-label="Toras disponíveis"></div>
+          </div>
+          <div class="cryptex-housing esc-console" aria-label="Vãos do túnel — toque para escorar">
+            <div class="cryptex-title" id="esc-bays-title">Vãos do Túnel (1–9)</div>
+            <div id="esc-bays" class="esc-bays-grid"></div>
+          </div>
+        </aside>
       </div>
-      <div id="esc-rack" class="esc-rack" role="group" aria-label="Toras disponíveis"></div>
       <div class="controls">
         <div class="controls-group">
           <button id="esc-go" type="button" class="btn-bronze">Puxar carrinho</button>
-          <button id="esc-clear" type="button" class="btn-ghost">Retirar toras</button>
+          <button id="esc-clear" type="button" class="btn-ghost">Retirar</button>
         </div>
         <div class="controls-group">
           <button id="esc-hint" type="button">Dica (0/3)</button>
           <button id="esc-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
       </div>
-      <div class="status info" id="esc-status" role="status">Arraste ou toque uma tora do chão para um ponto de apoio. O pó cai mais forte onde falta sustentação.</div>
+      <div class="status info" id="esc-status" role="status">Escolha uma tora e toque num vão da galeria (ou no console de bronze) para escorar o teto.</div>
       <div class="hints" id="esc-hints"></div>
       <div class="victory" id="esc-victory" hidden></div>
     </div>
