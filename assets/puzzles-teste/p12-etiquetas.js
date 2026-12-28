@@ -1,3 +1,13 @@
+/* ============================================================================
+   PUZZLE 12: O COFRE DAS ETIQUETAS (etiquetas · Masmorras)
+   Padrão Museológico Astrolábio — Cofre Gótico Emoldurado (`bg-etiquetas-cofre.jpg`)
+   - Moldura pesada de mogno/carvalho (`#pat-oak`) com cantoneiras de ferro rebitadas.
+   - Prato monumental de bronze martelado (`#pat-bronze`) com filigrana de azinhavre
+     (`#pat-verdigris`) encaixado no rebaixo circular de mármore verde da mesa gótica.
+   - Fólio do Avaliador com recibo lacrado (sem duplicação!), lacres das regras em cera 3D
+     (distinguindo Par I ◆, Par II ❖ e Desconto ✦) e bandeja de relíquias `2×5` compacta.
+   - Solução estritamente única verificada sobre todos os 2^N subconjuntos (1.500 seeds).
+   ============================================================================ */
 (() => {
   "use strict";
   const CORE = window.PUZZLE_CORE;
@@ -19,7 +29,7 @@
     { id: "luneta",      name: "Luneta",      short: "Luneta",      fem: true  }
   ];
 
-  // Crisp antique vector illustration for each artifact (centered around 0,0 in ~52x48)
+  // Crisp antique painted-metal illustration for each artifact (centered around 0,0 in ~52x48)
   function drawArtifactSVG(id, parent, scale = 1, cx = 0, cy = 0, gradPrefix = "et") {
     const g = sv("g", { transform: `translate(${cx},${cy}) scale(${scale})` }, parent);
     const gold = `url(#${gradPrefix}-gold)`;
@@ -30,18 +40,18 @@
       sv("rect", { x: -2.6, y: 6, width: 5.2, height: 11, rx: 1.5, fill: silver, stroke: "#2b1e10", "stroke-width": 1.1 }, g);
       sv("ellipse", { cx: 0, cy: 18, rx: 11, ry: 3.4, fill: gold, stroke: "#2b1e10", "stroke-width": 1.2 }, g);
       sv("ellipse", { cx: 0, cy: -18, rx: 13, ry: 3, fill: "#f2e8d4", stroke: "#5c4528", "stroke-width": 1.1 }, g);
-      sv("circle", { cx: 0, cy: -6, r: 3.4, fill: "#c73530", stroke: "#f7d47c", "stroke-width": 1 }, g);
+      sv("circle", { cx: 0, cy: -6, r: 3.5, fill: "#c73530", stroke: "#f7d47c", "stroke-width": 1 }, g);
     } else if (id === "ampulheta") {
       sv("rect", { x: -13, y: -20, width: 26, height: 4, rx: 1.5, fill: gold, stroke: "#3b250b", "stroke-width": 1.1 }, g);
       sv("rect", { x: -13, y: 16, width: 26, height: 4, rx: 1.5, fill: gold, stroke: "#3b250b", "stroke-width": 1.1 }, g);
       sv("line", { x1: -10, y1: -16, x2: -10, y2: 16, stroke: "#c49448", "stroke-width": 2.2 }, g);
       sv("line", { x1: 10, y1: -16, x2: 10, y2: 16, stroke: "#c49448", "stroke-width": 2.2 }, g);
-      sv("path", { d: "M-8,-16 L8,-16 C8,-6 2,-2 1.5,0 C2,2 8,6 8,16 L-8,16 C-8,6 -2,2 -1.5,0 C-2,-2 -8,-6 -8,-16 Z", fill: "rgba(210,234,242,0.26)", stroke: "#d9e6eb", "stroke-width": 1.1 }, g);
+      sv("path", { d: "M-8,-16 L8,-16 C8,-6 2,-2 1.5,0 C2,2 8,6 8,16 L-8,16 C-8,6 -2,2 -1.5,0 C-2,-2 -8,-6 -8,-16 Z", fill: "rgba(210,234,242,0.28)", stroke: "#d9e6eb", "stroke-width": 1.1 }, g);
       sv("path", { d: "M-5.5,-9 L5.5,-9 L0,-1 Z", fill: "#e6b85c" }, g);
       sv("path", { d: "M-6.5,15.5 L6.5,15.5 L0,7.5 Z", fill: "#e6b85c" }, g);
     } else if (id === "bussola") {
       sv("circle", { cx: 0, cy: 2, r: 17, fill: gold, stroke: "#3b250b", "stroke-width": 1.4 }, g);
-      sv("circle", { cx: 0, cy: 2, r: 13, fill: "#1b2829", stroke: "#b88a3c", "stroke-width": 1 }, g);
+      sv("circle", { cx: 0, cy: 2, r: 13, fill: "#182829", stroke: "#b88a3c", "stroke-width": 1 }, g);
       sv("circle", { cx: 0, cy: -18, r: 3.4, fill: "none", stroke: "#e2b25c", "stroke-width": 2 }, g);
       sv("polygon", { points: "0,-8 3.2,2 0,4 -3.2,2", fill: "#d94e43" }, g);
       sv("polygon", { points: "0,12 3.2,2 0,0 -3.2,2", fill: "#e8dfc8" }, g);
@@ -91,7 +101,6 @@
     return g;
   }
 
-  // Exact subset value evaluator following all mandatory-pair & synergy-penalty rules
   function evalSubset(mask, items, pairs, penalties) {
     let total = 0;
     const n = items.length;
@@ -103,10 +112,7 @@
     for (let i = 0; i < n; i++) {
       if (!((mask >> i) & 1)) continue;
       const p = pairPartner[i];
-      if (p !== -1 && !((mask >> p) & 1)) {
-        // Mandatory pair incomplete -> contributes 0
-        continue;
-      }
+      if (p !== -1 && !((mask >> p) & 1)) continue;
       total += items[i].price;
     }
     for (const pen of penalties) {
@@ -117,22 +123,32 @@
     return total;
   }
 
-  function solveAllMasks(items, pairs, penalties, target) {
+  function bitCount(m) {
+    let c = 0;
+    while (m) { m &= m - 1; c++; }
+    return c;
+  }
+
+  function hasBrokenPair(mask, pairs) {
+    for (const [a, b] of pairs) {
+      const ha = !!((mask >> a) & 1);
+      const hb = !!((mask >> b) & 1);
+      if (ha !== hb) return true;
+    }
+    return false;
+  }
+
+  function solveAllValidMasks(items, pairs, penalties, target) {
     const n = items.length;
     const totalMasks = 1 << n;
     const matches = [];
     for (let m = 1; m < totalMasks; m++) {
+      if (hasBrokenPair(m, pairs)) continue;
       if (evalSubset(m, items, pairs, penalties) === target) {
         matches.push(m);
       }
     }
     return matches;
-  }
-
-  function bitCount(m) {
-    let c = 0;
-    while (m) { m &= m - 1; c++; }
-    return c;
   }
 
   // Deterministic generator with GUARANTEED UNIQUE SOLUTION verified across all 2^N subsets!
@@ -186,7 +202,6 @@
         penalties.push({ a: Math.min(a, b), b: Math.max(a, b), minus });
       }
 
-      // Build candidate solution mask (always complete pairs, never dangling 0-value pair members)
       let solMask = 0;
       if (nivel === 1) {
         if (rng() < 0.6) {
@@ -217,14 +232,6 @@
       const target = evalSubset(solMask, items, pairs, penalties);
       if (target < 24 || target > 175) continue;
 
-      // Exhaustive uniqueness check across ALL 2^N subsets!
-      // Note: adding an UNPAIRED mandatory-pair member contributes 0, so also ensure NO mask
-      // with ONLY valid subsets (or ANY mask at all) collides!
-      // Wait: if a pair [p1,p2] is NOT in solMask, adding just p1 contributes 0 and WOULD produce the same sum!
-      // Therefore, any mask where ONLY one half of a mandatory pair is placed is treated as INVALID by the vault
-      // (a single half-pair triggers an unseated pair jam!), OR we enforce in the vault evaluator that
-      // incomplete pairs cannot unlock the vault AND check uniqueness among all complete-pair masks!
-      // Let's check BOTH: for complete-pair masks, EXACTLY ONE mask hits target!
       const matches = solveAllValidMasks(items, pairs, penalties, target);
       if (matches.length !== 1 || matches[0] !== solMask) continue;
 
@@ -250,7 +257,6 @@
       return { nivel, n, items, pairs, penalties, target, solMask, receipt };
     }
 
-    // Deterministic guaranteed fallback (super-increasing prime-spaced prices -> strictly unique sum)
     const fallbackPrices = [7, 13, 21, 34, 55, 89, 144, 233, 377, 610];
     const items = chosen.map((cat, idx) => ({
       idx, id: cat.id, name: cat.name, short: cat.short, fem: cat.fem,
@@ -270,29 +276,7 @@
     return { nivel, n, items, pairs, penalties, target, solMask, receipt };
   }
 
-  function hasBrokenPair(mask, pairs) {
-    for (const [a, b] of pairs) {
-      const ha = !!((mask >> a) & 1);
-      const hb = !!((mask >> b) & 1);
-      if (ha !== hb) return true;
-    }
-    return false;
-  }
-
-  function solveAllValidMasks(items, pairs, penalties, target) {
-    const n = items.length;
-    const totalMasks = 1 << n;
-    const matches = [];
-    for (let m = 1; m < totalMasks; m++) {
-      if (hasBrokenPair(m, pairs)) continue;
-      if (evalSubset(m, items, pairs, penalties) === target) {
-        matches.push(m);
-      }
-    }
-    return matches;
-  }
-
-  // Test harness hook for test_all_seeds.mjs (1,500 seeds verification!)
+  // Test harness hook for test_all_seeds.mjs BEFORE DOM checks!
   window.__PUZZLE_TEST_HARNESS__ = window.__PUZZLE_TEST_HARNESS__ || {};
   window.__PUZZLE_TEST_HARNESS__[KEY] = (seed, nivel) => {
     const p = generateEtiquetas(seed, nivel);
@@ -315,6 +299,7 @@
   // ==================== INTERACTIVE RUNTIME ====================
   const svg = $("eti-svg");
   const receiptBarEl = $("eti-receipt-bar");
+  const sealsEl = $("eti-seals");
   const shelfEl = $("eti-shelf");
   const statEl = $("eti-stat");
   const briefEl = $("eti-brief");
@@ -336,12 +321,17 @@
   let plateAnim = "";
   let animTimer = null;
 
-  function getPartner(idx) {
-    for (const [a, b] of P.pairs) {
-      if (a === idx) return b;
-      if (b === idx) return a;
+  function getPairInfo(idx) {
+    for (let k = 0; k < P.pairs.length; k++) {
+      const [a, b] = P.pairs[k];
+      if (a === idx) return { pairIdx: k, partner: b };
+      if (b === idx) return { pairIdx: k, partner: a };
     }
-    return -1;
+    return null;
+  }
+  function getPartner(idx) {
+    const info = getPairInfo(idx);
+    return info ? info.partner : -1;
   }
   function getPenalty(idx) {
     for (const pen of P.penalties) {
@@ -362,11 +352,12 @@
     const sum = evalSubset(placedMask, P.items, P.pairs, P.penalties);
     const activePairs = [];
     const brokenPairs = [];
-    for (const [a, b] of P.pairs) {
+    for (let k = 0; k < P.pairs.length; k++) {
+      const [a, b] = P.pairs[k];
       const ha = !!((placedMask >> a) & 1);
       const hb = !!((placedMask >> b) & 1);
-      if (ha && hb) activePairs.push([a, b]);
-      else if (ha || hb) brokenPairs.push([a, b]);
+      if (ha && hb) activePairs.push({ k, a, b });
+      else if (ha || hb) brokenPairs.push({ k, a, b });
     }
     const activePenalties = [];
     for (const pen of P.penalties) {
@@ -413,18 +404,68 @@
       if (inSol && !onPl && missingCorrect === -1) missingCorrect = i;
     }
     if (wrongPlaced !== -1) {
-      msgs.push(`Passo certo agora: retire ${P.items[wrongPlaced].name} do prato — ele não entra na combinação única.`);
+      msgs.push(`Passo certo agora: retire ${P.items[wrongPlaced].name} do prato — não entra na combinação única.`);
     } else if (missingCorrect !== -1) {
       msgs.push(`Passo certo agora: coloque ${P.items[missingCorrect].name} (${P.items[missingCorrect].price}) sobre o prato.`);
     } else {
-      msgs.push(`Os objetos certos já estão no prato — toque em Testar Cofre!`);
+      msgs.push(`As relíquias certas já estão no prato — toque em Testar Cofre!`);
     }
     return msgs;
   }
 
+  // Sculpted Museum Shadowbox Frame (matching Astrolábio / Pipas / Tampa / Sinos / Escoras / Contrapeso)
+  function drawMuseumFrame(parent, W, H, FR) {
+    const fg = sv("g", {}, parent);
+    const rails = [
+      `M 0 0 L ${W} 0 L ${W - FR} ${FR} L ${FR} ${FR} Z`,
+      `M 0 ${H} L ${W} ${H} L ${W - FR} ${H - FR} L ${FR} ${H - FR} Z`,
+      `M 0 0 L ${FR} ${FR} L ${FR} ${H - FR} L 0 ${H} Z`,
+      `M ${W} 0 L ${W - FR} ${FR} L ${W - FR} ${H - FR} L ${W} ${H} Z`
+    ];
+    rails.forEach((d, idx) => {
+      sv("path", { d, fill: "url(#pat-oak)", stroke: "#180f07", "stroke-width": "1.6" }, fg);
+      sv("path", { d, fill: idx === 0 ? "rgba(255,214,148,0.14)" : idx === 1 ? "rgba(8,4,2,0.46)" : idx === 2 ? "rgba(255,210,145,0.08)" : "rgba(8,4,2,0.34)" }, fg);
+    });
+    sv("rect", { x: 1, y: 1, width: W - 2, height: H - 2, fill: "none", stroke: "#5c3d1e", "stroke-width": "2" }, fg);
+    sv("rect", { x: FR, y: FR, width: W - FR * 2, height: H - FR * 2, fill: "none", stroke: "#0c0704", "stroke-width": "3.2" }, fg);
+    sv("rect", { x: FR - 2.5, y: FR - 2.5, width: W - FR * 2 + 5, height: H - FR * 2 + 5, fill: "none", stroke: "rgba(218,174,104,0.34)", "stroke-width": "1.2" }, fg);
+
+    const corners = [
+      [0, 0, 1, 1],
+      [W, 0, -1, 1],
+      [0, H, 1, -1],
+      [W, H, -1, -1]
+    ];
+    corners.forEach(([cx, cy, sx, sy]) => {
+      const cg = sv("g", { transform: `translate(${cx},${cy}) scale(${sx},${sy})` }, fg);
+      sv("path", {
+        d: "M 0 0 L 54 0 L 54 22 L 22 22 L 22 54 L 0 54 Z",
+        fill: "url(#et-iron)", stroke: "#14100c", "stroke-width": "1.5"
+      }, cg);
+      sv("path", {
+        d: "M 2 2 L 52 2 L 52 20 L 20 20 L 20 52 L 2 52 Z",
+        fill: "none", stroke: "rgba(216,184,132,0.28)", "stroke-width": "1.1"
+      }, cg);
+      [[11, 11], [41, 11], [11, 41]].forEach(([rx, ry]) => {
+        sv("circle", { cx: rx + 1, cy: ry + 1.2, r: 3.9, fill: "rgba(0,0,0,0.65)" }, cg);
+        sv("circle", { cx: rx, cy: ry, r: 3.6, fill: "url(#et-gold)", stroke: "#281909", "stroke-width": "1.1" }, cg);
+        sv("circle", { cx: rx - 1, cy: ry - 1, r: 1.1, fill: "#fff2c6", opacity: "0.75" }, cg);
+      });
+    });
+  }
+
   function renderStage() {
     svg.replaceChildren();
+    const isMob = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(max-width: 540px)").matches;
+    const W = 820;
+    const H = isMob ? 360 : 660;
+    const FR = isMob ? 18 : 24;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
     const defs = sv("defs", {}, svg);
+
+    const cp = sv("clipPath", { id: "et-inner-clip" }, defs);
+    sv("rect", { x: FR, y: FR, width: W - FR * 2, height: H - FR * 2 }, cp);
 
     const gGold = sv("linearGradient", { id: "et-gold", x1: "0%", y1: "0%", x2: "0%", y2: "100%" }, defs);
     sv("stop", { offset: "0%", "stop-color": "#fff0b5" }, gGold);
@@ -436,227 +477,252 @@
     sv("stop", { offset: "50%", "stop-color": "#b7bec2" }, gSilver);
     sv("stop", { offset: "100%", "stop-color": "#60696e" }, gSilver);
 
-    const gPlate = sv("radialGradient", { id: "et-plate", cx: "50%", cy: "38%", r: "62%" }, defs);
-    sv("stop", { offset: "0%", "stop-color": won ? "#5b4a1e" : "#3a2c1c" }, gPlate);
-    sv("stop", { offset: "65%", "stop-color": "#1f1710" }, gPlate);
-    sv("stop", { offset: "100%", "stop-color": "#110c08" }, gPlate);
+    const gIron = sv("linearGradient", { id: "et-iron", x1: "0%", y1: "0%", x2: "100%", y2: "100%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": "#6c6359" }, gIron);
+    sv("stop", { offset: "50%", "stop-color": "#3a342d" }, gIron);
+    sv("stop", { offset: "100%", "stop-color": "#181512" }, gIron);
 
-    const gGlow = sv("radialGradient", { id: "et-glow", cx: "50%", cy: "50%", r: "50%" }, defs);
-    sv("stop", { offset: "0%", "stop-color": won ? "#8cf0d2" : "#ffcf70", "stop-opacity": won ? "0.42" : "0.24" }, gGlow);
-    sv("stop", { offset: "100%", "stop-color": "#000000", "stop-opacity": "0" }, gGlow);
+    const gPlateSheen = sv("radialGradient", { id: "et-plate-sheen", cx: "48%", cy: "36%", r: "60%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": won ? "rgba(182,250,224,0.34)" : "rgba(255,216,138,0.28)" }, gPlateSheen);
+    sv("stop", { offset: "58%", "stop-color": "rgba(42,26,10,0.38)" }, gPlateSheen);
+    sv("stop", { offset: "100%", "stop-color": "rgba(12,7,4,0.72)" }, gPlateSheen);
 
-    // 1. Custom painted mahogany & green-slate vault backdrop (crop aligned so stone recess sits at plateY)
+    const gCandleGlow = sv("radialGradient", { id: "et-candle-glow", cx: "50%", cy: "48%", r: "52%" }, defs);
+    sv("stop", { offset: "0%", "stop-color": won ? "#8ef0d2" : "#ffcf72", "stop-opacity": won ? "0.42" : "0.26" }, gCandleGlow);
+    sv("stop", { offset: "100%", "stop-color": "#000000", "stop-opacity": "0" }, gCandleGlow);
+
+    const gVig = sv("radialGradient", { id: "et-vig", cx: "50%", cy: "52%", r: "66%" }, defs);
+    sv("stop", { offset: "56%", "stop-color": "rgba(8,6,4,0)" }, gVig);
+    sv("stop", { offset: "100%", "stop-color": "rgba(6,4,3,0.48)" }, gVig);
+
+    // 1. Clipped Painted Gothic Vault & Emerald-Marble Tabletop Backdrop (`bg-etiquetas-cofre.jpg`)
+    const scene = sv("g", { "clip-path": "url(#et-inner-clip)" }, svg);
+    sv("rect", { x: FR, y: FR, width: W - FR * 2, height: H - FR * 2, fill: "#100c08" }, scene);
     sv("image", {
       href: "./assets/puzzles-teste/bg-etiquetas-cofre.jpg",
-      x: 0, y: -38, width: 800, height: 356,
-      preserveAspectRatio: "xMidYMid slice"
-    }, svg);
-    sv("rect", { x: 0, y: 0, width: 800, height: 290, fill: "rgba(10,8,6,0.32)" }, svg);
+      x: FR,
+      y: isMob ? FR - 132 : FR,
+      width: W - FR * 2,
+      height: isMob ? H + 150 : H - FR * 2,
+      preserveAspectRatio: "xMidYMid slice",
+      opacity: "0.97"
+    }, scene);
+    sv("rect", { x: FR, y: FR, width: W - FR * 2, height: H - FR * 2, fill: "url(#et-vig)" }, scene);
 
-    // 2. Central forged-brass mechanical vault plate seated right into the stone recess
-    const plateY = plateAnim === "sink" ? 192 : (plateAnim === "open" ? 168 : 176);
+    // 2. Monumental Hammered-Bronze & Verdigris Vault Plate seated inside the emerald marble recess!
+    const basePlateY = isMob ? 204 : 444;
+    const plateY = plateAnim === "sink" ? basePlateY + 14 : (plateAnim === "open" ? basePlateY - 8 : basePlateY);
+    const rxOuter = isMob ? 266 : 272;
+    const ryOuter = isMob ? 74 : 84;
+
     const plateG = sv("g", {
       id: "eti-plate-hit",
       style: "cursor:pointer",
       role: "button",
       tabindex: "0",
       "aria-label": "Testar prato do cofre"
-    }, svg);
+    }, scene);
 
-    sv("ellipse", { cx: 400, cy: 184, rx: 274, ry: 88, fill: "url(#et-glow)" }, plateG);
-    sv("ellipse", { cx: 400, cy: 188, rx: 242, ry: 72, fill: "#0e0a07", stroke: "#5c4524", "stroke-width": 2.4 }, plateG);
-    sv("ellipse", { cx: 400, cy: plateY + 8, rx: 228, ry: 64, fill: "#18110b", stroke: "url(#et-gold)", "stroke-width": 4.2 }, plateG);
-    sv("ellipse", { cx: 400, cy: plateY, rx: 220, ry: 58, fill: "url(#et-plate)", stroke: won ? "#94f2d4" : "#c89542", "stroke-width": 2 }, plateG);
-    sv("ellipse", { cx: 400, cy: plateY, rx: 202, ry: 49, fill: "none", stroke: "rgba(232,188,98,0.28)", "stroke-width": 1, "stroke-dasharray": "5 5" }, plateG);
+    // Warm candlelight reflection halo on emerald marble
+    sv("ellipse", { cx: W / 2, cy: basePlateY + 6, rx: rxOuter + 44, ry: ryOuter + 30, fill: "url(#et-candle-glow)" }, plateG);
+    // Deep recessed stone socket & cast drop shadow
+    sv("ellipse", { cx: W / 2, cy: basePlateY + 14, rx: rxOuter + 14, ry: ryOuter + 11, fill: "rgba(6,4,3,0.78)", stroke: "#483820", "stroke-width": "2.4" }, plateG);
+    // Sculpted thick hammered-bronze outer rim (`#pat-bronze`)
+    sv("ellipse", { cx: W / 2, cy: plateY + 10, rx: rxOuter, ry: ryOuter, fill: "#281808", stroke: "#140b04", "stroke-width": "2" }, plateG);
+    sv("ellipse", { cx: W / 2, cy: plateY, rx: rxOuter, ry: ryOuter, fill: "url(#pat-bronze)", stroke: won ? "#9ef0d6" : "#f4cf80", "stroke-width": "2.6", filter: "url(#f-cast-shadow)" }, plateG);
+    // Oxidized verdigris inlay filigree collar (`#pat-verdigris`)
+    sv("ellipse", { cx: W / 2, cy: plateY, rx: rxOuter - 15, ry: ryOuter - 8.5, fill: "url(#pat-verdigris)", stroke: "#1f1409", "stroke-width": "1.6" }, plateG);
+    // Hammered-bronze inner offering platter with warm candlelight sheen
+    sv("ellipse", { cx: W / 2, cy: plateY, rx: rxOuter - 28, ry: ryOuter - 15.5, fill: "url(#pat-bronze)", stroke: "#dfba72", "stroke-width": "1.6" }, plateG);
+    sv("ellipse", { cx: W / 2, cy: plateY, rx: rxOuter - 28, ry: ryOuter - 15.5, fill: "url(#et-plate-sheen)" }, plateG);
+    // Etched antique scale rings inside bronze platter
+    sv("ellipse", { cx: W / 2, cy: plateY, rx: rxOuter - 52, ry: ryOuter - 28, fill: "none", stroke: "rgba(244,208,128,0.28)", "stroke-width": "1.1" }, plateG);
 
-    for (let r = 0; r < 12; r++) {
-      const ang = (r / 12) * Math.PI * 2;
-      sv("circle", {
-        cx: (400 + Math.cos(ang) * 211).toFixed(1),
-        cy: (plateY + Math.sin(ang) * 53.5).toFixed(1),
-        r: 2.5, fill: "#f2cc7e", stroke: "#3b250b", "stroke-width": 0.9
-      }, plateG);
+    // 16 sculpted 3D brass rivets around the bronze bezel
+    for (let r = 0; r < 16; r++) {
+      const ang = (r / 16) * Math.PI * 2;
+      const rxp = W / 2 + Math.cos(ang) * (rxOuter - 7.5);
+      const ryp = plateY + Math.sin(ang) * (ryOuter - 4.2);
+      sv("circle", { cx: rxp, cy: ryp, r: 2.7, fill: "#fae09c", stroke: "#3b2308", "stroke-width": "0.9" }, plateG);
     }
 
-    // 3. Engraved Brass Target Crest at top center of the vault arch
-    const crestG = sv("g", {}, svg);
+    // 3. Sculpted Arch Keystone Bronze Escutcheon Crest (`ALVO DO COFRE: 151`)
+    const crestY = isMob ? 26 : 54;
+    const crestW = isMob ? 228 : 254;
+    const crestH = isMob ? 64 : 84;
+    const crestG = sv("g", { transform: `translate(${W / 2 - crestW / 2}, ${crestY})`, filter: "url(#f-cast-shadow-deep)" }, scene);
+    // Outer beveled cast-bronze frame
     sv("rect", {
-      x: 294, y: 12, width: 212, height: 64, rx: 10,
-      fill: "rgba(18,13,9,0.94)", stroke: won ? "#7fd4be" : "url(#et-gold)", "stroke-width": 2.2
+      x: 0, y: 0, width: crestW, height: crestH, rx: 8,
+      fill: won ? "url(#pat-verdigris)" : "url(#pat-bronze)",
+      stroke: "#1c1106", "stroke-width": "2.2"
     }, crestG);
+    // Deep recessed dark engraved dial face
     sv("rect", {
-      x: 300, y: 18, width: 200, height: 52, rx: 7,
-      fill: "none", stroke: "rgba(235,195,112,0.28)", "stroke-width": 1
+      x: 6, y: 6, width: crestW - 12, height: crestH - 12, rx: 5,
+      fill: won ? "rgba(14,36,30,0.88)" : "rgba(18,12,7,0.88)",
+      stroke: won ? "#a4ecd6" : "#f2cb7a", "stroke-width": "1.3"
     }, crestG);
+    [[12, 12], [crestW - 12, 12], [12, crestH - 12], [crestW - 12, crestH - 12]].forEach(([rx, ry]) => {
+      sv("circle", { cx: rx, cy: ry, r: 2.6, fill: "#f6d68c", stroke: "#2c1907", "stroke-width": "0.8" }, crestG);
+    });
     sv("text", {
-      x: 400, y: 35, "text-anchor": "middle",
-      fill: won ? "#98f2d8" : "#d9be86",
-      "font-family": "Marcellus,Georgia,serif", "font-size": 12.5, "letter-spacing": "2.2"
+      x: crestW / 2, y: isMob ? 23 : 29, "text-anchor": "middle",
+      fill: won ? "#a6f0da" : "#e2c384",
+      "font-family": "Marcellus,Georgia,serif",
+      "font-size": isMob ? 11.5 : 13.5, "font-weight": "700", "letter-spacing": "2"
     }, crestG).textContent = won ? "COFRE DESTRAVADO" : "ALVO DO COFRE";
     sv("text", {
-      x: 400, y: 63, "text-anchor": "middle",
-      fill: won ? "#d6fff2" : "#ffebb8",
-      "font-family": "Marcellus,Georgia,serif", "font-size": 30, "font-weight": "700"
+      x: crestW / 2, y: isMob ? 53 : 68, "text-anchor": "middle",
+      fill: won ? "#e0fff5" : "#fff1c6",
+      "font-family": "Marcellus,Georgia,serif",
+      "font-size": isMob ? 31 : 40, "font-weight": "700"
     }, crestG).textContent = String(P.target);
 
-    // 4. Placed miniature illustrated artifacts physically seated on the brass plate!
+    // 4. Placed Illustrated Relics Physically Seated on the Hammered-Bronze Platter!
     const { placedIdxs, sum, activePairs, brokenPairs, activePenalties } = getPlateAnalysis();
     const count = placedIdxs.length;
 
     if (count === 0) {
       sv("text", {
-        x: 400, y: plateY + 6, "text-anchor": "middle",
-        fill: "rgba(244,226,188,0.82)",
-        "font-family": "Marcellus,Georgia,serif", "font-size": 16.5, "font-weight": "600", "letter-spacing": "0.6"
-      }, plateG).textContent = "Toque nos objetos abaixo";
+        x: W / 2, y: plateY + 6, "text-anchor": "middle",
+        fill: "rgba(250,232,190,0.86)",
+        "font-family": "Marcellus,Georgia,serif",
+        "font-size": isMob ? 18 : 19, "font-weight": "700", "letter-spacing": "0.6"
+      }, plateG).textContent = "Pouse as relíquias no prato";
     } else {
-      const span = Math.min(344, (count - 1) * 78);
-      const startX = 400 - span / 2;
+      const span = Math.min(396, (count - 1) * 86);
+      const startX = W / 2 - span / 2;
       const stepX = count > 1 ? span / (count - 1) : 0;
-      const sc = count <= 4 ? 1.0 : (count <= 6 ? 0.88 : 0.76);
+      const sc = count <= 4 ? 1.18 : (count <= 6 ? 1.02 : 0.88);
 
       placedIdxs.forEach((idx, pos) => {
         const it = P.items[idx];
         const px = startX + pos * stepX;
-        const arcY = count > 2 ? Math.sin((pos / (count - 1)) * Math.PI) * -7 : 0;
-        const py = plateY - 12 + arcY;
-        sv("ellipse", { cx: px, cy: py + 19 * sc, rx: 16 * sc, ry: 4.5 * sc, fill: "rgba(0,0,0,0.52)" }, plateG);
+        const arcY = count > 2 ? Math.sin((pos / (count - 1)) * Math.PI) * -10 : 0;
+        const py = plateY - 14 + arcY;
+
+        // Grounded contact shadow on the hammered bronze surface
+        sv("ellipse", { cx: px + 2, cy: py + 22 * sc, rx: 19 * sc, ry: 5.8 * sc, fill: "rgba(0,0,0,0.62)" }, plateG);
         drawArtifactSVG(it.id, plateG, sc, px, py - 2, "et");
+
+        // Miniature hanging ivory-parchment price tag tied below each seated relic!
         const partner = getPartner(idx);
         const unpaired = partner !== -1 && !((placedMask >> partner) & 1);
-        const lbl = it.scratched ? "??" : (unpaired ? "0 (par)" : String(it.price));
-        const pillW = unpaired ? 48 : 34;
-        const pillY = py + 22 * sc;
+        const lbl = it.scratched ? "??" : (unpaired ? "0 · par" : String(it.price));
+        const pillW = unpaired ? 56 : 38;
+        const pillY = py + 23 * sc;
         sv("rect", {
-          x: px - pillW / 2, y: pillY, width: pillW, height: 17, rx: 4,
-          fill: unpaired ? "rgba(104,44,18,0.96)" : "rgba(18,12,8,0.96)",
-          stroke: unpaired ? "#f59d56" : "#d9a94e", "stroke-width": 1.2
+          x: px - pillW / 2, y: pillY, width: pillW, height: 19, rx: 3,
+          fill: unpaired ? "#823814" : (it.scratched ? "#ccb386" : "#efe0bc"),
+          stroke: unpaired ? "#f5ab5a" : (it.scratched ? "#742c1e" : "#7c5722"),
+          "stroke-width": 1.4
         }, plateG);
         sv("text", {
-          x: px, y: pillY + 12.2, "text-anchor": "middle",
-          fill: unpaired ? "#ffe0ba" : "#fff3cf",
-          "font-family": "Marcellus,Georgia,serif", "font-size": 11.5, "font-weight": "700"
+          x: px, y: pillY + 13.5, "text-anchor": "middle",
+          fill: unpaired ? "#ffe8ca" : (it.scratched ? "#58180e" : "#241304"),
+          "font-family": "Marcellus,Georgia,serif",
+          "font-size": 12.2, "font-weight": "700"
         }, plateG).textContent = lbl;
       });
     }
 
-    // 5. Bottom-center live reading badge on the brass plate bezel
+    // 5. Front Riveted Bronze Scale Readout Plaque anchored cleanly along the mahogany table rim!
     const maskedSum = hasScratchedOnPlate() && !won;
-    const sumLabel = count === 0 ? "Prato vazio"
-      : maskedSum ? `No prato: ?? (${count} itens)`
-      : `No prato: ${sum}`;
+    const isExactReady = count > 0 && !maskedSum && sum === P.target && brokenPairs.length === 0;
+    const sumLabel = count === 0
+      ? "PRATO VAZIO"
+      : maskedSum
+        ? `NO PRATO: ??  (${count} ${count === 1 ? "ITEM" : "ITENS"})`
+        : `NO PRATO: ${sum}  /  ALVO ${P.target}`;
+
+    const plqW = isMob ? 290 : 316;
+    const plqH = isMob ? 34 : 42;
+    const plqY = isMob ? H - FR - plqH - 8 : 566;
+    const plqG = sv("g", { transform: `translate(${W / 2 - plqW / 2}, ${plqY})`, filter: "url(#f-cast-shadow)" }, plateG);
     sv("rect", {
-      x: 310, y: 250, width: 180, height: 30, rx: 7,
-      fill: "rgba(15,11,8,0.95)",
-      stroke: won ? "#7fd4be" : (count > 0 && !maskedSum && sum === P.target && brokenPairs.length === 0 ? "#f0c869" : "rgba(204,158,82,0.55)"),
-      "stroke-width": 1.6
-    }, plateG);
+      x: 0, y: 0, width: plqW, height: plqH, rx: 5,
+      fill: won || isExactReady ? "url(#pat-verdigris)" : "url(#pat-bronze)",
+      stroke: "#1c1106", "stroke-width": "2"
+    }, plqG);
+    sv("rect", {
+      x: 4, y: 4, width: plqW - 8, height: plqH - 8, rx: 3,
+      fill: won || isExactReady ? "rgba(14,38,32,0.88)" : "rgba(18,12,7,0.88)",
+      stroke: won || isExactReady ? "#a4ecd6" : "#f0ca7a", "stroke-width": "1.2"
+    }, plqG);
+    [[9, 9], [plqW - 9, 9], [9, plqH - 9], [plqW - 9, plqH - 9]].forEach(([rx, ry]) => {
+      sv("circle", { cx: rx, cy: ry, r: 2.2, fill: "#f4d286", stroke: "#281708", "stroke-width": "0.8" }, plqG);
+    });
     sv("text", {
-      x: 400, y: 270, "text-anchor": "middle",
-      fill: won ? "#a8f7e0" : "#f7e3b5",
-      "font-family": "Marcellus,Georgia,serif", "font-size": 14, "font-weight": "700"
-    }, plateG).textContent = sumLabel;
+      x: plqW / 2, y: isMob ? 22 : 27, "text-anchor": "middle",
+      fill: won || isExactReady ? "#d8fff2" : "#fff1cc",
+      "font-family": "Marcellus,Georgia,serif",
+      "font-size": isMob ? 14 : 16.5, "font-weight": "700", "letter-spacing": "0.6"
+    }, plqG).textContent = sumLabel;
+
+    // Subtle live rule-trigger plaques flanking the lower table rim ONLY when active on Desktop!
+    if (!isMob) {
+      const notes = [];
+      for (const ap of activePairs) {
+        notes.push({ text: `${ap.k === 0 ? "◆" : "❖"} Par ok`, pat: "verdigris" });
+      }
+      for (const bp of brokenPairs) {
+        notes.push({ text: `⚠ Falta par`, pat: "warn" });
+      }
+      for (const pen of activePenalties) {
+        notes.push({ text: `✦ −${pen.minus} ativo`, pat: "pen" });
+      }
+      notes.slice(0, 2).forEach((nt, idx) => {
+        const nx = idx === 0 ? FR + 24 : W - FR - 156;
+        const ng = sv("g", { transform: `translate(${nx}, ${plqY + 4})`, filter: "url(#f-cast-shadow)" }, scene);
+        sv("rect", {
+          x: 0, y: 0, width: 132, height: 34, rx: 4,
+          fill: nt.pat === "verdigris" ? "url(#pat-verdigris)" : "url(#pat-bronze)",
+          stroke: "#1c1106", "stroke-width": "1.6"
+        }, ng);
+        sv("rect", {
+          x: 3.5, y: 3.5, width: 125, height: 27, rx: 2.5,
+          fill: nt.pat === "verdigris" ? "rgba(14,40,34,0.86)" : (nt.pat === "warn" ? "rgba(78,34,12,0.88)" : "rgba(74,20,18,0.88)"),
+          stroke: nt.pat === "verdigris" ? "#9de4ce" : (nt.pat === "warn" ? "#f4ac58" : "#e8887c"),
+          "stroke-width": "1.1"
+        }, ng);
+        sv("text", {
+          x: 66, y: 21.5, "text-anchor": "middle",
+          fill: nt.pat === "verdigris" ? "#d6faee" : (nt.pat === "warn" ? "#ffe4be" : "#ffd8d2"),
+          "font-family": "Marcellus,Georgia,serif", "font-size": 12.5, "font-weight": "700"
+        }, ng).textContent = nt.text;
+      });
+    }
 
     plateG.addEventListener("click", () => testVault());
     plateG.addEventListener("keydown", e => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); testVault(); }
     });
 
-    // 6. Active rules feedback badges on upper-right arch
-    const badges = [];
-    for (const [a, b] of activePairs) {
-      badges.push({ text: `✓ Par: ${P.items[a].short} + ${P.items[b].short}`, tone: "ok" });
-    }
-    for (const [a, b] of brokenPairs) {
-      badges.push({ text: `⚠ Falta par de ${((placedMask >> a) & 1) ? P.items[a].short : P.items[b].short}`, tone: "warn" });
-    }
-    for (const pen of activePenalties) {
-      badges.push({ text: `−${pen.minus} (${P.items[pen.a].short} + ${P.items[pen.b].short})`, tone: "pen" });
-    }
-    badges.slice(0, 3).forEach((b, idx) => {
-      const bx = 556, by = 14 + idx * 30;
-      const fill = b.tone === "ok" ? "rgba(18,52,42,0.94)" : (b.tone === "warn" ? "rgba(74,38,16,0.95)" : "rgba(70,26,24,0.95)");
-      const stroke = b.tone === "ok" ? "#76d4b8" : (b.tone === "warn" ? "#f0a452" : "#e27266");
-      const fg = b.tone === "ok" ? "#c8f8e8" : (b.tone === "warn" ? "#ffe0b6" : "#ffd2cc");
-      sv("rect", { x: bx, y: by, width: 228, height: 25, rx: 6, fill, stroke, "stroke-width": 1.2 }, svg);
-      sv("text", {
-        x: bx + 114, y: by + 16.5, "text-anchor": "middle",
-        fill: fg, "font-family": "Alegreya Sans,sans-serif", "font-size": 12.5, "font-weight": "700"
-      }, svg).textContent = b.text;
-    });
-
-    // 7. Level 3 Wax-Sealed Inventory Receipt pinned at top-left (large, crisp even at 360px!)
-    if (P.receipt) {
-      const sItem = P.items[P.receipt.scratchedIdx];
-      const rItem = P.items[P.receipt.refIdx];
-      const rg = sv("g", { transform: "translate(14,12)" }, svg);
-      sv("rect", {
-        x: 0, y: 0, width: 266, height: 70, rx: 6,
-        fill: "#f2e4c4", stroke: "#8a6330", "stroke-width": 1.8
-      }, rg);
-      sv("circle", { cx: 133, cy: 0, r: 5.5, fill: "#b23228", stroke: "#5c140e", "stroke-width": 1 }, rg);
-      sv("text", {
-        x: 133, y: 22, "text-anchor": "middle",
-        fill: "#6b4316", "font-family": "Marcellus,Georgia,serif", "font-size": 12.5, "font-weight": "700", "letter-spacing": "1.2"
-      }, rg).textContent = "RECIBO DO INVENTÁRIO";
-      sv("line", { x1: 14, y1: 30, x2: 252, y2: 30, stroke: "rgba(107,67,22,0.36)", "stroke-width": 1 }, rg);
-      sv("text", {
-        x: 133, y: 55, "text-anchor": "middle",
-        fill: "#241305", "font-family": "Marcellus,Georgia,serif", "font-size": 20, "font-weight": "700"
-      }, rg).textContent = `${sItem.short} + ${rItem.short} = ${P.receipt.sum}`;
-    }
+    // 6. Outer Heavy Oak & Riveted-Iron Museum Shadowbox Frame
+    drawMuseumFrame(svg, W, H, FR);
   }
 
-  function renderShelf() {
-    shelfEl.replaceChildren();
-    shelfEl.className = "eti-shelf cols-" + (P.n <= 6 ? "3" : (P.n <= 8 ? "4" : "5"));
+  function renderSealsAndReceipt() {
+    const { activePairs, brokenPairs, activePenalties } = getPlateAnalysis();
 
-    P.items.forEach((it, idx) => {
-      const on = !!((placedMask >> idx) & 1);
-      const partner = getPartner(idx);
-      const pen = getPenalty(idx);
-
-      const btn = h("button", {
-        type: "button",
-        id: "eti-item-" + idx,
-        class: "eti-card" + (on ? " on" : "") + (it.scratched ? " scratched" : ""),
-        "aria-pressed": on ? "true" : "false",
-        onclick: () => toggleItem(idx)
+    if (sealsEl) {
+      sealsEl.replaceChildren();
+      P.pairs.forEach(([a, b], k) => {
+        const isLit = activePairs.some(p => p.k === k);
+        const isBroken = brokenPairs.some(p => p.k === k);
+        const sym = k === 0 ? "◆" : "❖";
+        const cls = "eti-seal " + (k === 0 ? "p1" : "p2") + (isLit ? " lit" : "") + (isBroken ? " warn" : "");
+        const s = h("span", { class: cls, title: `Par obrigatório: ${P.items[a].name} + ${P.items[b].name}` }, `${sym} Par ${k === 0 ? "I" : "II"}${isLit ? " ✓" : (isBroken ? " !" : "")}`);
+        sealsEl.appendChild(s);
       });
+      P.penalties.forEach(pen => {
+        const isAct = activePenalties.some(p => p.a === pen.a && p.b === pen.b);
+        const s = h("span", { class: "eti-seal" + (isAct ? " lit" : ""), title: `Desconto de dupla: ${P.items[pen.a].name} + ${P.items[pen.b].name} perdem ${pen.minus}` }, `✦ −${pen.minus}${isAct ? " ativo" : ""}`);
+        sealsEl.appendChild(s);
+      });
+    }
 
-      const top = h("div", { class: "eti-card-top" });
-      const iconSvg = sv("svg", { viewBox: "-24 -22 48 44", class: "eti-icon", "aria-hidden": "true" });
-      drawArtifactSVG(it.id, iconSvg, 0.94, 0, 0, "et");
-      top.appendChild(iconSvg);
-
-      const tag = h("span", { class: "eti-tag" + (it.scratched ? " blot" : "") }, it.scratched ? "??" : String(it.price));
-      if (it.scratched) tag.title = "Preço riscado — descubra pelo recibo do inventário";
-      top.appendChild(tag);
-      btn.appendChild(top);
-
-      btn.appendChild(h("strong", { class: "eti-name" }, it.name));
-
-      if (partner !== -1) {
-        const partnerOn = !!((placedMask >> partner) & 1);
-        const cls = "eti-note pair" + (on && partnerOn ? " lit" : (on && !partnerOn ? " warn" : ""));
-        btn.appendChild(h("span", { class: cls }, `Par c/ ${P.items[partner].short}`));
-      } else if (pen) {
-        const bothOn = on && !!((placedMask >> pen.other) & 1);
-        const cls = "eti-note pen" + (bothOn ? " active" : "");
-        btn.appendChild(h("span", { class: cls }, `−${pen.minus} c/ ${P.items[pen.other].short}`));
-      } else if (it.scratched) {
-        btn.appendChild(h("span", { class: "eti-note blot-note" }, "Riscado (recibo)"));
-      } else {
-        btn.appendChild(h("span", { class: "eti-note plain" }, on ? "No prato ✓" : "Valor livre"));
-      }
-
-      shelfEl.appendChild(btn);
-    });
-  }
-
-  function renderAll() {
-    const count = bitCount(placedMask);
-    if (statEl) statEl.textContent = `Alvo: ${P.target} · No prato: ${count} · Tentativas: ${attempts}`;
     if (receiptBarEl) {
       if (P.receipt) {
         const sIt = P.items[P.receipt.scratchedIdx];
@@ -664,24 +730,80 @@
         receiptBarEl.hidden = false;
         receiptBarEl.replaceChildren();
         receiptBarEl.append(
+          h("span", { class: "eti-receipt-wax", "aria-hidden": "true" }, "✦"),
           h("span", { class: "eti-rb-kicker" }, "Recibo:"),
-          h("strong", {}, `${sIt.short} + ${rIt.short} = ${P.receipt.sum}`),
-          h("span", { class: "eti-rb-sub" }, `(${rIt.short} = ${rIt.price})`)
+          h("strong", {}, `${sIt.short} + ${rIt.short} = ${P.receipt.sum}`)
         );
       } else {
         receiptBarEl.hidden = true;
       }
     }
+  }
+
+  function renderShelf() {
+    shelfEl.replaceChildren();
+
+    P.items.forEach((it, idx) => {
+      const on = !!((placedMask >> idx) & 1);
+      const pairInfo = getPairInfo(idx);
+      const pen = getPenalty(idx);
+
+      const btn = h("button", {
+        type: "button",
+        id: "eti-item-" + idx,
+        "data-item": String(idx),
+        class: "eti-card" + (on ? " on" : "") + (it.scratched ? " scratched" : ""),
+        "aria-pressed": on ? "true" : "false",
+        onclick: () => toggleItem(idx)
+      });
+
+      const well = h("span", { class: "eti-icon-well", "aria-hidden": "true" });
+      const iconSvg = sv("svg", { viewBox: "-24 -22 48 44", class: "eti-icon" });
+      drawArtifactSVG(it.id, iconSvg, 0.96, 0, 0, "et");
+      well.appendChild(iconSvg);
+
+      const info = h("span", { class: "eti-info" });
+      info.appendChild(h("strong", { class: "eti-name" }, it.name));
+
+      if (pairInfo) {
+        const { pairIdx, partner } = pairInfo;
+        const partnerOn = !!((placedMask >> partner) & 1);
+        const sym = pairIdx === 0 ? "◆" : "❖";
+        const baseCls = pairIdx === 0 ? "pair1" : "pair2";
+        const cls = "eti-note " + (on && !partnerOn ? "pair-warn" : (baseCls + (on && partnerOn ? " lit" : "")));
+        info.appendChild(h("span", { class: cls }, `${sym} ${P.items[partner].short}`));
+      } else if (pen) {
+        const bothOn = on && !!((placedMask >> pen.other) & 1);
+        const cls = "eti-note pen" + (bothOn ? " active" : "");
+        info.appendChild(h("span", { class: cls }, `✦ −${pen.minus} ${P.items[pen.other].short}`));
+      } else if (it.scratched) {
+        info.appendChild(h("span", { class: "eti-note blot-note" }, "✎ Ver recibo"));
+      } else {
+        info.appendChild(h("span", { class: "eti-note plain" }, on ? "No prato ✓" : "Valor livre"));
+      }
+
+      const tag = h("span", { class: "eti-tag" + (it.scratched ? " blot" : "") }, it.scratched ? "??" : String(it.price));
+      if (it.scratched) tag.title = "Etiqueta borrada — descubra pelo recibo do inventário";
+
+      btn.append(well, info, tag);
+      shelfEl.appendChild(btn);
+    });
+  }
+
+  function renderAll() {
+    const count = bitCount(placedMask);
+    if (statEl) statEl.textContent = `Alvo: ${P.target} · Prato: ${count} · Tent.: ${attempts}`;
     if (testBtn) {
       testBtn.disabled = won || count === 0;
       testBtn.replaceChildren();
-      const ic = sv("svg", { viewBox: "0 0 18 18", width: "16", height: "16", "aria-hidden": "true", style: "flex-shrink:0" });
+      const ic = sv("svg", { viewBox: "0 0 18 18", width: "15", height: "15", "aria-hidden": "true", style: "flex-shrink:0" });
       sv("circle", { cx: 6, cy: 9, r: 4, fill: "none", stroke: "currentColor", "stroke-width": "1.8" }, ic);
       sv("path", { d: "M10,9 L17,9 M14,9 L14,12.5 M16.5,9 L16.5,11.5", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round" }, ic);
       testBtn.append(ic, document.createTextNode(won ? " Cofre Aberto" : " Testar Cofre"));
     }
     if (clearBtn) clearBtn.disabled = won || count === 0;
     renderStage();
+    renderSealsAndReceipt();
     renderShelf();
     CORE.renderHints("eti-hints", "eti-hint", getHints(), hintCount);
   }
@@ -703,7 +825,7 @@
     } else {
       CORE.setStatus("eti-status", "info", wasOn
         ? `${it.name} ${vRet} do prato.`
-        : `${it.name} ${vPous} no prato. Toque em Testar Cofre quando a soma bater.`);
+        : `${it.name} ${vPous} no prato de bronze. Toque em Testar Cofre quando a soma bater.`);
     }
     renderAll();
   }
@@ -711,7 +833,7 @@
   function testVault() {
     if (won) return;
     if (placedMask === 0) {
-      CORE.setStatus("eti-status", "warn", "Coloque pelo menos um objeto no prato antes de testar o cofre.");
+      CORE.setStatus("eti-status", "warn", "Coloque pelo menos uma relíquia no prato antes de testar o cofre.");
       return;
     }
     touches++;
@@ -740,7 +862,6 @@
       return;
     }
 
-    // Error: plate sinks and returns all objects with a dry metallic click!
     foley.ratchetClick();
     setTimeout(() => foley.stoneThud(), 90);
     plateAnim = "sink";
@@ -748,7 +869,7 @@
       ? "Há um objeto de par incompleto no prato! O prato afundou e devolveu tudo com um clique seco."
       : hasScratchedOnPlate()
         ? "O prato afundou e devolveu tudo com um clique seco (a soma não fechou o alvo)."
-        : `O prato afundou (${sum} ≠ ${P.target}) e devolveu todos os objetos com um clique seco.`;
+        : `O prato afundou (${sum} ≠ ${P.target}) e devolveu todas as relíquias com um clique seco.`;
     placedMask = 0;
     CORE.setStatus("eti-status", "bad", reason);
     renderAll();
@@ -775,15 +896,15 @@
 
     if (briefEl) {
       if (cfg.nivel === 1) {
-        briefEl.textContent = "Coloque objetos no prato do cofre para somar exatamente o alvo (solução única). Atenção à dupla que vale menos quando está junta.";
+        briefEl.textContent = "Pouse relíquias no prato de bronze para somar exatamente o alvo (solução única). Atenção à dupla com desconto.";
       } else if (cfg.nivel === 2) {
-        briefEl.textContent = "Some exatamente o alvo no prato (solução única). Um par só vale junto, e outra dupla sofre desconto se dividida no mesmo prato.";
+        briefEl.textContent = "Some exatamente o alvo no prato (solução única). Um par só vale junto, e outra dupla sofre desconto juntas.";
       } else {
-        briefEl.textContent = "Some exatamente o alvo com dois pares obrigatórios, um desconto de dupla e uma etiqueta riscada — descubra o valor faltante pelo recibo.";
+        briefEl.textContent = "Some exatamente o alvo com dois pares obrigatórios, um desconto de dupla e uma etiqueta borrada — deduza pelo recibo.";
       }
     }
 
-    CORE.setStatus("eti-status", "info", "Toque nos objetos abaixo para pousá-los sobre o prato e pressione Testar Cofre.");
+    CORE.setStatus("eti-status", "info", "Toque nas relíquias na mesa para pousá-las sobre o prato de bronze e pressione Testar Cofre.");
     renderAll();
   }
 
@@ -792,7 +913,7 @@
     if (won || placedMask === 0) return;
     placedMask = 0;
     foley.paperLift();
-    CORE.setStatus("eti-status", "info", "Prato esvaziado. Escolha os objetos novamente.");
+    CORE.setStatus("eti-status", "info", "Prato esvaziado. Escolha as relíquias novamente.");
     renderAll();
   });
   hintBtn?.addEventListener("click", () => {
@@ -800,10 +921,17 @@
     if (hintCount < list.length) {
       hintCount++;
       foley.paperLift();
+      CORE.setPuzzleStats(KEY, { touches, hints: hintCount });
       CORE.renderHints("eti-hints", "eti-hint", list, hintCount);
     }
   });
   resetBtn?.addEventListener("click", () => { foley.stoneThud(); resetPuzzle(); });
+
+  // Re-render responsive SVG proportions smoothly if viewport crosses 540px
+  if (typeof window !== "undefined" && window.matchMedia) {
+    const mq = window.matchMedia("(max-width: 540px)");
+    if (mq.addEventListener) mq.addEventListener("change", () => { if (P) renderStage(); });
+  }
 
   resetPuzzle();
   CORE.registerConfigHook(KEY, () => resetPuzzle());

@@ -2134,6 +2134,318 @@ main{padding-top:18px}
   #view-contrapeso .status{margin-top:5px;padding:5px 8px;font-size:11.8px;line-height:1.22}
 }
 
+/* Puzzle 12 O Cofre das Etiquetas — Astrolábio-Grade Vault Diptych + Velvet Relic Tray */
+#view-etiquetas .panel{padding:12px 18px 12px}
+#view-etiquetas .panel-head{margin-bottom:8px}
+#view-etiquetas .controls{margin-top:8px}
+#view-etiquetas .status{margin-top:7px;padding:7px 12px}
+.eti-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.16fr) minmax(0,0.98fr);
+  gap:16px;
+  align-items:stretch;
+}
+.eti-stage-col{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#view-etiquetas .stage-wrap{
+  margin:0;
+  max-width:none;
+  height:100%;
+  display:flex;
+  align-items:stretch;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+}
+#view-etiquetas .stage-wrap svg{
+  width:100%;
+  height:100%;
+  display:block;
+  box-shadow:0 16px 34px rgba(0,0,0,.64);
+}
+.eti-folio{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:9px 12px 9px;
+}
+.eti-folio-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:4px;
+  padding-bottom:4px;
+  border-bottom:1px solid rgba(114,78,34,.3);
+}
+.eti-folio-head h3{
+  margin:0;
+  padding:0;
+  border:none;
+  font-size:17.5px;
+}
+.eti-seals{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+.eti-seal{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:2px 7px;
+  border-radius:12px;
+  font-family:Marcellus,Georgia,serif;
+  font-size:10.5px;
+  font-weight:700;
+  color:#ffedc6;
+  background:radial-gradient(circle at 30% 25%, #b63d2d 0%, #7d1d14 64%, #4f100a 100%);
+  border:1.2px solid #dfa958;
+  box-shadow:inset 0 1px 1px rgba(255,224,170,.3), 0 2px 4px rgba(34,12,6,.4);
+  white-space:nowrap;
+}
+.eti-seal.p1{
+  background:radial-gradient(circle at 30% 25%, #2d6f5f 0%, #1a473c 68%, #102d26 100%);
+  border-color:#98d8c4;
+  color:#d9f8ee;
+}
+.eti-seal.p2{
+  background:radial-gradient(circle at 30% 25%, #385884 0%, #223859 68%, #14233a 100%);
+  border-color:#a8c6eb;
+  color:#e0eeff;
+}
+.eti-seal.lit{
+  box-shadow:0 0 0 1.5px rgba(246,204,108,.65), 0 2px 6px rgba(20,10,4,.5);
+  border-color:#ffe6a2;
+}
+.eti-seal.warn{
+  background:radial-gradient(circle at 30% 25%, #c46a24 0%, #863e10 68%, #522206 100%);
+  border-color:#ffca7e;
+  color:#fff0d4;
+}
+.eti-receipt-strip{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  margin:2px 0 6px;
+  padding:4px 8px;
+  border-radius:4px;
+  background:rgba(92,58,22,.11);
+  border:1px dashed rgba(114,72,26,.46);
+  color:#2b1706;
+  font-family:Marcellus,Georgia,serif;
+  font-size:12.5px;
+  line-height:1.15;
+}
+.eti-receipt-wax{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  flex-shrink:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:9px;
+  color:#ffe8b8;
+  background:radial-gradient(circle at 35% 30%, #d44d38 0%, #9b2216 62%, #5e110a 100%);
+  border:1px solid #e4b462;
+  box-shadow:0 1px 3px rgba(42,10,4,.45);
+}
+.eti-receipt-strip .eti-rb-kicker{
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  font-size:10.5px;
+  color:#6c4214;
+  font-weight:700;
+}
+.eti-receipt-strip strong{
+  font-size:13.2px;
+  color:#221104;
+}
+.eti-console{
+  margin-top:2px;
+  padding:7px 7px 6px;
+}
+.eti-console .cryptex-title{
+  margin-bottom:5px;
+}
+.eti-shelf{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+}
+.eti-card{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  min-height:48px;
+  padding:4px 6px;
+  border-radius:5px;
+  border:1.5px solid #966f38;
+  background:
+    linear-gradient(180deg,rgba(62,40,20,.93) 0%,rgba(32,20,10,.97) 100%),
+    url("./assets/puzzles-teste/tex-oak-stave.jpg") center/150px;
+  background-blend-mode:multiply;
+  color:#f5e5c2;
+  cursor:pointer;
+  text-align:left;
+  box-shadow:inset 0 1px 0 rgba(255,228,176,.2), 0 2px 5px rgba(14,8,2,.48);
+  transition:transform .1s ease,border-color .14s ease,box-shadow .14s ease,background .14s ease;
+  min-width:0;
+}
+.eti-card:hover{border-color:#f2ca78;transform:translateY(-1px)}
+.eti-card.on{
+  border-color:#a2decb;
+  background:
+    linear-gradient(180deg,rgba(44,86,74,.93) 0%,rgba(20,46,38,.98) 100%),
+    url("./assets/puzzles-teste/tex-verdigris-slate.jpg") center/140px;
+  background-blend-mode:multiply;
+  box-shadow:0 0 0 1.5px rgba(154,224,202,.32), inset 0 1px 0 rgba(214,250,238,.26), 0 3px 6px rgba(8,24,18,.52);
+}
+.eti-icon-well{
+  width:32px;
+  height:32px;
+  border-radius:4px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 50% 42%, rgba(44,30,16,.86) 0%, rgba(16,10,6,.95) 100%);
+  border:1px solid rgba(204,162,92,.36);
+}
+.eti-icon{width:28px;height:26px;display:block}
+.eti-info{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:1.5px;
+}
+.eti-name{
+  font-family:Marcellus,Georgia,serif;
+  font-size:12.2px;
+  font-weight:700;
+  line-height:1.08;
+  color:#f8ebd0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.eti-note{
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  max-width:100%;
+  font-family:"Alegreya Sans",sans-serif;
+  font-size:10.5px;
+  font-weight:700;
+  line-height:1.1;
+  padding:1px 5px;
+  border-radius:3px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.eti-note.plain{color:#cbb99a;background:rgba(0,0,0,.22)}
+.eti-note.pair1{color:#c9f5e7;background:rgba(36,96,80,.55);border:1px solid rgba(126,208,184,.5)}
+.eti-note.pair1.lit{color:#e6fff6;background:rgba(38,128,104,.78);border-color:#a2ebd4}
+.eti-note.pair2{color:#d2e4ff;background:rgba(46,74,116,.62);border:1px solid rgba(146,184,236,.52)}
+.eti-note.pair2.lit{color:#eef5ff;background:rgba(56,96,152,.82);border-color:#bfd9ff}
+.eti-note.pair-warn{color:#ffe0b8;background:rgba(136,62,18,.78);border:1px solid #f4a454}
+.eti-note.pen{color:#ffd2ca;background:rgba(122,34,28,.62);border:1px solid rgba(224,122,110,.52)}
+.eti-note.pen.active{color:#ffece8;background:rgba(164,42,34,.86);border-color:#ff9e92}
+.eti-note.blot-note{color:#f7dba4;background:rgba(122,74,22,.56);border:1px solid rgba(224,168,84,.48)}
+.eti-tag{
+  position:relative;
+  flex-shrink:0;
+  min-width:34px;
+  height:25px;
+  padding:0 5px 0 8px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg,#f3e4c2 0%,#dcc392 100%);
+  border:1.2px solid #8a622a;
+  border-radius:2px 4px 4px 2px;
+  clip-path:polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%);
+  color:#261405;
+  font-family:Marcellus,Georgia,serif;
+  font-size:13.5px;
+  font-weight:700;
+  box-shadow:0 2px 4px rgba(0,0,0,.44);
+}
+.eti-tag::before{
+  content:"";
+  position:absolute;
+  left:3.5px;
+  top:50%;
+  width:3.2px;
+  height:3.2px;
+  border-radius:50%;
+  transform:translateY(-50%);
+  background:#5c3d16;
+}
+.eti-tag.blot{
+  background:
+    repeating-linear-gradient(-28deg, rgba(64,20,12,.18) 0 3px, transparent 3px 6px),
+    linear-gradient(180deg,#d8c096 0%,#b29262 100%);
+  border-color:#742c1e;
+  color:#58180e;
+  letter-spacing:.03em;
+}
+.eti-primary{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.eti-primary:disabled{opacity:.48;cursor:not-allowed}
+@media (max-width:860px){
+  .eti-layout{grid-template-columns:1fr;gap:8px}
+  #view-etiquetas .stage-wrap{height:auto}
+  #view-etiquetas .stage-wrap svg{height:auto}
+  .eti-folio{padding:8px 9px 8px}
+}
+@media (max-width:540px){
+  #view-etiquetas .panel{padding:5px 7px 6px}
+  #view-etiquetas .panel-head{margin-bottom:4px;gap:4px;flex-direction:row;align-items:center;justify-content:space-between}
+  #view-etiquetas .panel-head .kicker,#view-etiquetas .panel-head .brief{display:none}
+  #view-etiquetas .panel-head h2{font-size:16px;margin:0}
+  #view-etiquetas .stat-pill{font-size:10.5px;padding:2px 6px}
+  .eti-layout{gap:5px}
+  .eti-folio.folio-parchment{padding:6px 6px 6px!important;justify-content:flex-start;gap:4px}
+  .eti-folio-head{margin-bottom:3px;padding-bottom:3px}
+  .eti-folio-head h3{display:none}
+  .eti-seals{width:100%;justify-content:center;gap:4px}
+  .eti-seal{font-size:9.8px;padding:1.5px 6px}
+  .eti-receipt-strip{margin:0 0 2px;padding:2.5px 6px;font-size:11.2px;gap:5px}
+  .eti-receipt-strip strong{font-size:11.8px}
+  .eti-console{margin-top:0;padding:4px 4px 4px}
+  .eti-console .cryptex-title{margin-bottom:3px;font-size:9.6px}
+  .eti-shelf{gap:3.5px}
+  .eti-card{min-height:44px;padding:3px 3.5px;gap:3.5px}
+  .eti-icon-well{width:23px;height:23px}
+  .eti-icon{width:20px;height:19px}
+  .eti-name{font-size:10.8px}
+  .eti-note{font-size:9.2px;padding:1px 3.5px}
+  .eti-tag{min-width:26px;height:21px;padding:0 3px 0 6px;font-size:11.4px}
+  #view-etiquetas .controls{margin-top:4px;gap:4px;flex-wrap:wrap;justify-content:space-between}
+  #view-etiquetas .controls-group{width:100%;gap:4px;flex-wrap:nowrap;justify-content:space-between}
+  #view-etiquetas .controls-group:first-child button:first-child{flex:1.5}
+  #view-etiquetas .controls-group:first-child button:last-child{flex:0.8}
+  #view-etiquetas .controls-group:last-child button{flex:1}
+  #view-etiquetas .controls button{min-height:37px;padding:3px 6px;font-size:11.8px;white-space:nowrap}
+  #view-etiquetas .status{margin-top:4px;padding:4px 7px;font-size:11.3px;line-height:1.18}
+}
+
 /* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
 .peg-layout{
   display:grid;
@@ -3612,42 +3924,6 @@ body.solo-mode .btn-next{display:none!important}
 
   <!-- ==================== LEVA 3 · 12. O COFRE DAS ETIQUETAS (MASMORRAS) ==================== -->
   <section class="puzzle-view" id="view-etiquetas" aria-labelledby="t-etiquetas">
-    <style>
-      .eti-stage{max-width:660px;margin:0 auto}
-      .eti-shelf{display:grid;gap:7px;max-width:740px;margin:8px auto 0}
-      .eti-shelf.cols-3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px}
-      .eti-shelf.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
-      .eti-shelf.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
-      .eti-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:84px;padding:7px 6px 6px;border-radius:8px;border:1.5px solid rgba(196,150,82,.38);background:linear-gradient(180deg,rgba(38,29,21,.95),rgba(19,14,10,.98));color:#f2e4c7;cursor:pointer;text-align:center;box-shadow:inset 0 1px 0 rgba(255,226,168,.12);transition:transform .1s,border-color .14s,box-shadow .14s}
-      .eti-card:hover{border-color:#f0c678;transform:translateY(-1px)}
-      .eti-card.on{border-color:#84e0c8;background:linear-gradient(180deg,rgba(26,56,48,.96),rgba(13,30,26,.99));box-shadow:0 0 0 2px rgba(132,224,200,.24),inset 0 1px 0 rgba(204,255,240,.22)}
-      .eti-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;padding:0 2px}
-      .eti-icon{width:38px;height:34px;flex-shrink:0}
-      .eti-tag{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;padding:0 6px;border-radius:4px;background:linear-gradient(180deg,#f5e7c8,#dfcaa0);border:1.2px solid #8a642e;color:#2b1908;font:700 14.5px/1 "Marcellus",Georgia,serif;box-shadow:0 2px 4px rgba(0,0,0,.4)}
-      .eti-tag.blot{background:linear-gradient(180deg,#d8c49e,#b49b72);color:#5c1c14;border-color:#783022;letter-spacing:.05em}
-      .eti-name{font:600 13px/1.15 "Marcellus",Georgia,serif;color:#f6e8cb;letter-spacing:.02em}
-      .eti-note{font:600 11px/1.15 "Alegreya Sans",sans-serif;padding:2px 6px;border-radius:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .eti-note.plain{color:#b6a88e;background:rgba(255,255,255,.04)}
-      .eti-note.pair{color:#bceee0;background:rgba(42,108,92,.36);border:1px solid rgba(114,208,184,.42)}
-      .eti-note.pair.lit{color:#d8fff2;background:rgba(36,126,102,.6);border-color:#84e4ca}
-      .eti-note.pair.warn{color:#ffd6ad;background:rgba(128,58,20,.6);border-color:#f09e52}
-      .eti-note.pen{color:#ffc7be;background:rgba(126,38,32,.42);border:1px solid rgba(226,114,102,.45)}
-      .eti-note.pen.active{color:#ffe4e0;background:rgba(164,44,36,.72);border-color:#ff9488}
-      .eti-note.blot-note{color:#f5d59c;background:rgba(136,84,26,.42);border:1px solid rgba(224,164,74,.45)}
-      .eti-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#b57d2c 0%,#784d14 62%,#4a2e08 100%)!important;border-color:#f7d588!important;color:#fff8e0!important;font-weight:700}
-      .eti-primary:disabled{opacity:.48;cursor:not-allowed}
-      .eti-receipt-bar{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px auto 0;padding:6px 10px;border-radius:6px;background:linear-gradient(180deg,#f2e4c4,#dfcaa0);border:1.5px solid #8a6330;color:#241305;font:600 13.5px/1.2 "Marcellus",Georgia,serif;box-shadow:0 3px 10px rgba(0,0,0,.38)}
-      .eti-rb-kicker{text-transform:uppercase;letter-spacing:.08em;font-size:11px;color:#6e4414}
-      .eti-rb-sub{font-family:"Alegreya Sans",sans-serif;font-size:12.5px;color:#5a3712}
-      @media (max-width:560px){
-        .eti-receipt-bar:not([hidden]){display:flex}
-        .eti-shelf,.eti-shelf.cols-3,.eti-shelf.cols-4,.eti-shelf.cols-5{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}
-        .eti-card{min-height:58px;padding:4px 6px;gap:2px}
-        .eti-icon{width:30px;height:26px}
-        .eti-name{font-size:12.5px}
-        .eti-note{font-size:10.5px}
-      }
-    </style>
     <div class="panel">
       <div class="panel-head">
         <div>
@@ -3655,16 +3931,31 @@ body.solo-mode .btn-next{display:none!important}
           <h2 id="t-etiquetas">O Cofre das Etiquetas</h2>
           <p class="brief" id="eti-brief">Coloque objetos no prato do cofre para somar exatamente o alvo (solução única). Alguns só valem em par; outros perdem valor juntos.</p>
         </div>
-        <span class="stat-pill" id="eti-stat">Alvo: — · No prato: 0</span>
+        <span class="stat-pill" id="eti-stat">Alvo: — · Prato: 0</span>
       </div>
-      <div class="stage-wrap eti-stage">
-        <svg id="eti-svg" viewBox="0 0 800 290" role="group" aria-label="Prato de bronze do cofre com alvo gravado e objetos pousados"></svg>
+      <div class="eti-layout">
+        <div class="eti-stage-col">
+          <div class="stage-wrap">
+            <svg id="eti-svg" viewBox="0 0 820 660" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Cofre gótico emoldurado em madeira e ferro com prato de bronze e relíquias pousadas"></svg>
+          </div>
+        </div>
+        <aside class="folio-parchment eti-folio" aria-label="Fólio do Avaliador e bandeja de relíquias">
+          <div>
+            <div class="eti-folio-head">
+              <h3>Fólio do Avaliador</h3>
+              <div class="eti-seals" id="eti-seals" aria-label="Lacres das regras do cofre"></div>
+            </div>
+            <div class="eti-receipt-strip" id="eti-receipt-bar" hidden></div>
+          </div>
+          <div class="cryptex-housing eti-console">
+            <div class="cryptex-title">Mesa de Relíquias</div>
+            <div class="eti-shelf" id="eti-shelf" role="group" aria-label="Relíquias colecionáveis com etiquetas de preço"></div>
+          </div>
+        </aside>
       </div>
-      <div class="eti-receipt-bar" id="eti-receipt-bar" hidden></div>
-      <div class="eti-shelf cols-4" id="eti-shelf" role="group" aria-label="Objetos colecionáveis com etiquetas de preço"></div>
       <div class="controls">
         <div class="controls-group">
-          <button id="eti-test" type="button" class="eti-primary">⚖ Testar Cofre</button>
+          <button id="eti-test" type="button" class="btn-bronze eti-primary">Testar Cofre</button>
           <button id="eti-clear" type="button" class="btn-ghost">Esvaziar</button>
         </div>
         <div class="controls-group">
@@ -3672,7 +3963,7 @@ body.solo-mode .btn-next{display:none!important}
           <button id="eti-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
       </div>
-      <div class="status info" id="eti-status" role="status">Toque nos objetos abaixo para pousá-los sobre o prato e pressione Testar Cofre.</div>
+      <div class="status info" id="eti-status" role="status">Toque nas relíquias na mesa para pousá-las sobre o prato de bronze e pressione Testar Cofre.</div>
       <div class="hints" id="eti-hints"></div>
       <div class="victory" id="eti-victory" hidden></div>
     </div>
