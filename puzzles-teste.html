@@ -825,7 +825,6 @@ main{padding-top:18px}
 .stage-attached .stage-wrap{border-radius:4px 4px 0 0;border-bottom:none}
 .stage-compact .stage-wrap{max-width:700px;margin:0 auto}
 .stage-compact .stage-wrap svg{width:100%;height:auto}
-#view-tampa .stage-wrap{max-width:500px;margin:0 auto}
 #view-velas .stage-wrap{max-width:760px;margin:0 auto}
 #view-velas .stone-frieze{max-width:760px;margin:0 auto}
 
@@ -1254,6 +1253,205 @@ main{padding-top:18px}
   #view-chao .controls-group{gap:4px;flex-wrap:nowrap}
   #view-chao .controls button{min-height:42px;padding:5px 8px;font-size:12.5px;white-space:nowrap}
   #view-chao .status{margin-top:5px;padding:6px 8px;font-size:12px;line-height:1.25}
+}
+
+/* Puzzle 8 A Tampa Presa — Astrolábio-Grade Two-Column Museum Vault Diptych */
+#view-tampa .panel{padding:12px 18px 12px}
+#view-tampa .panel-head{margin-bottom:8px}
+#view-tampa .controls{margin-top:8px}
+#view-tampa .status{margin-top:7px;padding:7px 12px}
+.tam-layout{
+  display:grid;
+  grid-template-columns:minmax(0,0.92fr) minmax(0,1.08fr);
+  gap:18px;
+  align-items:stretch;
+  max-width:960px;
+  margin:0 auto;
+}
+.tam-stage-col{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+}
+#view-tampa .stage-wrap{
+  margin:0;
+  max-width:none;
+  height:100%;
+  display:flex;
+  align-items:stretch;
+  border:none;
+  background:transparent;
+  box-shadow:none;
+}
+#view-tampa .stage-wrap svg{
+  width:100%;
+  height:100%;
+  display:block;
+  box-shadow:0 16px 34px rgba(0,0,0,.64);
+}
+.tam-folio{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:13px 15px 12px;
+}
+.tam-folio h3{
+  font-size:19px;
+  margin-bottom:6px;
+  padding-bottom:4px;
+}
+.tam-folio .folio-rule{
+  font-size:15px;
+  line-height:1.32;
+  margin:4px 0;
+}
+.tam-folio .folio-sub{
+  font-size:13.5px;
+  margin:7px 0 5px;
+}
+.tam-seals-row{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:5px;
+  margin:4px 0 8px;
+}
+.tam-seal-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.tam-seal-disc{
+  width:40px;
+  height:40px;
+  border-radius:47% 53% 49% 51% / 52% 48% 52% 48%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-family:Marcellus,Georgia,serif;
+  font-size:14px;
+  font-weight:700;
+  color:#f8d9b8;
+  background:radial-gradient(circle at 34% 28%,#a13524 0%,#681b11 68%,#3e0d08 100%);
+  border:2px solid #b5733e;
+  box-shadow:0 3px 7px rgba(48,14,6,.42), inset 0 2px 3px rgba(255,212,168,.28), inset 0 -3px 5px rgba(28,6,3,.55);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+  line-height:1;
+}
+.tam-seal-item.lit .tam-seal-disc{
+  transform:scale(1.06);
+  color:#2b1504;
+  border-color:#fff2bd;
+  background:radial-gradient(circle at 34% 26%,#fff2b8 0%,#e2a53e 58%,#945b14 100%);
+  box-shadow:0 0 0 2px rgba(212,150,48,.5), 0 4px 10px rgba(58,34,8,.5), inset 0 2px 4px rgba(255,250,224,.68);
+}
+.tam-seal-lbl{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:12px;
+  font-weight:700;
+  color:#4c2d0b;
+  line-height:1.05;
+  white-space:nowrap;
+}
+.tam-active-banner{
+  margin:4px 0 6px;
+  padding:5px 8px;
+  border-radius:4px;
+  background:rgba(76,46,16,.13);
+  border:1px solid rgba(110,68,24,.36);
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:14.5px;
+  font-weight:700;
+  color:#3c2208;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.tam-console{
+  margin-top:4px;
+  padding:10px 8px 9px;
+}
+.tam-nudge-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+  padding:4px;
+  border-radius:4px;
+  background:rgba(16,10,4,.62);
+  box-shadow:inset 0 4px 10px rgba(0,0,0,.72);
+}
+.tam-nudge-btn{
+  min-height:52px;
+  padding:5px 4px;
+  border-radius:4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  cursor:pointer;
+  background:
+    linear-gradient(180deg,rgba(78,51,21,.92) 0%,rgba(44,28,11,.97) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border:1.5px solid #8c6028;
+  color:#ead2a6;
+  box-shadow:inset 0 1px 0 rgba(255,232,184,.24), 0 3px 6px rgba(0,0,0,.5);
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.tam-nudge-btn:hover:not(:disabled){border-color:#eec476;color:#fff4d8}
+.tam-nudge-btn.ready:not(:disabled){
+  background:
+    linear-gradient(180deg,rgba(198,138,48,.92) 0%,rgba(128,76,20,.96) 58%,rgba(80,45,10,.98) 100%),
+    url("./assets/puzzles-teste/tex-bronze-patina.jpg") center/160px;
+  background-blend-mode:multiply;
+  border-color:#ffeaac;
+  color:#fff8e0;
+  box-shadow:0 0 0 1px rgba(255,222,138,.4), inset 0 1px 0 rgba(255,248,220,.52), 0 3px 9px rgba(220,152,44,.32);
+}
+.tam-nudge-btn:disabled{opacity:.42;cursor:not-allowed}
+.tam-nudge-btn .tn-ico{
+  font-size:17px;
+  line-height:1;
+  text-shadow:0 1px 2px rgba(18,9,2,.85);
+}
+.tam-nudge-btn .tn-lbl{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  line-height:1;
+}
+@media (max-width:860px){
+  .tam-layout{grid-template-columns:1fr;gap:9px}
+  #view-tampa .stage-wrap{height:auto}
+  #view-tampa .stage-wrap svg{height:auto}
+  .tam-folio{padding:10px 10px 9px}
+  .tam-folio h3{font-size:17px;margin-bottom:4px;padding-bottom:3px}
+  .tam-folio .folio-rule{font-size:14px;margin:3px 0}
+}
+@media (max-width:540px){
+  #view-tampa .panel{padding:8px 9px 9px}
+  #view-tampa .panel-head{margin-bottom:5px;gap:4px;flex-direction:row;align-items:center;justify-content:space-between}
+  #view-tampa .panel-head .kicker,#view-tampa .panel-head .brief{display:none}
+  #view-tampa .panel-head h2{font-size:18px;margin:0}
+  #view-tampa .stat-pill{font-size:12px;padding:3px 8px}
+  .tam-folio{padding:7px 7px 7px}
+  .tam-folio h3,.tam-folio .folio-rule,.tam-folio .folio-sub,.tam-seals-row{display:none}
+  .tam-active-banner{margin:0 0 5px;padding:4px 7px;font-size:12.5px;text-align:center}
+  .tam-console{margin-top:0;padding:6px 5px 5px}
+  .tam-console .cryptex-title{display:none}
+  .tam-nudge-btn{min-height:46px;padding:4px 2px}
+  .tam-nudge-btn .tn-ico{font-size:15px}
+  .tam-nudge-btn .tn-lbl{font-size:9.5px}
+  #view-tampa .controls{margin-top:6px;gap:4px;flex-wrap:nowrap;justify-content:space-between}
+  #view-tampa .controls-group{gap:4px;flex-wrap:nowrap}
+  #view-tampa .controls button{min-height:42px;padding:5px 9px;font-size:12.5px;white-space:nowrap}
+  #view-tampa .status{margin-top:5px;padding:6px 8px;font-size:12px;line-height:1.25}
 }
 
 /* Puzzle 17 As Pegadas — Responsive 2-column Desktop (Ground + Tracker Parchment Notebook) */
@@ -2288,29 +2486,47 @@ body.solo-mode .btn-next{display:none!important}
   </section>
 
   <!-- ==================== LEVA 1 · 8. A TAMPA PRESA (MASMORRAS) ==================== -->
-  <section class="puzzle-view stage-compact" id="view-tampa" aria-labelledby="t-tampa">
+  <section class="puzzle-view" id="view-tampa" aria-labelledby="t-tampa">
     <div class="panel">
       <div class="panel-head">
         <div>
           <span class="kicker">Masmorras · Trilhos &amp; Deslizamento</span>
           <h2 id="t-tampa">A Tampa Presa</h2>
-          <p class="brief" id="tam-brief">Deslize os blocos entalhados apenas no sentido do trilho de cada um para abrir caminho e puxar a tampa de pedra até a borda.</p>
+          <p class="brief" id="tam-brief">Deslize os blocos de arenito (↔) e ardósia (↕) nos trilhos rebaixados até abrir passagem e puxar a Tampa de bronze até a fenda iluminada.</p>
         </div>
         <span class="stat-pill" id="tam-stat">Movimentos: 0</span>
       </div>
-      <div class="stage-wrap">
-        <svg id="tam-svg" viewBox="0 0 760 720" role="group" aria-label="Tampa de pedra presa entre blocos deslizantes"></svg>
+      <div class="tam-layout">
+        <div class="tam-stage-col">
+          <div class="stage-wrap">
+            <svg id="tam-svg" viewBox="0 0 682 682" role="group" aria-label="Caixa de fechadura em pedra com blocos deslizantes e Tampa de bronze"></svg>
+          </div>
+        </div>
+        <aside class="folio-parchment tam-folio" aria-label="Fólio do Serralheiro e alavanca de trava">
+          <div>
+            <h3>Fólio do Serralheiro</h3>
+            <p class="folio-rule"><strong>I. Trilhos Rígidos:</strong> Blocos de <strong>arenito claro (↔)</strong> correm na horizontal; blocos de <strong>ardósia-azinhavre (↕)</strong> correm na vertical.</p>
+            <p class="folio-rule"><strong>II. Fenda de Saída:</strong> Desobstrua o trilho de latão e deslize a <strong>Tampa de bronze</strong> até a abertura iluminada à direita.</p>
+            <p class="folio-sub">Avanço da Tampa rumo à saída:</p>
+            <div class="tam-seals-row" id="tam-seals" aria-label="Progresso da Tampa no trilho"></div>
+            <div class="tam-active-banner" id="tam-active-info" role="status">Arraste um bloco ou toque para selecionar</div>
+          </div>
+          <div class="cryptex-housing tam-console" aria-label="Alavanca de Trava — controle direcional">
+            <div class="cryptex-title">Alavanca de Trava</div>
+            <div class="tam-nudge-grid" id="tam-nudge-grid"></div>
+          </div>
+        </aside>
       </div>
       <div class="controls">
         <div class="controls-group">
           <button id="tam-undo" type="button">↶ Desfazer</button>
+          <button id="tam-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
         <div class="controls-group">
           <button id="tam-hint" type="button">Dica (0/3)</button>
-          <button id="tam-reset" type="button" class="btn-ghost">Reiniciar</button>
         </div>
       </div>
-      <div class="status info" id="tam-status" role="status">Arraste um bloco pelo trilho — ou toque no bloco e depois na casa livre onde deseja pará-lo.</div>
+      <div class="status info" id="tam-status" role="status">Arraste um bloco pelo trilho — ou toque no bloco e depois na casa iluminada (ou nos botões de bronze).</div>
       <div class="hints" id="tam-hints"></div>
       <div class="victory" id="tam-victory" hidden></div>
     </div>
